@@ -3077,8 +3077,21 @@ class Component extends DCLogic {
     let curSeq=0;try{const ex=JSON.parse(localStorage.getItem('jpt_dc_v1'));curSeq=(ex&&ex._seq)||0;}catch(e){}
     if(curSeq>(this._seq||0)&&!this._dirty)return false;
     this._seq=Math.max(curSeq,this._seq||0)+1;this._dirty=false;rest._seq=this._seq;
-    const json=JSON.stringify(rest);localStorage.setItem('jpt_dc_v1',json);if(!looksBlank(rest)){try{localStorage.setItem('jpt_dc_v1_bak',json);}catch(e){}}return true;}catch(e){return false;}}
-  componentDidUpdate(){this._syncVid();this._dirty=true;clearTimeout(this._sv);const el=document.getElementById('__saveIndic');if(el){el.textContent='⟳ Salvataggio…';el.style.color='#9a6a08';el.style.opacity='1';}this._sv=setTimeout(()=>{const okSave=this.persist();const e2=document.getElementById('__saveIndic');if(e2){if(okSave){const t=new Date();e2.textContent='✓ Salvato '+('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2);e2.style.color='#1e8e5a';}else{e2.textContent='⚠ Non salvato — usa Export';e2.style.color='#c0392b';}e2.style.opacity='1';}},600);}
+    const json=JSON.stringify(rest);
+    try{localStorage.setItem('jpt_dc_v1',json);}
+    catch(err){
+      // spazio esaurito: la copia di sicurezza e' sacrificabile, i dati no
+      try{localStorage.removeItem('jpt_dc_v1_bak');}catch(e2){}
+      try{localStorage.setItem('jpt_dc_v1',json);}
+      catch(err2){this._spazioPieno=Math.round(json.length/1024);return false;}
+    }
+    this._spazioPieno=0;
+    if(!looksBlank(rest)){
+      try{localStorage.setItem('jpt_dc_v1_bak',json);}
+      catch(e){try{localStorage.removeItem('jpt_dc_v1_bak');}catch(e2){}}
+    }
+    return true;}catch(e){return false;}}
+  componentDidUpdate(){this._syncVid();this._dirty=true;clearTimeout(this._sv);const el=document.getElementById('__saveIndic');if(el){el.textContent='⟳ Salvataggio…';el.style.color='#9a6a08';el.style.opacity='1';}this._sv=setTimeout(()=>{const okSave=this.persist();const e2=document.getElementById('__saveIndic');if(e2){if(okSave){const t=new Date();e2.textContent='✓ Salvato '+('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2);e2.style.color='#1e8e5a';}else{e2.textContent=this._spazioPieno?('⚠ Memoria del browser piena ('+this._spazioPieno+' KB) — usa ⬇ Export'):'⚠ Non salvato — usa Export';e2.style.color='#c0392b';}e2.style.opacity='1';}},600);}
 
   active(){return this.state.schede.find(s=>s.id===this.state.activeId)||this.state.schede[0];}
   mutA(fn){this.setState(st=>({schede:st.schede.map(s=>s.id!==st.activeId?fn(clone(s)):s).map(s=>s)}));}
@@ -3561,6 +3574,16 @@ class Component extends DCLogic {
 
   // io
   onExport=()=>{const{theme,progInviato,saveModal,progEditor,pd,panel,saveSel,dbDraft,tab,activeId,settimana,volMode,selGroup,_pt,...rest}=this.state;const data={schede:rest.schede,logs:rest.logs,cardioLogs:rest.cardioLogs,cartella:rest.cartella,schedeSalvate:rest.schedeSalvate,noteSessione:rest.noteSessione,esDB:rest.esDB,videoDB:rest.videoDB,exVideo:rest.exVideo,clienti:rest.clienti,tests:rest.tests,maxTests:rest.maxTests,monit:rest.monit,benvFrase:rest.benvFrase,benvPtr:rest.benvPtr,checks:rest.checks,splitModels:rest.splitModels,genDefaults:rest.genDefaults};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='jacopspt_'+new Date().toISOString().slice(0,10)+'.json';a.click();};
+  _verificaSalvataggio(){
+    const ok=this.persist();
+    if(!ok){
+      alert('⚠ I dati sono stati caricati ma NON salvati nel browser.\n\n'+
+        (this._spazioPieno?('L\'archivio pesa '+this._spazioPieno+' KB e lo spazio concesso dal browser (circa 5 MB) non basta.\n\n'):'')+
+        'Finche\' non chiudi la pagina puoi lavorare, ma al riavvio i dati non ci saranno.\n\n'+
+        'Cosa fare: elimina dalle Schede salvate i programmi vecchi che non ti servono piu\' (sono la parte piu\' pesante), poi fai ⬇ Export per avere comunque il file.');
+    }
+    return ok;
+  }
   onImport=(e)=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);
     const nCli=Array.isArray(d.clienti)?d.clienti.length:0;const nProg=Array.isArray(d.cartella)?d.cartella.length:0;const nSalv=Array.isArray(d.schedeSalvate)?d.schedeSalvate.length:0;const nSch=Array.isArray(d.schede)?d.schede.length:0;const nDB=d.esDB?Object.values(d.esDB).reduce((a,v)=>a+(Array.isArray(v)?v.length:0),0):0;
     if(!nCli&&!nProg&&!nSalv&&!nSch){alert('Il file non contiene dati riconoscibili. Controlla di aver scelto il file jacopspt_….json giusto.');e.target.value='';return;}
@@ -3568,7 +3591,7 @@ class Component extends DCLogic {
     if(!confirm(riepilogo)){e.target.value='';return;}
     const upd={};if(d.schede){upd.schede=d.schede;upd.activeId=d.schede[0]&&d.schede[0].id;}if(d.logs)upd.logs=d.logs;if(d.cardioLogs)upd.cardioLogs=d.cardioLogs;if(d.cartella)upd.cartella=d.cartella;if(d.schedeSalvate)upd.schedeSalvate=d.schedeSalvate;if(d.noteSessione)upd.noteSessione=d.noteSessione;if(d.esDB)upd.esDB=d.esDB;if(d.videoDB&&typeof d.videoDB==='object')upd.videoDB=d.videoDB;if(d.exVideo&&typeof d.exVideo==='object')upd.exVideo=d.exVideo;if(d.tests&&typeof d.tests==='object')upd.tests=d.tests;if(d.maxTests&&typeof d.maxTests==='object')upd.maxTests=d.maxTests;if(d.monit&&typeof d.monit==='object')upd.monit=d.monit;if(Array.isArray(d.clienti)&&d.clienti.length){upd.clienti=d.clienti.map(c=>Object.assign(makeCliente(),c,{id:c.id||uid()}));upd.clienteId=upd.clienti[0].id;}
     if(d.benvFrase&&typeof d.benvFrase==='object')upd.benvFrase=d.benvFrase;if(d.checks&&typeof d.checks==='object')upd.checks=d.checks;if(Array.isArray(d.splitModels))upd.splitModels=d.splitModels.filter(md=>md&&Array.isArray(md.sessioni));if(d.genDefaults&&typeof d.genDefaults==='object')upd.genDefaults=Object.assign({accPct:'10'},d.genDefaults);if(typeof d.benvPtr==='number')upd.benvPtr=d.benvPtr;
-    this.setState(upd,()=>{try{this.persist();}catch(e2){}});this._toast('✓ Ripristinato: '+nCli+' atleti · '+nProg+' progressioni · '+nSalv+' schede salvate');e.target.value='';}catch(err){alert('File non valido o danneggiato. Scegli un file jacopspt_….json esportato dall\'app.');e.target.value='';}};r.readAsText(f);};
+    this.setState(upd,()=>{try{this._verificaSalvataggio();}catch(e2){}});this._toast('✓ Ripristinato: '+nCli+' atleti · '+nProg+' progressioni · '+nSalv+' schede salvate');e.target.value='';}catch(err){alert('File non valido o danneggiato. Scegli un file jacopspt_….json esportato dall\'app.');e.target.value='';}};r.readAsText(f);};
 
   // export per cliente
   buildClientData(){const st=this.state;const cli=this.activeCli();

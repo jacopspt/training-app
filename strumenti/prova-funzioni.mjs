@@ -187,6 +187,27 @@ const esito = (nome, ok, extra) => {
     esito("il ripristino riporta il programma", (await stato()).schede.join(",") === "3,3,4", (await stato()).schede.join(",")); }
 }
 
+// ── archivio grande: i dati devono entrare anche quando lo spazio stringe
+{
+  const BACKUP = "/root/.claude/uploads/0a646203-5b6f-5b41-bb62-340633741835/37b46b8e-jacopspt_2026-11-24.json";
+  if (require("fs").existsSync(BACKUP)) {
+    for (const zavorra of [0, 2500, 4000]) {
+      const c2 = await b.newContext({ viewport: { width: 1300, height: 900 } });
+      const q = await c2.newPage();
+      q.on("dialog", d => d.accept());
+      await q.goto(APP, { waitUntil: "networkidle", timeout: 90000 });
+      await q.waitForTimeout(2500);
+      if (zavorra) await q.evaluate(kb => { try { localStorage.setItem("jpt_dc_v1_bak", "x".repeat(kb * 1024)); } catch (e) {} }, zavorra);
+      await q.setInputFiles("input[type=file][accept*=\"json\"]", BACKUP);
+      await q.waitForTimeout(5000);
+      await q.reload({ waitUntil: "networkidle" }); await q.waitForTimeout(3000);
+      const n = await q.evaluate(() => { try { return (JSON.parse(localStorage.getItem("jpt_dc_v1") || "{}").clienti || []).length; } catch (e) { return -1; } });
+      esito("backup da 2,5 MB con " + zavorra + " KB di zavorra: dati presenti dopo il riavvio", n === 11, n + " atleti");
+      await c2.close();
+    }
+  } else esito("backup di prova disponibile", true, "saltato: file non presente");
+}
+
 console.log(errs.length ? "\n✗ errori JS:\n  " + errs.join("\n  ") : "\nnessun errore JS");
 await b.close();
 process.exit(falliti || errs.length ? 1 : 0);

@@ -25,6 +25,8 @@ Un unico file autonomo: **si apre con doppio click nel browser** (Chrome, Edge, 
 
 I dati vivono nel browser in cui si usa l'app: fare Export del backup periodicamente.
 
+**Spazio disponibile.** Il browser concede circa 5 MB per i dati dell'app. Oltre a quelli di lavoro l'app teneva una seconda copia di sicurezza interna: con un archivio sopra i 2 MB le due copie insieme sfondavano il limite, il salvataggio falliva in silenzio e al riavvio si trovava tutto vuoto. Ora i dati di lavoro hanno la precedenza — se non c'è posto la copia interna viene liberata — e se proprio non basta l'app lo dice con il peso dell'archivio. La parte più pesante sono le **Schede salvate**: eliminare i programmi vecchi libera spazio. Il file di ⬇ Export resta il backup vero.
+
 ## Struttura del repository
 
 - `JacopsPT.html` — l'app completa pronta all'uso (bundle autonomo)
