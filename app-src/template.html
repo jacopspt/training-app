@@ -1407,6 +1407,48 @@ Distensioni Smith" style="flex:1;min-width:200px;min-height:62px;resize:vertical
 
 
 
+    <!-- TRACKER VOLUME -->
+    <div style="background:#fff;border:1px solid #e0e3e8;border-radius:12px;padding:12px 14px;margin-bottom:15px">
+      <div sc-camel-on-click="{{ onToggleTrack }}" style="display:flex;align-items:center;gap:9px;flex-wrap:wrap;cursor:pointer">
+        <span style="font-size:11px;font-weight:800;letter-spacing:.1em;color:#6a7280">📊 VOLUME PER GRUPPO</span>
+        <span style="font-size:11.5px;font-weight:700;color:#1e3a5f;background:#f4f6f9;border-radius:8px;padding:2px 9px">{{ trackTitolo }}</span>
+        <span style="display:inline-flex;gap:4px">
+          <button sc-camel-on-click="{{ onTrackScope }}" data-v="tutte" title="Somma le serie di tutte le sedute: è il volume settimanale vero" style="{{ trackScopeStyle.tutte }}">Tutte le sedute</button>
+          <button sc-camel-on-click="{{ onTrackScope }}" data-v="seduta" title="Conta solo la seduta che stai guardando" style="{{ trackScopeStyle.seduta }}">Solo questa</button>
+        </span>
+        <div style="flex:1"></div>
+        <span style="display:inline-flex;align-items:baseline;gap:5px;white-space:nowrap"><span style="font-family:'Barlow Condensed';font-weight:800;font-size:19px;color:#1e3a5f">{{ trackTot }}</span><span style="font-size:11px;color:#9aa0a8">serie · {{ trackEsTxt }}</span></span>
+        <button type="button" title="{{ trackBtnTitle }}" style="{{ trackBtnStyle }}">{{ trackBtn }}</button>
+      </div>
+      <sc-if value="{{ trackOpen }}" hint-placeholder-val="{{ true }}">
+        <div style="margin-top:11px">
+          <sc-if value="{{ trackVuoto }}" hint-placeholder-val="{{ false }}">
+            <div style="font-size:12.5px;color:#9aa0a8">Dai un nome agli esercizi: il conteggio delle serie parte da lì.</div>
+          </sc-if>
+          <sc-if value="{{ trackPieno }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-direction:column;gap:7px">
+              <sc-for list="{{ trackRighe }}" as="r" hint-placeholder-count="0">
+                <div style="display:flex;align-items:center;gap:9px">
+                  <span style="{{ r.pallino }}"></span>
+                  <span style="font-size:12.5px;font-weight:700;color:#2b3340;width:82px;flex:none">{{ r.gruppo }}</span>
+                  <div style="flex:1;min-width:60px;background:#f1f3f5;border-radius:7px"><div style="{{ r.barra }}"></div></div>
+                  <span style="font-family:'Barlow Condensed';font-weight:800;font-size:16px;color:#1e3a5f;width:34px;text-align:right;flex:none">{{ r.val }}</span>
+                  <span style="font-size:10.5px;color:#9aa0a8;width:78px;flex:none">{{ r.dett }}</span>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+          <div style="font-size:10.5px;color:#9aa0a8;margin-top:9px">{{ trackSotto }} · usa i tasti Vista qui sopra per passare da una settimana all'altra</div>
+          <sc-if value="{{ trackEmom }}" hint-placeholder-val="{{ false }}">
+            <div style="font-size:10.5px;color:#1e3a5f;margin-top:3px">{{ trackEmomTxt }}</div>
+          </sc-if>
+          <sc-if value="{{ trackSenzaNome }}" hint-placeholder-val="{{ false }}">
+            <div style="font-size:10.5px;color:#c08a1d;margin-top:3px">{{ trackSenzaNomeTxt }}</div>
+          </sc-if>
+        </div>
+      </sc-if>
+    </div>
+
     <!-- EXERCISES -->
     <sc-for list="{{ exVM }}" as="ex" hint-placeholder-count="2">
       <div style="background:#fff;border:1px solid {{ ex.colBorder }};border-radius:11px;margin-bottom:15px;overflow:hidden;box-shadow:0 1px 2px rgba(20,30,50,.04)">
@@ -2887,6 +2929,11 @@ function clone(x){return JSON.parse(JSON.stringify(x));}
 function rpeCol(v){const n=num(v);if(!v||isNaN(n))return '#9aa0a8';if(n<=5)return '#27ae60';if(n<=7)return '#e0900a';if(n<=9)return '#dd6b1f';return '#c0392b';}
 function densCol(r){const m={'15s':'#c0392b','30s':'#e67e22','45s':'#e0900a','60s':'#27ae60','90s':'#2d6a9f','2min':'#1e3a5f','3min':'#16537e','4min':'#0d3b5e','5min':'#0a2d4a'};return m[r]||'#2d6a9f';}
 function ripStr(s){if(s.tipo==='test')return s.rip?'test '+s.rip:'test';if(s.tipo==='fisso')return s.rip||'';if(s.tipo==='maxrep')return s.rip?s.rip+'+':'max';if(s.tipo==='range')return (s.ripMin&&s.ripMax)?s.ripMin+'-'+s.ripMax:'';if(s.tipo==='emom'){if(s.minuti&&s.rip)return 'EMOM '+s.minuti+"'×"+s.rip;if(s.minuti)return 'EMOM '+s.minuti+"'";if(s.rip)return 'EMOM ×'+s.rip;return 'EMOM';}if(s.tipo==='tempo')return s.secondi?s.secondi+'sec':'';return '';}
+function serieEquivalenti(s){
+  if(!s)return 0;
+  if(s.tipo==='emom'){const m=parseFloat(String(s.minuti||'').replace(',','.'));return (isFinite(m)&&m>0)?Math.round(m):1;}
+  return 1;
+}
 function caricoStr(s){const m=serieMode(s);if(m==='pct')return s.pct?s.pct+'%':'';if(m==='rm')return s.rm?s.rm+' RM':'';return s.kg?s.kg+'kg':'';}
 function serieMode(s){return s.caricoMode||(s.usePct?'pct':'kg');}
 function caricoVM(s){const m=serieMode(s);const map={kg:{v:s.kg,f:'kg',ph:'kg',lab:'kg',bg:'#fff',col:'#9aa0a8'},pct:{v:s.pct,f:'pct',ph:'%',lab:'%',bg:'rgba(41,128,185,.15)',col:'#1f6aa0'},rm:{v:s.rm,f:'rm',ph:'RM',lab:'RM',bg:'rgba(192,57,43,.13)',col:'#c0392b'}};return map[m];}
@@ -2943,7 +2990,7 @@ class Component extends DCLogic {
       volView:'confronto',cmpSel:{},cmpGroup:'all',
       nutriDay:0,nutriView:'piano',promptOpen:false,genLoading:false,genErr:'',genProgress:null,genPromptCopy:'',
       tests:{},testTab:'extra',monit:{},monitPaste:'',
-      maxTests:{},mxForm:{data:'',es:'',gruppo:'Petto',tipo:'indiretto',kg:'',rip:'5'},mxFilter:'',theme:'light'};
+      maxTests:{},mxForm:{data:'',es:'',gruppo:'Petto',tipo:'indiretto',kg:'',rip:'5'},mxFilter:'',theme:'light',trackOpen:true,trackScope:'tutte'};
     def.activeId=def.schede[0].id;def.clienteId=def.clienti[0].id;
     const validScheda=(s)=>s&&typeof s==='object'&&Array.isArray(s.esercizi)&&s.esercizi.every(e=>e&&Array.isArray(e.settimane)&&e.settimane.every(w=>w&&Array.isArray(w.serie)))&&(!s.cardio||(Array.isArray(s.cardio)&&s.cardio.every(c=>Array.isArray(c.settimane)&&c.settimane.every(w=>w&&Array.isArray(w.attivita)))));
     // Persistenza completa: clienti, schede di lavoro, log, note, storico programmi salvati, progressioni, modelli e DB esercizi restano in memoria.
@@ -2952,6 +2999,8 @@ class Component extends DCLogic {
       if(p){
       const m={...def};
       if(Array.isArray(p.cartella))m.cartella=p.cartella;
+      if(typeof p.trackOpen==='boolean')m.trackOpen=p.trackOpen;
+      if(p.trackScope==='tutte'||p.trackScope==='seduta')m.trackScope=p.trackScope;
       if(Array.isArray(p.schedeSalvate))m.schedeSalvate=p.schedeSalvate.filter(sv=>sv&&Array.isArray(sv.schede)&&sv.schede.every(validScheda));
       if(p.esDB&&typeof p.esDB==='object'&&GRUPPI.every(g=>Array.isArray(p.esDB[g])))m.esDB=p.esDB;
       if(p.videoDB&&typeof p.videoDB==='object')m.videoDB=p.videoDB;
@@ -3014,6 +3063,9 @@ class Component extends DCLogic {
     document.documentElement.classList.toggle('jpt-dark',dark);
     this.setState({theme:dark?'dark':'light'});
   };
+  onToggleTrack=()=>this.setState(st=>({trackOpen:!st.trackOpen}));
+  // ferma il click: l'intestazione che lo contiene aprirebbe e chiuderebbe il pannello
+  onTrackScope=(e)=>{e.stopPropagation();this.setState({trackScope:e.currentTarget.dataset.v});};
   onInstall=()=>{if(this._dp)this._dp.prompt();else alert('Per installare:\n• iPhone (Safari): Condividi → Aggiungi a Home\n• Android (Chrome): menu ⋮ → Installa app\n• Desktop: icona installa nella barra indirizzi');};
 
   // scheda
@@ -4287,6 +4339,57 @@ table{width:100%;border-collapse:collapse;font-size:9px}th{background:#1e3a5f;co
     out.onDupScheda=this.onDupScheda;out.onBulkSerieText=this.onBulkSerieText;out.onBulkApply=this.onBulkApply;out.onAutoProg=this.onAutoProg;out.onDupSalvata=this.onDupSalvata;out.onDupCli=this.onDupCli;
     out.onExportCliente=this.onExportCliente;out.onMailCliente=this.onMailCliente;out.onWaCliente=this.onWaCliente;out.onImportRisposta=this.onImportRisposta;
     out.allDbNames=GRUPPI.reduce((a,g)=>a.concat((st.esDB[g]||[]).map(n=>({v:n}))),[]);
+
+    out.onToggleTrack=this.onToggleTrack;out.trackOpen=!!st.trackOpen;out.trackChiuso=!st.trackOpen;
+    out.trackBtn=st.trackOpen?'▾ Nascondi':'▸ Mostra';
+    out.trackBtnTitle=st.trackOpen?'Chiudi il tracker del volume':'Riapri il tracker del volume';
+    out.trackBtnStyle='background:'+(st.trackOpen?'#fff':'#1e3a5f')+';border:1px solid '+(st.trackOpen?'#d9dde3':'#1e3a5f')+';color:'+(st.trackOpen?'#6a7280':'#fff')+';border-radius:8px;padding:5px 12px;font-weight:800;font-size:11.5px;cursor:pointer;flex:none';
+    {
+      const tutte=st.trackScope!=='seduta';
+      const lista=tutte?(st.schede||[]):[sc];
+      out.onTrackScope=this.onTrackScope;
+      const chip=on=>'border-radius:8px;padding:4px 11px;font-size:11px;font-weight:800;cursor:pointer;'+
+        (on?'background:#1e3a5f;color:#fff;border:1px solid #1e3a5f':'background:#fff;color:#6a7280;border:1px solid #d9dde3');
+      out.trackScopeStyle={tutte:chip(tutte),seduta:chip(!tutte)};
+      out.trackSeduteTxt=lista.map(s=>s.nome||'senza nome').join(' + ');
+
+      const conta={},esPerG={};let senzaNome=0,nEs=0,tot=0,emom=0;
+      lista.forEach(s=>{
+        const nWs=Math.max(1,+s.nW||(((s.esercizi||[])[0]||{}).settimane||[]).length||1);
+        const div=(swv>=0)?1:nWs;                     // il risultato resta "a settimana"
+        (s.esercizi||[]).forEach(ex=>{
+          if(!ex||!ex.nome){if(ex)senzaNome++;return;}
+          nEs++;
+          const g=ex.gruppo||GRUPPI[0];
+          const somma=wk=>{if(!wk||!wk.serie)return 0;let q=0;wk.serie.forEach(sr=>{q+=serieEquivalenti(sr);if(sr&&sr.tipo==='emom')emom++;});return q;};
+          let n=0;
+          if(swv>=0)n=somma((ex.settimane||[])[swv]);
+          else (ex.settimane||[]).forEach(wk=>{n+=somma(wk);});
+          const v=n/div;
+          conta[g]=(conta[g]||0)+v;esPerG[g]=(esPerG[g]||0)+(n>0?1:0);tot+=v;
+        });
+      });
+      const arrot=x=>Math.round(x*10)/10;
+      const testo=x=>(Math.round(x)===x?String(Math.round(x)):arrot(x).toFixed(1));
+      const righe=GRUPPI.filter(g=>(conta[g]||0)>0).map(g=>({g:g,v:arrot(conta[g]),es:esPerG[g]||0}));
+      righe.sort((a,b)=>b.v-a.v);
+      const max=righe.length?righe[0].v:0;
+      out.trackRighe=righe.map(r=>({
+        gruppo:r.g,val:testo(r.v),dett:r.es+(r.es===1?' esercizio':' esercizi'),
+        pallino:'width:9px;height:9px;border-radius:50%;background:'+(GCOL[r.g]||'#1e3a5f')+';flex:none',
+        barra:'height:14px;border-radius:7px;background:'+(GCOL[r.g]||'#1e3a5f')+';width:'+(max?Math.max(4,Math.round(r.v/max*100)):0)+'%;transition:width .18s'
+      }));
+      out.trackVuoto=righe.length===0;out.trackPieno=righe.length>0;
+      out.trackTot=testo(tot);
+      out.trackTitolo=(swv>=0)?('Settimana '+(swv+1)):'Media a settimana';
+      out.trackSotto=(tutte?'Serie settimanali sommate su tutte le sedute del programma: ':'Solo la seduta aperta: ')+out.trackSeduteTxt+
+        ((swv>=0)?('. Conteggio della settimana '+(swv+1)+'.'):'. Media sulle settimane di ogni seduta.');
+      out.trackEsTxt=nEs+(nEs===1?' esercizio':' esercizi');
+      out.trackEmom=emom>0;
+      out.trackEmomTxt="Gli EMOM valgono i loro minuti: EMOM 5' × 3 rep = 5 serie.";
+      out.trackSenzaNome=senzaNome>0;
+      out.trackSenzaNomeTxt=senzaNome+(senzaNome===1?' riga senza nome non conteggiata':' righe senza nome non conteggiate');
+    }
 
     out.exVM=(sc.esercizi||[]).map((ex)=>{
       const col=GCOL[ex.gruppo]||'#1e3a5f';const ss=ssLabelOf(ex,sc.esercizi);const rm=get1RM(ex);

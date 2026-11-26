@@ -83,6 +83,46 @@ const esito = (nome, ok, extra) => {
   esito("si torna al chiaro", !(await p.evaluate(() => document.documentElement.classList.contains("jpt-dark"))));
 }
 
+// ── tracker del volume nelle Schede
+{
+  await p.setInputFiles("input[type=file][accept*=\"json\"]", "/tmp/claude-0/-home-user-training-app/0a646203-5b6f-5b41-bb62-340633741835/scratchpad/backup-prova.json");
+  await p.waitForTimeout(2500);
+  await p.click("button:has-text('Schede')"); await p.waitForTimeout(1300);
+  const leggi = async () => await p.evaluate(() => {
+    const s = [...document.querySelectorAll("span")].find(x => /VOLUME PER GRUPPO/.test(x.textContent));
+    if (!s) return null;
+    const card = s.closest("div").parentElement;
+    const righe = {};
+    [...card.querySelectorAll("div")].forEach(d => {
+      if (d.children.length === 5 && d.children[1] && /^(Petto|Schiena|Spalle|Bicipiti|Tricipiti|Gambe|Glutei|Addome|Polpacci)$/.test(d.children[1].textContent))
+        righe[d.children[1].textContent] = d.children[3].textContent;
+    });
+    return { righe, testa: card.firstElementChild.innerText.replace(/\s+/g, " ").trim(), tutto: card.innerText };
+  });
+  let r = await leggi();
+  esito("pannello presente nelle Schede", !!r);
+  const atteso = { Petto: "8", Spalle: "3", Tricipiti: "3", Schiena: "7", Bicipiti: "3", Gambe: "7", Glutei: "3", Polpacci: "2" };
+  let ok = true, dett = [];
+  for (const [g, v] of Object.entries(atteso)) if (!r || r.righe[g] !== v) { ok = false; dett.push(g + " " + (r ? r.righe[g] : "-") + "≠" + v); }
+  esito("serie per gruppo su tutte le sedute", ok, dett.join(", "));
+  esito("totale 36 serie", /36 serie/.test(r.testa), r.testa.slice(0, 70));
+  esito("EMOM contato a minuti (Petto 8 = 3 + 5')", r.righe.Petto === "8");
+  esito("nota sugli EMOM", /Gli EMOM valgono i loro minuti/.test(r.tutto));
+  await p.click("button:has-text('Solo questa')"); await p.waitForTimeout(800);
+  r = await leggi();
+  esito("vista «Solo questa» isola la seduta", JSON.stringify(r.righe) === JSON.stringify({ Petto: "8", Spalle: "3", Tricipiti: "3" }), JSON.stringify(r.righe));
+  await p.click("button:has-text('Tutte le sedute')"); await p.waitForTimeout(800);
+  esito("il pannello non si chiude cliccando i tasti", Object.keys((await leggi()).righe).length === 8);
+  await p.click("button:has-text('Nascondi')"); await p.waitForTimeout(600);
+  esito("si chiude", Object.keys((await leggi()).righe).length === 0);
+  await p.waitForTimeout(1200);
+  await p.reload({ waitUntil: "networkidle" }); await p.waitForTimeout(2500);
+  await p.click("button:has-text('Schede')"); await p.waitForTimeout(1200);
+  esito("resta chiuso dopo il riavvio", Object.keys((await leggi()).righe).length === 0);
+  await p.click("button:has-text('Mostra')"); await p.waitForTimeout(700);
+  esito("si riapre", Object.keys((await leggi()).righe).length === 8);
+}
+
 console.log(errs.length ? "\n✗ errori JS:\n  " + errs.join("\n  ") : "\nnessun errore JS");
 await b.close();
 process.exit(falliti || errs.length ? 1 : 0);
