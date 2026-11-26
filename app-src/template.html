@@ -1751,6 +1751,28 @@ Distensioni Smith" style="flex:1;min-width:200px;min-height:62px;resize:vertical
         </sc-if>
       </div>
 
+      <div style="background:#fff;border:1px solid #e0e3e8;border-radius:12px;padding:15px;margin-bottom:16px">
+        <div style="font-size:11px;font-weight:800;letter-spacing:.1em;color:#6a7280;margin-bottom:3px">📈 STORICO 1RM · dal Diario</div>
+        <div style="font-size:11px;color:#9aa0a8;margin-bottom:11px">Massimale stimato settimana per settimana dal miglior set che il cliente ha segnato. Non va inserito nulla a mano.</div>
+        <sc-if value="{{ rm1Empty }}" hint-placeholder-val="{{ true }}">
+          <div style="font-size:12.5px;color:#9aa0a8">Servono kg e ripetizioni nel Diario su almeno due settimane dello stesso esercizio.</div>
+        </sc-if>
+        <sc-if value="{{ rm1Has }}" hint-placeholder-val="{{ false }}">
+          <div>
+            <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:11px">
+              <sc-for list="{{ rm1Chips }}" as="c" hint-placeholder-count="0"><button sc-camel-on-click="{{ onRm1Sel }}" data-n="{{ c.n }}" style="{{ c.style }}">{{ c.label }}</button></sc-for>
+            </div>
+            <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:9px">
+              <sc-for list="{{ rm1Stats }}" as="s" hint-placeholder-count="3">
+                <div><div style="font-size:9.5px;font-weight:800;letter-spacing:.07em;color:#9aa0a8;text-transform:uppercase">{{ s.label }}</div><div style="font-family:'Barlow Condensed';font-weight:800;font-size:21px;color:{{ s.color }}">{{ s.val }}</div></div>
+              </sc-for>
+            </div>
+            {{ rm1Chart }}
+            <div style="font-size:10.5px;color:#9aa0a8;margin-top:8px">{{ rm1Nota }}</div>
+          </div>
+        </sc-if>
+      </div>
+
       <div style="display:flex;gap:7px;margin-bottom:16px;flex-wrap:wrap">
         <button sc-camel-on-click="{{ onVolView }}" data-v="confronto" style="{{ volViewStyle.confronto }}">📊 Confronto programmi</button>
         <button sc-camel-on-click="{{ onVolView }}" data-v="attuale" style="{{ volViewStyle.attuale }}">Programma attuale</button>
@@ -2990,7 +3012,7 @@ class Component extends DCLogic {
       volView:'confronto',cmpSel:{},cmpGroup:'all',
       nutriDay:0,nutriView:'piano',promptOpen:false,genLoading:false,genErr:'',genProgress:null,genPromptCopy:'',
       tests:{},testTab:'extra',monit:{},monitPaste:'',
-      maxTests:{},mxForm:{data:'',es:'',gruppo:'Petto',tipo:'indiretto',kg:'',rip:'5'},mxFilter:'',theme:'light',trackOpen:true,trackScope:'tutte'};
+      maxTests:{},mxForm:{data:'',es:'',gruppo:'Petto',tipo:'indiretto',kg:'',rip:'5'},mxFilter:'',rm1Sel:null,theme:'light',trackOpen:true,trackScope:'tutte'};
     def.activeId=def.schede[0].id;def.clienteId=def.clienti[0].id;
     const validScheda=(s)=>s&&typeof s==='object'&&Array.isArray(s.esercizi)&&s.esercizi.every(e=>e&&Array.isArray(e.settimane)&&e.settimane.every(w=>w&&Array.isArray(w.serie)))&&(!s.cardio||(Array.isArray(s.cardio)&&s.cardio.every(c=>Array.isArray(c.settimane)&&c.settimane.every(w=>w&&Array.isArray(w.attivita)))));
     // Persistenza completa: clienti, schede di lavoro, log, note, storico programmi salvati, progressioni, modelli e DB esercizi restano in memoria.
@@ -3066,6 +3088,7 @@ class Component extends DCLogic {
   onToggleTrack=()=>this.setState(st=>({trackOpen:!st.trackOpen}));
   // ferma il click: l'intestazione che lo contiene aprirebbe e chiuderebbe il pannello
   onTrackScope=(e)=>{e.stopPropagation();this.setState({trackScope:e.currentTarget.dataset.v});};
+  onRm1Sel=(e)=>this.setState({rm1Sel:e.currentTarget.dataset.n});
   onInstall=()=>{if(this._dp)this._dp.prompt();else alert('Per installare:\n• iPhone (Safari): Condividi → Aggiungi a Home\n• Android (Chrome): menu ⋮ → Installa app\n• Desktop: icona installa nella barra indirizzi');};
 
   // scheda
@@ -4320,7 +4343,58 @@ table{width:100%;border-collapse:collapse;font-size:9px}th{background:#1e3a5f;co
        out.volLineChart=vis.length?R('svg',{viewBox:'0 0 '+W+' '+H,style:{width:'100%',height:'auto',display:'block',overflow:'visible'}},els):R('div',{style:{fontSize:12,color:'#9aa0a8',padding:'20px 0'}},'Tutti i gruppi sono nascosti: clicca sulla legenda per mostrarli.');}
       out.volBars.forEach(b=>{const a=wk[b.g]||[0];const m=Math.max(1,...a);const d=dl(a);b.dT=d.t;b.dC=d.c;b.dStyle=pill(d.c);b.trend=VW==='trend';const px=i=>a.length>1?i*70/(a.length-1):35,py=v=>19-16*v/m;b.spark=R('svg',{viewBox:'0 0 70 22',style:{width:70,height:22,display:'block',overflow:'visible'}},R('polygon',{points:'0,22 '+a.map((v,i)=>px(i)+','+py(v)).join(' ')+' 70,22',fill:b.col,opacity:.1}),R('polyline',{points:a.map((v,i)=>px(i)+','+py(v)).join(' '),fill:'none',stroke:b.col,strokeWidth:2,strokeLinejoin:'round',strokeLinecap:'round'}),R('circle',{cx:px(a.length-1),cy:py(a[a.length-1]),r:2.8,fill:b.col}));});}
      out.volBarsScope=(st.schede.length>1?st.schede.length+' sedute · ':'')+(swv>=0?'settimana '+(swv+1):'media settimanale');
-     const riv=rivValuta(rivAdatta(st.schede,get1RM));const al=riv.dati?rivAlert(riv.intervallo):{nota:'Dati insufficienti',shock:'Analisi non disponibile',col:'#6a7280',bg:'#f4f6f9',bd:'#e0e3e8',testo:'Per rilevare gli intervalli servono carico e RPE compilati su almeno '+RIV_SOGLIE.minSettimane+' settimane dello stesso esercizio. Compila i carichi nelle Schede (kg, % o RM con 1RM impostato) e il rilevatore si attiva da s\u00e9.'};
+     {
+      // miglior 1RM stimato di ogni settimana, per esercizio, dai set del Diario
+      const perNome={};
+      (st.schede||[]).forEach(s=>{
+        const nWs=Math.max(1,+s.nW||1);
+        (s.esercizi||[]).forEach(e=>{
+          if(!e.nome)return;
+          const k=e.nome;
+          if(!perNome[k])perNome[k]={nome:k,gruppo:e.gruppo,pts:[],nW:0};
+          const r=perNome[k];
+          r.nW=Math.max(r.nW,nWs);
+          const blocco=(st.logs||{})[s.id]||{};
+          for(let w=0;w<nWs;w++){
+            let best=null;
+            (blocco[w]||[]).forEach(l=>{
+              if(l.esId!==e.id)return;
+              const rm=brzycki(l.kg,l.rip);
+              if(rm!=null&&(best===null||rm>best))best=rm;
+            });
+            if(best!=null){
+              const cur=r.pts[w];
+              r.pts[w]=(cur==null||best>cur)?Math.round(best*10)/10:cur;
+            }
+          }
+        });
+      });
+      const nomi=Object.keys(perNome).filter(k=>perNome[k].pts.filter(v=>v!=null).length>=2);
+      out.rm1Has=nomi.length>0;
+      out.rm1Empty=nomi.length===0;
+      const sel=(st.rm1Sel&&nomi.indexOf(st.rm1Sel)>=0)?st.rm1Sel:nomi[0];
+      out.onRm1Sel=this.onRm1Sel;
+      out.rm1Chips=nomi.map(n=>({n:n,label:n,style:'border-radius:8px;padding:5px 11px;font-size:11.5px;font-weight:700;cursor:pointer;'+
+        (n===sel?'background:#1e3a5f;color:#fff;border:1px solid #1e3a5f':'background:#fff;color:#6a7280;border:1px solid #d9dde3')}));
+      out.rm1Nome=sel||'';
+      if(sel){
+        const cur=perNome[sel];
+        const validi=[];
+        cur.pts.forEach((v,i)=>{if(v!=null)validi.push({v:v,i:i});});
+        const best=Math.max.apply(null,validi.map(o=>o.v));
+        const primo=validi[0],ultimo=validi[validi.length-1];
+        out.rm1Chart=this.rmChart(validi.map((o,k)=>{
+          const prev=k>0?validi[k-1].v:null;
+          return {rm:o.v,date:'W'+(o.i+1),isBest:o.v===best,pct:(prev&&prev>0)?Math.round((o.v-prev)/prev*100):null};
+        }));
+        const dk=Math.round((ultimo.v-primo.v)*10)/10;
+        out.rm1Stats=[{label:'MIGLIORE',val:best+' kg',color:(GCOL[cur.gruppo]||'#1e3a5f')},
+          {label:'ULTIMO (W'+(ultimo.i+1)+')',val:ultimo.v+' kg',color:'#2b3340'},
+          {label:'W'+(primo.i+1)+' → W'+(ultimo.i+1),val:(dk>=0?'+':'')+dk+' kg',color:dk>=0?'#27ae60':'#c0392b'}];
+        out.rm1Nota=cur.gruppo+' · '+validi.length+' settimane con dati · stima Brzycki sul miglior set segnato nel Diario';
+      } else { out.rm1Chart=null;out.rm1Stats=[];out.rm1Nota=''; }
+    }
+    const riv=rivValuta(rivAdatta(st.schede,get1RM));const al=riv.dati?rivAlert(riv.intervallo):{nota:'Dati insufficienti',shock:'Analisi non disponibile',col:'#6a7280',bg:'#f4f6f9',bd:'#e0e3e8',testo:'Per rilevare gli intervalli servono carico e RPE compilati su almeno '+RIV_SOGLIE.minSettimane+' settimane dello stesso esercizio. Compila i carichi nelle Schede (kg, % o RM con 1RM impostato) e il rilevatore si attiva da s\u00e9.'};
      out.rivNota=al.nota;out.rivShock=al.shock;out.rivTesto=al.testo;out.rivCol=al.col;out.rivBg=al.bg;out.rivBd=al.bd;out.rivNoData=!riv.dati;
      out.rivMeta=riv.dati?(riv.nValidi+' esercizi analizzati · RPE medio '+riv.rpeMedio.toFixed(1)+(riv.stalli.length?' · '+riv.stalli.length+' in stallo':'')+(riv.faticati.length?' · '+riv.faticati.length+' faticati':'')):'';
      {const badge={salita:{t:'in salita',c:'#27ae60'},stallo:{t:'stallo',c:'#e0900a'},faticato:{t:'faticato',c:'#c0392b'},insuff:{t:'dati insuff.',c:'#9aa0a8'}};
@@ -4505,7 +4579,7 @@ table{width:100%;border-collapse:collapse;font-size:9px}th{background:#1e3a5f;co
       return {title:s.nome+' — W'+(wi+1),fraction:c.comp+'/'+c.tot,pct:c.pct,pctLabel:c.pct+'%',pctColor:pcol,
         esercizi:s.esercizi.map(e=>{const col=GCOL[e.gruppo]||'#1e3a5f';const rm=get1RM(e);const stt=e.settimane[wi];const ss=ssLabelOf(e,s.esercizi);const vid=e.video||(st.videoDB||{})[e.nome]||'';
           return {col,colHead:col+'14',colBar:col+'55',colBorder:col+'40',hasSS:ss.has,ssLabel:ss.label,gruppo:e.gruppo,nome:e.nome||'—',vid,hasVideo:!!vid,hasLoc:!!(st.exVideo||{})[e.nome],noteTxt:e.note?'— '+e.note:'',rmLabel:rm?'1RM '+Math.round(rm)+'kg':'',
-            rows:(stt?stt.serie:[]).map((s2,si)=>{const cTxt=planLoadTxt(s2,rm);const log=this.getLog(s.id,wi,e.id,si);const dlt=(log.kg&&eq)?Math.round((num(log.kg)-eq)*10)/10:null;
+            rows:(stt?stt.serie:[]).map((s2,si)=>{const cTxt=planLoadTxt(s2,rm);const log=this.getLog(s.id,wi,e.id,si);const eq=serieKg(s2,rm);const dlt=(log.kg&&eq)?Math.round((num(log.kg)-eq)*10)/10:null;
               return {sc:s.id,w:wi,e:e.id,i:si,label:'S'+(si+1),tipo:TIPI_L[s2.tipo]||'—',rec:s2.rec,planRpe:s2.rpe||'—',planRpeColor:rpeCol(s2.rpe),planned:cTxt+(ripStr(s2)?' '+ripStr(s2):'')+(s2.tut?' · TUT '+s2.tut:''),
                 kg:log.kg||'',rip:log.rip||'',rpe:log.rpe||'',effRpeColor:rpeCol(log.rpe),zebra:si%2?'#fafbfc':'#fff',delta:dlt==null?'—':(dlt>=0?'+'+dlt:''+dlt),deltaColor:dlt==null?'#9aa0a8':dlt>=0?'#27ae60':'#c0392b'};
             })};

@@ -123,6 +123,31 @@ const esito = (nome, ok, extra) => {
   esito("si riapre", Object.keys((await leggi()).righe).length === 8);
 }
 
+// ── storico 1RM dal Diario
+{
+  await p.setInputFiles("input[type=file][accept*=\"json\"]", "/tmp/claude-0/-home-user-training-app/0a646203-5b6f-5b41-bb62-340633741835/scratchpad/backup-prova2.json");
+  await p.waitForTimeout(2500);
+  await p.click("button:has-text('Volume')"); await p.waitForTimeout(1500);
+  const leggi = async () => await p.evaluate(() => {
+    const d = [...document.querySelectorAll("div")].find(x => /STORICO 1RM/.test(x.textContent) && x.children.length <= 2);
+    if (!d) return null;
+    const card = d.parentElement;
+    return { testo: card.innerText.replace(/\s+/g, " "), svg: card.querySelectorAll("svg").length,
+             chips: [...card.querySelectorAll("button")].map(b => b.textContent.trim()) };
+  });
+  let r = await leggi();
+  esito("pannello Storico 1RM nel tab Volume", !!r);
+  esito("esercizi selezionabili", r && r.chips.length >= 2, r ? r.chips.join(", ") : "-");
+  esito("grafico disegnato", r && r.svg >= 1);
+  esito("migliore e ultimo mostrati", r && /MIGLIORE/.test(r.testo) && /ULTIMO/.test(r.testo));
+  esito("valore atteso per Panca piana (114.8 kg)", r && /114[.,]8 kg/.test(r.testo), (r ? (r.testo.match(/MIGLIORE [0-9.,]+ kg/) || ["-"])[0] : "-"));
+  if (r && r.chips.length >= 2) {
+    await p.locator("button:has-text('Squat')").last().click(); await p.waitForTimeout(800);
+    r = await leggi();
+    esito("cambiando esercizio cambia il grafico (Squat 140.6)", /140[.,]6 kg/.test(r.testo), (r.testo.match(/MIGLIORE [0-9.,]+ kg/) || ["-"])[0]);
+  }
+}
+
 console.log(errs.length ? "\n✗ errori JS:\n  " + errs.join("\n  ") : "\nnessun errore JS");
 await b.close();
 process.exit(falliti || errs.length ? 1 : 0);
