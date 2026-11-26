@@ -3011,9 +3011,9 @@ const TABBASE="display:flex;align-items:center;gap:8px;border-radius:11px;paddin
 const PANELBASE='border-radius:11px;padding:9px 13px;font-weight:700;font-size:12.5px;cursor:pointer;white-space:nowrap;';
 const TABICO={dashboard:{i:'🏠',bg:'rgba(212,160,23,.15)'},costruttore:{i:'⚡',bg:'rgba(212,160,23,.15)'},schede:{i:'📄',bg:'#f4f6f9'},diario:{i:'📓',bg:'#f4f6f9'},volume:{i:'📊',bg:'#f4f6f9'},alimentazione:{i:'🍎',bg:'rgba(39,174,96,.13)'},clienti:{i:'🗂',bg:'#f4f6f9'},atleta:{i:'👤',bg:'#f4f6f9'},test:{i:'🧠',bg:'rgba(142,68,173,.13)'}};
 
-class Component extends DCLogic {
-  state=(()=>{
-    const def={tab:'dashboard',activeId:null,settimana:0,volMode:'forza',selGroup:null,panel:null,
+function validScheda(s){return s&&typeof s==='object'&&Array.isArray(s.esercizi)&&s.esercizi.every(e=>e&&Array.isArray(e.settimane)&&e.settimane.every(w=>w&&Array.isArray(w.serie)))&&(!s.cardio||(Array.isArray(s.cardio)&&s.cardio.every(c=>Array.isArray(c.settimane)&&c.settimane.every(w=>w&&Array.isArray(w.attivita)))));}
+function jptStatoVuoto(){
+  const def={tab:'dashboard',activeId:null,settimana:0,volMode:'forza',selGroup:null,panel:null,
       saveModal:false,saveName:'Le mie schede',saveSel:{},saveClienteId:null,progEditor:false,pd:null,
       schede:[makeScheda('Scheda A')],logs:{},cardioLogs:{},cartella:[],schedeSalvate:[],noteSessione:{},checkMedia:{},checks:{},esDB:clone(ESDB0),videoDB:{},exVideo:{},vidPlay:null,tplOpen:false,tplDismissId:'',tplSex:null,tplLiv:'',exQ:'',dbDraft:{},
       builder:{settimane:8,sessioni:[{id:uid(),nome:'Seduta A',esercizi:[]}]},picker:null,bulkGroup:'Petto',bulkText:'',bulkSerie:{},schedaWeek:-1,splitModels:[],splitModal:false,splitName:'',genDefaults:{accPct:'10'},
@@ -3023,11 +3023,13 @@ class Component extends DCLogic {
       tests:{},testTab:'extra',monit:{},monitPaste:'',
       maxTests:{},mxForm:{data:'',es:'',gruppo:'Petto',tipo:'indiretto',kg:'',rip:'5'},mxFilter:'',rm1Sel:null,progInviato:null,progInArchivio:false,theme:'light',trackOpen:true,trackScope:'tutte'};
     def.activeId=def.schede[0].id;def.clienteId=def.clienti[0].id;
-    const validScheda=(s)=>s&&typeof s==='object'&&Array.isArray(s.esercizi)&&s.esercizi.every(e=>e&&Array.isArray(e.settimane)&&e.settimane.every(w=>w&&Array.isArray(w.serie)))&&(!s.cardio||(Array.isArray(s.cardio)&&s.cardio.every(c=>Array.isArray(c.settimane)&&c.settimane.every(w=>w&&Array.isArray(w.attivita)))));
     // Persistenza completa: clienti, schede di lavoro, log, note, storico programmi salvati, progressioni, modelli e DB esercizi restano in memoria.
-    try{let raw=localStorage.getItem('jpt_dc_v1');let p=null;try{p=raw?(JSON.parse(raw)||null):null;}catch(e){p=null;}
-      if(looksBlank(p)){try{const bak=localStorage.getItem('jpt_dc_v1_bak');if(bak){const pb=JSON.parse(bak);if(!looksBlank(pb))p=pb;}}catch(e){}}
-      if(p){
+  return def;
+}
+// prende i dati salvati (p) e li fonde sullo stato di partenza, scartando
+// quello che non ha la forma giusta
+function jptApplica(p,def){
+  if(!p)return def;
       const m={...def};
       if(Array.isArray(p.cartella))m.cartella=p.cartella;
       if(typeof p.trackOpen==='boolean')m.trackOpen=p.trackOpen;
@@ -3050,8 +3052,16 @@ class Component extends DCLogic {
       if(p.maxTests&&typeof p.maxTests==='object')m.maxTests=p.maxTests;
       if(p.monit&&typeof p.monit==='object')m.monit=p.monit;
       if(p.genDefaults&&typeof p.genDefaults==='object')m.genDefaults=Object.assign({accPct:'10'},p.genDefaults);
-      return m;
-    }}catch(e){}
+  return m;
+}
+
+class Component extends DCLogic {
+  state=(()=>{
+    const def=jptStatoVuoto();
+    try{let raw=localStorage.getItem('jpt_dc_v1');let p=null;try{p=raw?(JSON.parse(raw)||null):null;}catch(e){p=null;}
+      if(looksBlank(p)){try{const bak=localStorage.getItem('jpt_dc_v1_bak');if(bak){const pb=JSON.parse(bak);if(!looksBlank(pb))p=pb;}}catch(e){}}
+      if(p)return jptApplica(p,def);
+    }catch(e){}
     return def;
   })();
   componentDidMount(){
