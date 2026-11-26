@@ -1,0 +1,74 @@
+import { createRequire } from "module";
+const require = createRequire(import.meta.url);
+let chromium;
+try { ({ chromium } = require("playwright")); }
+catch (e) { ({ chromium } = require("/opt/node-tools/node_modules/playwright/index.js")); }
+
+// Controlla le funzioni riportate sulla nuova base.
+// Uso:  node strumenti/prova-funzioni.mjs
+
+const APP = "file:///home/user/training-app/JacopsPT.html";
+const b = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium" });
+const ctx = await b.newContext({ viewport: { width: 1500, height: 1000 } });
+const p = await ctx.newPage();
+const errs = [];
+p.on("pageerror", e => errs.push(e.message.slice(0, 180)));
+p.on("dialog", d => d.accept());
+await p.goto(APP, { waitUntil: "networkidle", timeout: 90000 });
+await p.waitForTimeout(3000);
+
+let falliti = 0;
+const esito = (nome, ok, extra) => {
+  if (!ok) falliti++;
+  console.log((ok ? "✓ " : "✗ ") + nome + (extra ? " — " + extra : ""));
+};
+
+// ── traduzione automatica bloccata
+{
+  const h = await p.evaluate(() => {
+    const e = document.documentElement;
+    return { lang: e.lang, tr: e.getAttribute("translate"), cls: e.className,
+      meta: !!document.querySelector('meta[name="google"][content="notranslate"]'), titolo: document.title };
+  });
+  esito("pagina dichiarata in italiano", h.lang === "it", "lang=" + h.lang);
+  esito("traduzione vietata", h.tr === "no" && /notranslate/.test(h.cls) && h.meta);
+  esito("titolo della scheda", !!h.titolo, h.titolo);
+}
+
+// ── avviso se la traduzione viene forzata
+{
+  esito("nessun avviso quando non serve", (await p.locator("#jpt-tradotto").count()) === 0);
+  await p.evaluate(() => document.documentElement.classList.add("translated-ltr"));
+  await p.waitForTimeout(600);
+  esito("avviso quando la traduzione è attiva", (await p.locator("#jpt-tradotto").count()) === 1);
+  await p.locator("#jpt-tradotto button").click();
+  await p.waitForTimeout(300);
+  esito("l'avviso si chiude", (await p.locator("#jpt-tradotto").count()) === 0);
+  await p.evaluate(() => document.documentElement.classList.remove("translated-ltr"));
+}
+
+// ── scrittura rapida delle date
+{
+  await p.click("button:has-text('Atleta')");
+  await p.waitForTimeout(1200);
+  const campo = p.locator("input[data-k='anag.dataNascita']").first();
+  if (await campo.count()) {
+    for (const [scritto, atteso] of [["15081980", "15/08/1980"], ["150880", "15/08/1980"], ["1 5 08 1980", "15/08/1980"]]) {
+      await campo.fill("");
+      await campo.click();
+      await campo.type(scritto);
+      await p.locator("body").click({ position: { x: 12, y: 400 } });
+      await p.waitForTimeout(450);
+      esito("data «" + scritto + "»", (await campo.inputValue()) === atteso, await campo.inputValue());
+    }
+    await campo.fill("");
+    await p.locator("body").click({ position: { x: 12, y: 400 } });
+    await p.waitForTimeout(300);
+    esito("campo vuoto resta vuoto", (await campo.inputValue()) === "");
+    esito("il calendario 📅 è ancora lì", (await p.locator("button[data-qi='anag.dataNascita']").count()) > 0);
+  } else esito("campo data di nascita trovato", false);
+}
+
+console.log(errs.length ? "\n✗ errori JS:\n  " + errs.join("\n  ") : "\nnessun errore JS");
+await b.close();
+process.exit(falliti || errs.length ? 1 : 0);

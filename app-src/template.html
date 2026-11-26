@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html>
-<head>
+<html lang="it" translate="no" class="notranslate">
+<head><meta name="google" content="notranslate">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JacopsPT — Over 40 Fitness</title>
 <script src="974a63b8-b4b6-4110-89b6-618a942a1f3b"></script>
 </head>
 <body>
@@ -2729,6 +2730,12 @@ const FREQ=[{k:'4',t:'4 sedute / sett.',d:'Lun – Mar – Gio – Ven'},{k:'3',
 function fill8(){return ['','','','','','','',''];}
 const FRASI_BENV=["Non sei qui per caso. Sei qui perché hai deciso di prenderti cura di te, e questo è già un atto di coraggio.","Ogni volta che ti alleni, dici a te stesso: io conto, il mio benessere conta.","Ci saranno giorni difficili. Ma ogni volta che scegli di esserci, stai scegliendo te stesso.","Non stai solo allenando il corpo. Stai riscoprendo la fiducia in ciò che sei capace di fare.","Il tuo corpo ti ha accompagnato fino a qui. Ora è il momento di ringraziarlo prendendotene cura.","Non c'è nessuno con cui competere se non con la persona che eri ieri. E oggi puoi già essere un passo avanti.","Meriti di sentirti bene nel tuo corpo, oggi e a ogni età. Questo percorso parte da qui.","I traguardi più belli non si raggiungono in un giorno, ma non si raggiungono nemmeno restando fermi. Sono felice di camminare al tuo fianco."];
 function waNum(v){let s=String(v||'').trim();if(!s)return '';s=s.replace(/[^\d+]/g,'');if(s.startsWith('+'))s=s.slice(1);else if(s.startsWith('00'))s=s.slice(2);else if(/^3\d{8,9}$/.test(s))s='39'+s;s=s.replace(/\D/g,'');return s.length>=8?s:'';}
+function fmtDataDigits(v){const d=String(v==null?'':v).replace(/\D/g,'').slice(0,8);if(d.length<=2)return d;if(d.length<=4)return d.slice(0,2)+'/'+d.slice(2);return d.slice(0,2)+'/'+d.slice(2,4)+'/'+d.slice(4);}
+function completaData(v){const d=String(v==null?'':v).replace(/\D/g,'');
+  if(d.length===8)return d.slice(0,2)+'/'+d.slice(2,4)+'/'+d.slice(4);
+  if(d.length===6){const aa=+d.slice(4,6);const soglia=new Date().getFullYear()%100;const anno=aa<=soglia?2000+aa:1900+aa;return d.slice(0,2)+'/'+d.slice(2,4)+'/'+anno;}
+  return fmtDataDigits(d);}
+function isCampoData(k){return /nascita|scadenza|^data|\.data|dataInizio/i.test(String(k||''));}
 function makeCliente(){return {id:uid(),
   cover:{atleta:'',dataInizio:'',programma:'',coach:'',scadenza:''},
   anag:{cognome:'',nome:'',dataNascita:'',sesso:'',email:'',telefono:'',professione:'',attivitaSportiva:'',anzianita:''},
@@ -2960,7 +2967,16 @@ class Component extends DCLogic {
     }}catch(e){}
     return def;
   })();
-  componentDidMount(){this._dp=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();this._dp=e;});
+  componentDidMount(){
+    // chi scrive solo le cifre (15081980) se le ritrova formattate uscendo dal campo
+    document.addEventListener('focusout',ev=>{
+      const el=ev.target;if(!el||el.tagName!=='INPUT')return;
+      const k=el.dataset&&el.dataset.k;
+      if(!k||!isCampoData(k)||!el.value)return;
+      const c=completaData(el.value);
+      if(c!==el.value){el.value=c;el.dispatchEvent(new Event('input',{bubbles:true}));}
+    });
+    this._dp=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();this._dp=e;});
     let ok=false;try{localStorage.setItem('jpt_test','1');ok=localStorage.getItem('jpt_test')==='1';localStorage.removeItem('jpt_test');}catch(e){ok=false;}
     if(!ok)this.setState({storageOK:false});
     try{const ex=JSON.parse(localStorage.getItem('jpt_dc_v1'));this._seq=(ex&&ex._seq)||0;}catch(e){this._seq=0;}
@@ -3121,7 +3137,7 @@ class Component extends DCLogic {
   buildMonitHTML(){const cid=this.state.clienteId;const cfg=this.monitOf(cid);const esc=(s)=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');const nome=esc(cliLabel(this.activeCli())||'Atleta');const S='<scr'+'ipt',E='</scr'+'ipt>';
     const dates=[];for(let i=0;i<cfg.giorni;i++)dates.push(this.monitDate(cfg.start,i));
     const boot=JSON.stringify({cid,cliente:nome,giorni:cfg.giorni,start:cfg.start,dates}).replace(/</g,'\\u003c');
-    return '<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Diario alimentare — '+nome+'</title>'
+    return '<!DOCTYPE html><html lang="it" translate="no" class="notranslate"><head><meta name="google" content="notranslate"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Diario alimentare — '+nome+'</title>'
     +'<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">'
     +'<style>*{box-sizing:border-box}body{margin:0;background:#f4f6f9;font-family:Inter,system-ui,sans-serif;color:#1c2127;padding-bottom:96px}'
     +'.wrap{max-width:560px;margin:0 auto;padding:14px}.hd{background:linear-gradient(135deg,#1e3a5f,#16293f);color:#fff;border-radius:14px;padding:16px 18px}'
@@ -3551,7 +3567,7 @@ class Component extends DCLogic {
       +"function render(){document.getElementById('app').innerHTML=head()+(view==='diario'?bar()+vDiario():vScheda());stamp();}\n"
       +"probe();load();render();writeAll();\n";
     const ST=D.schede.map(s=>'<h2>'+E(s.nome)+'</h2>'+s.esercizi.map(e=>'<div class="card"><div class="exh" style="border-left:4px solid '+e.col+'"><b>'+E(e.nome)+'</b>'+(e.video?' <a class="vid" href="'+E(e.video)+'">VIDEO</a>':'')+(e.note?'<div class="mut sm">'+E(e.note)+'</div>':'')+'</div><table><tr><th>Sett.</th><th>Serie</th><th>Carico</th><th>Rip</th><th>Rec</th><th>RPE</th></tr>'+e.settimane.map((w,wi)=>w.map((r,ri)=>'<tr'+(ri===0?' class="wtop"':'')+'><td>'+(ri===0?'W'+(wi+1):'')+'</td><td>'+(ri+1)+(r.tipo?' '+E(r.tipo):'')+'</td><td>'+E(r.plan)+'</td><td>'+E(r.rip)+'</td><td>'+E(r.rec)+'</td><td>'+E(r.rpe)+'</td></tr>').join('')).join('')+'</table></div>').join('')+(s.cardio||[]).map(c=>'<div class="card"><b>'+E(c.nome)+'</b><table>'+c.settimane.map((w,wi)=>'<tr><td>W'+(wi+1)+'</td><td>'+E(w.join(' / '))+'</td></tr>').join('')+'</table></div>').join('')).join('');
-    return '<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Scheda \u2014 '+E(D.cliente)+'</title>'
+    return '<!DOCTYPE html><html lang="it" translate="no" class="notranslate"><head><meta name="google" content="notranslate"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Scheda \u2014 '+E(D.cliente)+'</title>'
     +'<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Inter:wght@400;700;800&display=swap" rel="stylesheet">'
     +'<style>'+css+'</style></head><body>'
     +'<div class="hd"><div><b>JACOPSPT</b><div class="g">OVER 40 FITNESS</div></div><div style="text-align:right"><div style="font-weight:800">'+E(D.cliente)+'</div><div style="font-size:12px;color:#bcc9da">'+E(D.programma)+(D.programma?' \u00b7 ':'')+'Coach '+E(D.coach)+' \u00b7 '+E(D.data)+'</div></div></div>'
@@ -3681,7 +3697,7 @@ class Component extends DCLogic {
       if(ss)b+="<div style='font-size:7.5pt;font-weight:bold;color:#8a5f07;background:#fdf3dc;padding:2px 6px;margin-bottom:3px'>SUPERSET "+e.superset+" · "+(ss.last?"ultimo esercizio dell'abbinamento":'abbinato a '+(ss.next||'esercizio successivo'))+" — rispetta il recupero indicato in tabella</div>";
       b+="<table><thead><tr>";WL.forEach((w,wi)=>b+="<th>"+w+" ("+((e.settimane[wi]&&e.settimane[wi].serie.length)||0)+"s)</th>");b+="</tr></thead><tbody><tr>";e.settimane.forEach(st2=>{b+="<td>";st2.serie.forEach((s,si)=>{b+="<div class='sl'><b>S"+(si+1)+"</b> "+(caricoStr(s)||'—')+" "+(ripStr(s)?'x'+ripStr(s):'')+" <span style='color:#888'>"+(s.rec||'')+(s.rpe?' @'+s.rpe:'')+(s.tut?' TUT '+s.tut:'')+"</span><div class='bx'></div></div>";});b+="</td>";});b+="</tr></tbody></table>";if(e.commento)b+="<div style='font-size:7pt;color:#666'>"+e.commento+"</div>";const vid=e.video||(st.videoDB||{})[e.nome]||'';if(vid)b+="<div style='display:flex;align-items:center;gap:6px;margin:2px 0 4px'><img src='https://api.qrserver.com/v1/create-qr-code/?size=54x54&amp;data="+encodeURIComponent(vid)+"' width='54' height='54' style='border:1px solid #ddd'><span style='font-size:7pt;color:#1f6aa0;word-break:break-all'>&#9654; Video esecuzione (inquadra il QR):<br>"+vid+"</span></div>";});}
     else{b=hdr+"<h2>Diario di Allenamento — "+nW+" settimane</h2>";WL.forEach((wl,wi)=>{b+="<div class='wk'"+(wi>0?" style='page-break-before:always'":"")+"><h2 style='margin-top:0;color:#1e3a5f;border-bottom:2px solid #d4a017;padding-bottom:3px'>Settimana "+(wi+1)+"</h2>";const note=st.noteSessione[wi];if(note)b+="<div style='font-size:8pt;color:#444;margin:0 0 6px;font-style:italic'>Note: "+note+"</div>";st.schede.forEach(s=>{b+="<h3>"+s.nome+"</h3>";s.esercizi.forEach(e=>{const rm=get1RM(e);const stt=e.settimane[wi];if(!stt)return;b+="<div style='font-weight:700;font-size:8.5pt;margin:5px 0 2px'>"+(e.nome||'—')+" — "+e.gruppo+(rm?" (1RM "+Math.round(rm)+"kg)":'')+"</div><table><thead><tr><th>S.</th><th>Tipo</th><th>Rec</th><th>RPE</th><th>Pianificato</th><th>kg</th><th>rip</th><th>RPE</th></tr></thead><tbody>";stt.serie.forEach((s2,si)=>{const cTxt=planLoadTxt(s2,rm);const log=this.getLog(s.id,wi,e.id,si);b+="<tr><td><b>S"+(si+1)+"</b></td><td>"+(TIPI_L[s2.tipo]||'')+"</td><td>"+(s2.rec||'')+"</td><td>"+(s2.rpe||'—')+"</td><td>"+cTxt+(ripStr(s2)?' '+ripStr(s2):'')+(s2.tut?' TUT '+s2.tut:'')+"</td><td>"+(log.kg||"<div class='bx'></div>")+"</td><td>"+(log.rip||"<div class='bx'></div>")+"</td><td>"+(log.rpe||"<div class='bx'></div>")+"</td></tr>";});b+="</tbody></table>";});});b+="</div>";});}
-    return "<!DOCTYPE html><html><head><meta charset='utf-8'><title>JacopsPT</title><style>"+css+"</style></head><body>"+b+"<div class='ft'>JacopsPT · Over 40 Fitness</div></body></html>";}
+    return "<!DOCTYPE html><html lang='it' translate='no' class='notranslate'><head><meta name='google' content='notranslate'><meta charset='utf-8'><title>JacopsPT</title><style>"+css+"</style></head><body>"+b+"<div class='ft'>JacopsPT · Over 40 Fitness</div></body></html>";}
   buildDiarioParts(withCover){const st=this.state;const nW=Math.max(...st.schede.map(s=>s.nW));const cli=this.activeCli?this.activeCli():null;const atleta=cli&&cli.anag&&(cli.anag.nome||'')?cli.anag.nome:'';
     const esc=(s)=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
     const get1RM=(e)=>e.oneRMauto?get1RMfromLogs(st.logs,e.id):(num(e.oneRM)||null);
@@ -3761,7 +3777,7 @@ body{font-family:'Inter',Arial,sans-serif;color:#1c2127;-webkit-print-color-adju
     return {css,pages:`<div class="dw">${pages}</div>`};}
   _firmaHtml(){const u=(window.__resources&&window.__resources.firma)||(()=>{try{return new URL('assets/firma-jacops.png',location.href).href;}catch(e){return 'assets/firma-jacops.png';}})();return '<div style="display:flex;justify-content:flex-end;margin-top:5mm;break-inside:avoid;page-break-inside:avoid"><div style="text-align:center"><img src="'+u+'" alt="Firma Jacops" style="height:26mm;width:auto;display:block;margin:0 auto -2mm"><div style="border-top:1px solid #d4a017;padding-top:2px;font-family:Inter,Arial,sans-serif;font-size:7.5pt;color:#6a7280;letter-spacing:.04em;min-width:42mm">Jacops · Over 40 Fitness</div></div></div>';}
   buildDiarioPrint(){const p=this.buildDiarioParts(true);
-    return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Diario — JacopsPT</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet"><style>${p.css}</style></head><body>${p.pages}</body></html>`;}
+    return `<!DOCTYPE html><html lang="it" translate="no" class="notranslate"><head><meta name="google" content="notranslate"><meta charset="utf-8"><title>Diario — JacopsPT</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet"><style>${p.css}</style></head><body>${p.pages}</body></html>`;}
   openPrint(tipo){const html=tipo==='diario'?this.buildDiarioPrint():this.buildPrint(tipo);const w=window.open('','_blank');if(!w){this._toast('Abilita i popup per stampare');return;}w.document.open();w.document.write(html);w.document.close();setTimeout(()=>{try{w.focus();w.print();}catch(e){}},350);}
   onPrintScheda=()=>this.openPrint('scheda');
   onPrintDiario=()=>this.openPrint('diario');
@@ -3901,7 +3917,7 @@ body{font-family:'Inter',Arial,sans-serif;color:#1c2127;-webkit-print-color-adju
       body+="<div class='ftr'>JacopsPT · Piano Alimentare · "+esc(atleta)+"</div></div>";});
     if(P.listaSpesa&&P.listaSpesa.length){body+="<div class='pg'><h2>Lista della spesa</h2>";P.listaSpesa.forEach(c=>{body+="<div class='meal' style='margin-bottom:2px'>"+esc(c.categoria)+"</div><div style='font-size:9pt;color:#3a414c;margin-bottom:8px'>"+(c.voci||[]).map(esc).join(' · ')+"</div>";});if(P.note)body+="<div style='margin-top:10px;font-size:9pt;color:#3a414c'><b>Note:</b> "+esc(P.note)+"</div>";body+="</div>";}
     {const i=body.lastIndexOf("<div class='ftr'>"),j=body.lastIndexOf("<div class='pg'>");const at=i>j?i:(body.endsWith('</div>')?body.length-6:body.length);body=body.slice(0,at)+this._firmaHtml()+body.slice(at);}
-    return "<!DOCTYPE html><html><head><meta charset='utf-8'><title>Piano Alimentare — "+esc(atleta)+"</title><link href='https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;600;700;800&display=swap' rel='stylesheet'><style>"+css+"</style></head><body>"+body+"</body></html>";}
+    return "<!DOCTYPE html><html lang='it' translate='no' class='notranslate'><head><meta name='google' content='notranslate'><meta charset='utf-8'><title>Piano Alimentare — "+esc(atleta)+"</title><link href='https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;600;700;800&display=swap' rel='stylesheet'><style>"+css+"</style></head><body>"+body+"</body></html>";}
   onCliSearch=(e)=>this.setState({cliSearch:e.target.value});
   onSelCli=(e)=>this.setState({clienteId:e.target.value});
   onOpenCliente=(e)=>this.setState({clienteId:e.currentTarget.dataset.id,tab:'atleta'});
@@ -4007,7 +4023,7 @@ body{font-family:'Inter',Arial,sans-serif;color:#1c2127;-webkit-print-color-adju
 table{width:100%;border-collapse:collapse;font-size:9px}th{background:#1e3a5f;color:#fff;font-weight:700;padding:5px 7px;text-align:left;font-size:8px;letter-spacing:.02em}td{border:.5px solid #dde1e7;padding:5px 7px;font-size:9.5px}.ctr{text-align:center}tbody tr:nth-child(even){background:#f6f8fa}
 .formula{background:#f4f6f9;border-left:3px solid #d4a017;font-size:9px;font-weight:700;color:#1e3a5f;padding:7px 11px;margin-bottom:13px;font-family:'Barlow Condensed';letter-spacing:.02em}
 .guida{font-size:8px;color:#6a7280;margin-top:6px;font-style:italic}`;
-    return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Scheda Cliente — JacopsPT</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style>${css}</style></head><body>${cover}${p2}${p3}${p4}${p5}${p6}</body></html>`;
+    return `<!DOCTYPE html><html lang="it" translate="no" class="notranslate"><head><meta name="google" content="notranslate"><meta charset="utf-8"><title>Scheda Cliente — JacopsPT</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style>${css}</style></head><body>${cover}${p2}${p3}${p4}${p5}${p6}</body></html>`;
   }
   onPrintCliente=()=>{let html=this.buildClientePrint();
     if(this.state.schede.some(s=>s.esercizi.some(x=>x.nome))){const d=this.buildDiarioParts();html=html.replace('</body>','<style>'+d.css.replace(/@page\{[^}]*\}/,'')+'.dw .page{width:210mm;min-height:297mm;padding:12mm 12mm 14mm}</style>'+d.pages+'</body>');}const w=window.open('','_blank');if(!w){this._toast('Abilita i popup per stampare');return;}w.document.open();w.document.write(html);w.document.close();setTimeout(()=>{try{w.focus();w.print();}catch(e){}},500);};
@@ -4884,6 +4900,34 @@ table{width:100%;border-collapse:collapse;font-size:9px}th{background:#1e3a5f;co
     return out;
   }
 }
+</script>
+<script>
+(function(){
+  var CH='jpt_avviso_traduzione';
+  function tradotta(){return (document.documentElement.className||'').indexOf('translated')>=0;}
+  function mostra(){
+    if(document.getElementById('jpt-tradotto'))return;
+    var d=document.createElement('div');
+    d.id='jpt-tradotto';d.className='notranslate';d.setAttribute('translate','no');
+    d.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;background:#1e3a5f;color:#fff;'
+      +'border-radius:14px;padding:13px 16px;font:13.5px/1.45 -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Arial,sans-serif;'
+      +'box-shadow:0 6px 22px rgba(0,0,0,.28);max-width:640px;margin:0 auto;display:flex;gap:10px;align-items:flex-start';
+    d.innerHTML='<span style="font-size:17px;line-height:1.1">🌐<\/span><div style="flex:1">'
+      +'<b>Il browser sta traducendo questa pagina.<\/b><br>'
+      +'I nomi dei menu vengono riscritti (per esempio <i>Range<\/i> diventa <i>Allineare<\/i> e <i>Max Rep<\/i> diventa <i>Reputazione massima<\/i>). '
+      +'Per rivederli giusti: tasto destro sulla pagina → <b>Mostra originale<\/b>, oppure tocca l\'icona della traduzione nella barra degli indirizzi e scegli <b>Originale<\/b>.'
+      +'<\/div><button type="button" style="background:transparent;border:0;color:#b9c7d6;font-size:17px;cursor:pointer;padding:0 2px">✕<\/button>';
+    d.lastChild.onclick=function(){d.remove();try{sessionStorage.setItem(CH,'1');}catch(e){}};
+    document.body.appendChild(d);
+  }
+  function controlla(){
+    var chiuso=false;try{chiuso=sessionStorage.getItem(CH)==='1';}catch(e){}
+    if(tradotta()&&!chiuso)mostra();
+    else{var v=document.getElementById('jpt-tradotto');if(v&&!tradotta())v.remove();}
+  }
+  try{new MutationObserver(controlla).observe(document.documentElement,{attributes:true,attributeFilter:['class']});}catch(e){}
+  setTimeout(controlla,1500);setTimeout(controlla,5000);
+})();
 </script>
 </body>
 </html>
