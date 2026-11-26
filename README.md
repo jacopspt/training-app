@@ -10,12 +10,17 @@ Un unico file autonomo: **si apre con doppio click nel browser** (Chrome, Edge, 
 - **⚡ Costruttore Split** — composizione rapida della suddivisione settimanale
 - **📄 Schede** — programmazione per settimana, serie con tipo (Fisso, Range, Max Rep, EMOM, Tempo, Test), TUT, recuperi, RPE, % 1RM, supersets, link YouTube, cardio
 - **📓 Diario** — registrazione di kg/ripetizioni/RPE effettivi con confronto sul pianificato
-- **📊 Volume** — grafici e **volume per gruppo muscolare** sul programma
+- **📊 Volume** — grafici, **volume per gruppo muscolare** sul programma, **Rilevatore intervalli** (Legge del Sette) e **📈 Storico 1RM dal Diario**: massimale stimato settimana per settimana dal miglior set segnato, senza inserire nulla a mano
+- **📊 Volume per gruppo nelle Schede** — tracker in presa diretta mentre componi: somma tutte le sedute (o solo quella aperta), segue i tasti *Vista*, gli **EMOM valgono i loro minuti** (EMOM 5′ × 3 rep = 5 serie); si apre e chiude e la scelta viene ricordata
 - **🍎 Alimentazione** — fabbisogno energetico (BMR/TDEE), macro target, integratori e piano settimanale
 - **🗂 Clienti / 👤 Atleta** — anagrafica, quadro clinico, plicometria, circonferenze, **massimali** (test diretto o stima Brzycki), somatotipo, check fotografici, stampe brandizzate
 - **🧠 Test** — questionari di valutazione con sintesi
 - **📁 Salvate / 📋 Progressioni / 📝 Esercizi** — archivio dei programmi, progressioni, database esercizi
 - **Scheda al cliente** — `📤 Cliente` scarica il file HTML da mandare; `✉️ Mail` e `WhatsApp` aprono il messaggio; `📥 Risposta` reimporta il file dei carichi
+- **🌙 Tema chiaro / scuro** — interruttore nell'header, scelta ricordata
+- **🌐 Niente traduzione automatica** — l'app si dichiara in italiano e vieta al browser di tradurla: senza, Chrome riscriveva le voci dei menu (*Range* → «Allineare», *Max Rep* → «Reputazione massima»)
+- **Date a cifre** — scrivendo 15081980 il campo diventa 15/08/1980, in aggiunta al calendario 📅
+- **Scheda nuova dopo l'invio** — mandato il programma, rientrando in Schede la sezione si ripresenta vuota se il programma è già in archivio (con ↩ Ripristina); altrimenti un avviso propone di salvarlo prima
 - **Salvataggio automatico** in `localStorage` (`jpt_dc_v1`, con backup `jpt_dc_v1_bak`) più **Export/Import** del backup completo su file
 
 I dati vivono nel browser in cui si usa l'app: fare Export del backup periodicamente.
@@ -26,6 +31,7 @@ I dati vivono nel browser in cui si usa l'app: fare Export del backup periodicam
 - `app-src/template.html` — il sorgente estratto dal bundle: **le modifiche si fanno qui**, poi si reinietta con `node strumenti/rebundle.mjs`
 - `strumenti/rebundle.mjs` — reinietta il template nel bundle (codifica JSON con `</` scritto `</`) e verifica il round-trip
 - `strumenti/prova-app.mjs` — controllo di base: apre l'app, visita tutte le sezioni, segnala errori JS
+- `strumenti/prova-funzioni.mjs` — 42 controlli sulle funzioni aggiunte (traduzione, date, tema, tracker volume, storico 1RM, scheda nuova dopo l'invio)
 - `pacchetto/` — materiale per l'installazione sul computer (LEGGIMI, script che creano l'icona sul Desktop per Windows e Mac, icone). Per ricostruire lo zip: copiare `JacopsPT.html` in `pacchetto/app/`
 - `test-stress.html` — versione autonoma del questionario stress, usabile a parte
 - `legacy/` — la primissima bozza (progetto Vite/React), superata
