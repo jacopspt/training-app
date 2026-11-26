@@ -148,6 +148,45 @@ const esito = (nome, ok, extra) => {
   }
 }
 
+// ── sezione Schede pronta dopo l'invio
+{
+  const avviso = async () => (await p.locator("text=Programma inviato al cliente").count()) > 0;
+  const stato = async () => await p.evaluate(() => {
+    const s = JSON.parse(localStorage.getItem("jpt_dc_v1") || "{}");
+    return { schede: (s.schede||[]).map(x => (x.esercizi||[]).filter(e=>e.nome).length), salvate: (s.schedeSalvate||[]).length };
+  });
+  await p.setInputFiles("input[type=file][accept*=\"json\"]", "/tmp/claude-0/-home-user-training-app/0a646203-5b6f-5b41-bb62-340633741835/scratchpad/backup-prova.json");
+  await p.waitForTimeout(2500);
+  await p.click("button:has-text('Schede')"); await p.waitForTimeout(1200);
+  // A) inviato senza salvare: nessuna cancellazione, compare l'avviso
+  await p.locator("button:has-text('📤 Cliente')").first().click(); await p.waitForTimeout(2500);
+  esito("avviso dopo l'invio", await avviso());
+  await p.click("button:has-text('Diario')"); await p.waitForTimeout(800);
+  await p.click("button:has-text('Schede')"); await p.waitForTimeout(1200);
+  const st1 = await stato();
+  esito("i dati non salvati restano", st1.schede.join(",") === "3,3,4", st1.schede.join(","));
+  esito("avviso ancora presente", await avviso());
+  await p.click("button:has-text('Continua a modificare')"); await p.waitForTimeout(600);
+  esito("«Continua a modificare» chiude l'avviso", !(await avviso()));
+  // B) archiviato e poi inviato: al rientro si svuota da solo
+  await p.locator("button:has-text('💾 Salva')").first().click(); await p.waitForTimeout(1300);
+  await p.locator("button:has-text('💾 Salva')").last().click(); await p.waitForTimeout(1800);
+  const st2 = await stato();
+  esito("salvataggio: archivio pieno e Schede vuote", st2.salvate >= 1 && st2.schede.join(",") === "0", JSON.stringify(st2));
+  await p.locator("button:has-text('📁 Salvate')").first().click(); await p.waitForTimeout(1000);
+  await p.locator("button:has-text('Carica')").first().click(); await p.waitForTimeout(1600);
+  esito("programma ricaricato dall'archivio", (await stato()).schede.join(",") === "3,3,4");
+  await p.locator("button:has-text('📤 Cliente')").first().click(); await p.waitForTimeout(2500);
+  esito("nessun avviso: e' gia' in archivio", !(await avviso()));
+  await p.click("button:has-text('Diario')"); await p.waitForTimeout(800);
+  await p.click("button:has-text('Schede')"); await p.waitForTimeout(1800);
+  esito("al rientro la sezione e' vuota", (await stato()).schede.join(",") === "0", (await stato()).schede.join(","));
+  const rip = p.locator("button:has-text('Ripristina')");
+  esito("tasto Ripristina disponibile", (await rip.count()) === 1);
+  if (await rip.count()) { await rip.first().click(); await p.waitForTimeout(1200);
+    esito("il ripristino riporta il programma", (await stato()).schede.join(",") === "3,3,4", (await stato()).schede.join(",")); }
+}
+
 console.log(errs.length ? "\n✗ errori JS:\n  " + errs.join("\n  ") : "\nnessun errore JS");
 await b.close();
 process.exit(falliti || errs.length ? 1 : 0);

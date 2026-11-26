@@ -1407,6 +1407,15 @@ Distensioni Smith" style="flex:1;min-width:200px;min-height:62px;resize:vertical
 
 
 
+    <sc-if value="{{ invisoOpen }}" hint-placeholder-val="{{ false }}">
+      <div style="background:rgba(212,160,23,.14);border:1px solid #e3c877;border-radius:12px;padding:12px 14px;margin-bottom:15px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <span style="font-size:17px">📤</span>
+        <div style="flex:1;min-width:200px;font-size:12.5px;color:#3a414c;line-height:1.45"><b>Programma inviato al cliente.</b> {{ invisoTxt }}</div>
+        <button sc-camel-on-click="{{ onNuovaSchedaOra }}" style="background:#1e3a5f;border:1px solid #1e3a5f;color:#fff;border-radius:8px;padding:8px 14px;font-weight:800;font-size:12.5px;cursor:pointer">✅ Salva e inizia una nuova scheda</button>
+        <button sc-camel-on-click="{{ onIgnoraInviato }}" style="background:#fff;border:1px solid #d9dde3;color:#6a7280;border-radius:8px;padding:8px 13px;font-weight:700;font-size:12.5px;cursor:pointer">Continua a modificare</button>
+      </div>
+    </sc-if>
+
     <!-- TRACKER VOLUME -->
     <div style="background:#fff;border:1px solid #e0e3e8;border-radius:12px;padding:12px 14px;margin-bottom:15px">
       <div sc-camel-on-click="{{ onToggleTrack }}" style="display:flex;align-items:center;gap:9px;flex-wrap:wrap;cursor:pointer">
@@ -3012,7 +3021,7 @@ class Component extends DCLogic {
       volView:'confronto',cmpSel:{},cmpGroup:'all',
       nutriDay:0,nutriView:'piano',promptOpen:false,genLoading:false,genErr:'',genProgress:null,genPromptCopy:'',
       tests:{},testTab:'extra',monit:{},monitPaste:'',
-      maxTests:{},mxForm:{data:'',es:'',gruppo:'Petto',tipo:'indiretto',kg:'',rip:'5'},mxFilter:'',rm1Sel:null,theme:'light',trackOpen:true,trackScope:'tutte'};
+      maxTests:{},mxForm:{data:'',es:'',gruppo:'Petto',tipo:'indiretto',kg:'',rip:'5'},mxFilter:'',rm1Sel:null,progInviato:null,progInArchivio:false,theme:'light',trackOpen:true,trackScope:'tutte'};
     def.activeId=def.schede[0].id;def.clienteId=def.clienti[0].id;
     const validScheda=(s)=>s&&typeof s==='object'&&Array.isArray(s.esercizi)&&s.esercizi.every(e=>e&&Array.isArray(e.settimane)&&e.settimane.every(w=>w&&Array.isArray(w.serie)))&&(!s.cardio||(Array.isArray(s.cardio)&&s.cardio.every(c=>Array.isArray(c.settimane)&&c.settimane.every(w=>w&&Array.isArray(w.attivita)))));
     // Persistenza completa: clienti, schede di lavoro, log, note, storico programmi salvati, progressioni, modelli e DB esercizi restano in memoria.
@@ -3022,6 +3031,8 @@ class Component extends DCLogic {
       const m={...def};
       if(Array.isArray(p.cartella))m.cartella=p.cartella;
       if(typeof p.trackOpen==='boolean')m.trackOpen=p.trackOpen;
+      if(p.progInviato&&typeof p.progInviato==='object')m.progInviato=p.progInviato;
+      m.progInArchivio=!!p.progInArchivio;
       if(p.trackScope==='tutte'||p.trackScope==='seduta')m.trackScope=p.trackScope;
       if(Array.isArray(p.schedeSalvate))m.schedeSalvate=p.schedeSalvate.filter(sv=>sv&&Array.isArray(sv.schede)&&sv.schede.every(validScheda));
       if(p.esDB&&typeof p.esDB==='object'&&GRUPPI.every(g=>Array.isArray(p.esDB[g])))m.esDB=p.esDB;
@@ -3076,7 +3087,27 @@ class Component extends DCLogic {
   mutCardio(cid,fn){this.mutAct(s=>Object.assign({},s,{cardio:(s.cardio||[]).map(c=>c.id===cid?fn(c):c)}));}
 
   // nav
-  onTab=(e)=>this.setState({tab:e.currentTarget.dataset.t});
+  _segnaInviato(){
+    const cli=this.activeCli();
+    this.setState({progInviato:{a:(cliLabel(cli)||''),quando:new Date().toLocaleDateString('it-IT')}});
+  }
+  // rientrando in Schede: se il programma e' gia' in archivio ed e' stato
+  // mandato, si riparte da zero. Con un ripristino a portata di mano.
+  _forseNuovaScheda(){
+    const st=this.state;
+    if(!st.progInviato||!st.progInArchivio)return;
+    if(!st.schede.some(s=>s.esercizi.some(x=>x.nome)))return;
+    const prec={schede:clone(st.schede),activeId:st.activeId,logs:clone(st.logs),
+      noteSessione:clone(st.noteSessione),progInviato:st.progInviato,progInArchivio:true};
+    const fresh=makeScheda('Scheda A');
+    const a=st.progInviato.a;
+    this.setState({schede:[fresh],activeId:fresh.id,logs:{},noteSessione:{},progInviato:null,progInArchivio:false});
+    this._toast('✨ Schede pronte per un nuovo programma'+(a?(' — quello per '+a+' è in 📁 Salvate'):' — il precedente è in 📁 Salvate'),
+      ()=>this.setState(prec));
+  }
+  onNuovaSchedaOra=()=>{this.setState({progInviato:null},()=>this.onOpenSaveModal());};
+  onIgnoraInviato=()=>this.setState({progInviato:null});
+  onTab=(e)=>{const t=e.currentTarget.dataset.t;this.setState({tab:t},()=>{if(t==='schede')this._forseNuovaScheda();});};
   onPanel=(e)=>{const p=e.currentTarget.dataset.p;this.setState(st=>({panel:st.panel===p?null:p}));};
   onClosePanel=()=>this.setState({panel:null});
   onTheme=()=>{
@@ -3442,11 +3473,11 @@ class Component extends DCLogic {
   onCloseSaveModal=()=>this.setState({saveModal:false});
   onSaveName=(e)=>this.setState({saveName:e.target.value});
   onToggleSaveScheda=(e)=>{const id=e.currentTarget.dataset.id;this.setState(st=>({saveSel:Object.assign({},st.saveSel,{[id]:!st.saveSel[id]})}));};
-  onConfirmSave=()=>{if(this.state.saveMode==='assegna'&&!this.state.saveClienteId){this._toast('Scegli l\u2019atleta a cui assegnare il programma');return;}this.setState(st=>{const inc=st.schede.filter(s=>st.saveSel[s.id]);if(!inc.length)return {saveModal:false};const cid=st.saveClienteId||'';const cl=st.clienti.find(c=>c.id===cid);const item={id:uid(),nome:(st.saveName||'Schede').trim(),data:new Date().toLocaleDateString('it-IT'),schede:clone(inc),sesso:st.saveSesso||'',livello:st.saveLiv||'',clienteId:cid,atleta:cl?cliLabel(cl):''};const fresh=makeScheda('Scheda A');return {schedeSalvate:st.schedeSalvate.concat([item]),saveModal:false,schede:[fresh],activeId:fresh.id,logs:{},noteSessione:{}};},()=>{const sv=this.state.schedeSalvate[this.state.schedeSalvate.length-1];this._toast(sv&&sv.atleta?('✓ Assegnato a '+sv.atleta+' — Schede svuotate, pronte per una nuova creazione'):'✓ Salvato in Schede salvate — pronte per una nuova creazione');});};
+  onConfirmSave=()=>{if(this.state.saveMode==='assegna'&&!this.state.saveClienteId){this._toast('Scegli l\u2019atleta a cui assegnare il programma');return;}this.setState(st=>{const inc=st.schede.filter(s=>st.saveSel[s.id]);if(!inc.length)return {saveModal:false};const cid=st.saveClienteId||'';const cl=st.clienti.find(c=>c.id===cid);const item={id:uid(),nome:(st.saveName||'Schede').trim(),data:new Date().toLocaleDateString('it-IT'),schede:clone(inc),sesso:st.saveSesso||'',livello:st.saveLiv||'',clienteId:cid,atleta:cl?cliLabel(cl):''};const fresh=makeScheda('Scheda A');return {schedeSalvate:st.schedeSalvate.concat([item]),saveModal:false,schede:[fresh],activeId:fresh.id,logs:{},noteSessione:{},progInviato:null,progInArchivio:false};},()=>{const sv=this.state.schedeSalvate[this.state.schedeSalvate.length-1];this._toast(sv&&sv.atleta?('✓ Assegnato a '+sv.atleta+' — Schede svuotate, pronte per una nuova creazione'):'✓ Salvato in Schede salvate — pronte per una nuova creazione');});};
   onUnassignSalvata=(e)=>{const id=e.currentTarget.dataset.id;const sv=this.state.schedeSalvate.find(x=>x.id===id);if(!sv)return;if(!confirm('Togliere "'+sv.nome+'" dalla cartella di questo atleta?\nIl programma resta tra le schede salvate (💾), non assegnato.'))return;
     this.setState(st=>({schedeSalvate:st.schedeSalvate.map(x=>x.id===id?Object.assign({},x,{clienteId:'',atleta:''}):x)}));this._toast('Programma tolto dalla cartella');};
   onAssignSalvata=(e)=>{const id=e.currentTarget.dataset.id;const cid=e.target.value;this.setState(st=>{const cl=st.clienti.find(c=>c.id===cid);const schedeSalvate=st.schedeSalvate.map(sv=>sv.id===id?Object.assign({},sv,{clienteId:cid,atleta:cl?cliLabel(cl):''}):sv);return {schedeSalvate};});};
-  onLoadSalvata=(e)=>{const id=e.currentTarget.dataset.id;const hasWork=this.state.schede.some(s=>s.esercizi.some(x=>x.nome));if(hasWork&&!confirm('Le schede di lavoro attuali verranno sostituite.\nSe non le hai salvate in 📁 Salvate andranno perse.\n\nContinuare?'))return;this.setState(st=>{const sv=st.schedeSalvate.find(x=>x.id===id);if(!sv)return {};const cl=sv.schede.map(s=>Object.assign({},clone(s),{id:uid()}));const upd={schede:cl,activeId:cl[0].id,tab:'schede',panel:null};if(sv.clienteId&&st.clienti.some(c=>c.id===sv.clienteId))upd.clienteId=sv.clienteId;return upd;});};
+  onLoadSalvata=(e)=>{const id=e.currentTarget.dataset.id;const hasWork=this.state.schede.some(s=>s.esercizi.some(x=>x.nome));if(hasWork&&!confirm('Le schede di lavoro attuali verranno sostituite.\nSe non le hai salvate in 📁 Salvate andranno perse.\n\nContinuare?'))return;this.setState(st=>{const sv=st.schedeSalvate.find(x=>x.id===id);if(!sv)return {};const cl=sv.schede.map(s=>Object.assign({},clone(s),{id:uid()}));const upd={schede:cl,activeId:cl[0].id,tab:'schede',panel:null,progInArchivio:true,progInviato:null};if(sv.clienteId&&st.clienti.some(c=>c.id===sv.clienteId))upd.clienteId=sv.clienteId;return upd;});};
   onDelSalvata=(e)=>{const id=e.currentTarget.dataset.id;const sv=this.state.schedeSalvate.find(x=>x.id===id);if(!sv)return;if(!confirm('Eliminare il programma salvato "'+sv.nome+'"?'))return;const snap=clone(sv);this.setState(st=>({schedeSalvate:st.schedeSalvate.filter(x=>x.id!==id)}));this._toast('Programma eliminato',()=>this.setState(st=>({schedeSalvate:st.schedeSalvate.concat([snap])})));};
 
   // progressioni
@@ -3529,7 +3560,7 @@ class Component extends DCLogic {
     this.setState({qd:null});this._toast('📅 Data inserita · '+this._qdIt(q.val));};
 
   // io
-  onExport=()=>{const{theme,saveModal,progEditor,pd,panel,saveSel,dbDraft,tab,activeId,settimana,volMode,selGroup,_pt,...rest}=this.state;const data={schede:rest.schede,logs:rest.logs,cardioLogs:rest.cardioLogs,cartella:rest.cartella,schedeSalvate:rest.schedeSalvate,noteSessione:rest.noteSessione,esDB:rest.esDB,videoDB:rest.videoDB,exVideo:rest.exVideo,clienti:rest.clienti,tests:rest.tests,maxTests:rest.maxTests,monit:rest.monit,benvFrase:rest.benvFrase,benvPtr:rest.benvPtr,checks:rest.checks,splitModels:rest.splitModels,genDefaults:rest.genDefaults};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='jacopspt_'+new Date().toISOString().slice(0,10)+'.json';a.click();};
+  onExport=()=>{const{theme,progInviato,saveModal,progEditor,pd,panel,saveSel,dbDraft,tab,activeId,settimana,volMode,selGroup,_pt,...rest}=this.state;const data={schede:rest.schede,logs:rest.logs,cardioLogs:rest.cardioLogs,cartella:rest.cartella,schedeSalvate:rest.schedeSalvate,noteSessione:rest.noteSessione,esDB:rest.esDB,videoDB:rest.videoDB,exVideo:rest.exVideo,clienti:rest.clienti,tests:rest.tests,maxTests:rest.maxTests,monit:rest.monit,benvFrase:rest.benvFrase,benvPtr:rest.benvPtr,checks:rest.checks,splitModels:rest.splitModels,genDefaults:rest.genDefaults};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='jacopspt_'+new Date().toISOString().slice(0,10)+'.json';a.click();};
   onImport=(e)=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);
     const nCli=Array.isArray(d.clienti)?d.clienti.length:0;const nProg=Array.isArray(d.cartella)?d.cartella.length:0;const nSalv=Array.isArray(d.schedeSalvate)?d.schedeSalvate.length:0;const nSch=Array.isArray(d.schede)?d.schede.length:0;const nDB=d.esDB?Object.values(d.esDB).reduce((a,v)=>a+(Array.isArray(v)?v.length:0),0):0;
     if(!nCli&&!nProg&&!nSalv&&!nSch){alert('Il file non contiene dati riconoscibili. Controlla di aver scelto il file jacopspt_….json giusto.');e.target.value='';return;}
@@ -3671,7 +3702,7 @@ class Component extends DCLogic {
     +'<button class="btn" id="allw" style="background:transparent;color:#bcc9da;border:1px solid rgba(255,255,255,.3)">Manda tutte le settimane</button>'
     +'<button class="btn" id="cl" style="background:transparent;color:#bcc9da;border:1px solid rgba(255,255,255,.3)">Chiudi</button></div></div></div>'
     +SO+'var DATA='+json+';'+js+SC+'</body></html>';}
-  onExportCliente=(e,silent)=>{const cli=this.activeCli();if(!this.state.schede.some(s=>s.esercizi.some(x=>x.nome))){this._toast('La scheda di lavoro è vuota');return;}const html=this.buildClientHTML();const slug=(cliLabel(cli)||'cliente').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'cliente';const blob=new Blob([html],{type:'text/html'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='scheda-'+slug+'.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);if(!silent){this._toast('📤 Scheda scaricata — preparo anche il PDF…');this.buildSchedaPdf().then(pb=>{const b=document.createElement('a');b.href=URL.createObjectURL(pb);b.download='scheda-'+slug+'.pdf';b.click();setTimeout(()=>URL.revokeObjectURL(b.href),3000);this._toast('📤 Scheda HTML + PDF scaricati — allegali entrambi');}).catch(()=>this._toast('PDF non creato (serve internet) — scaricata solo la scheda HTML'));}};
+  onExportCliente=(e,silent)=>{const cli=this.activeCli();if(!this.state.schede.some(s=>s.esercizi.some(x=>x.nome))){this._toast('La scheda di lavoro è vuota');return;}const html=this.buildClientHTML();const slug=(cliLabel(cli)||'cliente').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'cliente';const blob=new Blob([html],{type:'text/html'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='scheda-'+slug+'.html';a.click();this._segnaInviato();setTimeout(()=>URL.revokeObjectURL(a.href),3000);if(!silent){this._toast('📤 Scheda scaricata — preparo anche il PDF…');this.buildSchedaPdf().then(pb=>{const b=document.createElement('a');b.href=URL.createObjectURL(pb);b.download='scheda-'+slug+'.pdf';b.click();setTimeout(()=>URL.revokeObjectURL(b.href),3000);this._toast('📤 Scheda HTML + PDF scaricati — allegali entrambi');}).catch(()=>this._toast('PDF non creato (serve internet) — scaricata solo la scheda HTML'));}};
   fraseBenv=(cid)=>{const bf=this.state.benvFrase||{};const ptr=this.state.benvPtr||0;let i=((ptr%FRASI_BENV.length)+FRASI_BENV.length)%FRASI_BENV.length;if(bf[cid]===i)i=(i+1)%FRASI_BENV.length;return i;};
   _loadMailLogo(){try{const u=(window.__resources&&window.__resources.logoMail)||new URL('assets/over40-logo-header.png',location.href).href;this._mailLogo=u;const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{this._mailLogoImg=im;try{const c=document.createElement('canvas');const w=400;c.width=w;c.height=Math.max(1,Math.round(im.height*w/im.width));c.getContext('2d').drawImage(im,0,0,c.width,c.height);this._mailLogo=c.toDataURL('image/png');}catch(e){}};im.src=u;}catch(e){}}
   buildBenvMail(cli,frase,benv,firma){const esc=(s)=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');const nome=esc(cli.anag.nome||'');const logo=this._mailLogo||'';const F='Arial,Helvetica,sans-serif';const step=(n,t,d)=>'<tr><td width="32" style="width:32px;padding:12px 0 0 0;vertical-align:top;font-family:'+F+';font-size:16px;line-height:24px;font-weight:bold;color:#d4a017">'+n+'.</td><td style="padding:12px 0 0 0;font-family:'+F+';font-size:15px;line-height:24px;color:#3a4652"><strong style="color:#1e3a5f">'+t+'</strong> '+d+'</td></tr>';
@@ -4414,6 +4445,9 @@ table{width:100%;border-collapse:collapse;font-size:9px}th{background:#1e3a5f;co
     out.onExportCliente=this.onExportCliente;out.onMailCliente=this.onMailCliente;out.onWaCliente=this.onWaCliente;out.onImportRisposta=this.onImportRisposta;
     out.allDbNames=GRUPPI.reduce((a,g)=>a.concat((st.esDB[g]||[]).map(n=>({v:n}))),[]);
 
+    out.invisoOpen=!!(st.progInviato&&!st.progInArchivio);
+    out.invisoTxt=st.progInviato?('Inviato'+(st.progInviato.a?(' a '+st.progInviato.a):'')+' il '+st.progInviato.quando+'. Salvalo in archivio: la sezione si svuota e sei pronto per il prossimo.'):'';
+    out.onNuovaSchedaOra=this.onNuovaSchedaOra;out.onIgnoraInviato=this.onIgnoraInviato;
     out.onToggleTrack=this.onToggleTrack;out.trackOpen=!!st.trackOpen;out.trackChiuso=!st.trackOpen;
     out.trackBtn=st.trackOpen?'▾ Nascondi':'▸ Mostra';
     out.trackBtnTitle=st.trackOpen?'Chiudi il tracker del volume':'Riapri il tracker del volume';
