@@ -422,6 +422,10 @@
   select{appearance:none;-webkit-appearance:none}
 @media (max-width:700px){[data-tabbar]{flex-wrap:nowrap!important;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px;scrollbar-width:none}[data-tabbar]>*{flex-shrink:0;white-space:nowrap}[data-tabbar]>div[style*="flex:1"]{display:none}}
 </style>
+<style>
+html.jpt-dark{filter:invert(.93) hue-rotate(180deg);background:#0d1013}
+html.jpt-dark img,html.jpt-dark video,html.jpt-dark iframe,html.jpt-dark canvas{filter:invert(1) hue-rotate(180deg)}
+</style>
 </helmet>
 <template id="__bundler_thumbnail"><svg xmlns="http://www.w3.org/2000/svg" sc-camel-view-box="0 0 100 100"><rect width="100" height="100" fill="#1e3a5f"></rect><circle cx="50" cy="42" r="22" fill="none" stroke="#d4a017" stroke-width="3"></circle><path d="M50 26 L50 58 M50 34 L40 44 M50 34 L60 44 M50 44 L42 52 M50 44 L58 52" stroke="#3fae8e" stroke-width="3" stroke-linecap="round" fill="none"></path><path d="M30 42 L42 42 L46 35 L50 49 L54 42 L70 42" stroke="#d4a017" stroke-width="2" fill="none" stroke-linecap="round"></path><text x="50" y="82" text-anchor="middle" font-family="Arial" font-weight="800" font-size="13" fill="#fff">JACOPS<tspan fill="#d4a017">PT</tspan></text></svg></template>
 <div style="min-height:100vh;background:#eef0f3;padding-bottom:50px">
@@ -439,6 +443,7 @@
     <div style="flex:1"></div>
     <div style="display:flex;gap:8px;align-items:center">
       <span id="__saveIndic" style="font-size:11.5px;font-weight:800;color:#1e8e5a;letter-spacing:.01em;white-space:nowrap;margin-right:2px">✓ Salvato</span>
+      <button sc-camel-on-click="{{ onTheme }}" title="Passa da chiaro a scuro" style="background:#fff;border:1px solid #d9dde3;color:#3a414c;border-radius:9px;padding:8px 12px;font-weight:700;font-size:12.5px;cursor:pointer">{{ themeLabel }}</button>
       <button sc-camel-on-click="{{ onInstall }}" style="background:#fff;border:1px solid #d9dde3;color:#3a414c;border-radius:9px;padding:8px 12px;font-weight:700;font-size:12.5px;cursor:pointer">⤓ Installa</button>
       <button sc-camel-on-click="{{ onExport }}" style="background:#fff;border:1px solid #d9dde3;color:#3a414c;border-radius:9px;padding:8px 12px;font-weight:700;font-size:12.5px;cursor:pointer">⬇ Export</button>
       <label style="background:#1e3a5f;border:1px solid #1e3a5f;color:#fff;border-radius:9px;padding:8px 13px;font-weight:800;font-size:12.5px;cursor:pointer;box-shadow:0 1px 3px rgba(30,58,95,.25)">⬆ Import (ripristina backup)<input type="file" accept="application/json" sc-camel-on-change="{{ onImport }}" style="display:none"></label>
@@ -2938,7 +2943,7 @@ class Component extends DCLogic {
       volView:'confronto',cmpSel:{},cmpGroup:'all',
       nutriDay:0,nutriView:'piano',promptOpen:false,genLoading:false,genErr:'',genProgress:null,genPromptCopy:'',
       tests:{},testTab:'extra',monit:{},monitPaste:'',
-      maxTests:{},mxForm:{data:'',es:'',gruppo:'Petto',tipo:'indiretto',kg:'',rip:'5'},mxFilter:''};
+      maxTests:{},mxForm:{data:'',es:'',gruppo:'Petto',tipo:'indiretto',kg:'',rip:'5'},mxFilter:'',theme:'light'};
     def.activeId=def.schede[0].id;def.clienteId=def.clienti[0].id;
     const validScheda=(s)=>s&&typeof s==='object'&&Array.isArray(s.esercizi)&&s.esercizi.every(e=>e&&Array.isArray(e.settimane)&&e.settimane.every(w=>w&&Array.isArray(w.serie)))&&(!s.cardio||(Array.isArray(s.cardio)&&s.cardio.every(c=>Array.isArray(c.settimane)&&c.settimane.every(w=>w&&Array.isArray(w.attivita)))));
     // Persistenza completa: clienti, schede di lavoro, log, note, storico programmi salvati, progressioni, modelli e DB esercizi restano in memoria.
@@ -2976,6 +2981,7 @@ class Component extends DCLogic {
       const c=completaData(el.value);
       if(c!==el.value){el.value=c;el.dispatchEvent(new Event('input',{bubbles:true}));}
     });
+    try{if(localStorage.getItem('jpt_theme')==='dark'){document.documentElement.classList.add('jpt-dark');this.setState({theme:'dark'});}}catch(e){}
     this._dp=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();this._dp=e;});
     let ok=false;try{localStorage.setItem('jpt_test','1');ok=localStorage.getItem('jpt_test')==='1';localStorage.removeItem('jpt_test');}catch(e){ok=false;}
     if(!ok)this.setState({storageOK:false});
@@ -3002,6 +3008,12 @@ class Component extends DCLogic {
   onTab=(e)=>this.setState({tab:e.currentTarget.dataset.t});
   onPanel=(e)=>{const p=e.currentTarget.dataset.p;this.setState(st=>({panel:st.panel===p?null:p}));};
   onClosePanel=()=>this.setState({panel:null});
+  onTheme=()=>{
+    const dark=!(this.state.theme==='dark');
+    try{localStorage.setItem('jpt_theme',dark?'dark':'light');}catch(e){}
+    document.documentElement.classList.toggle('jpt-dark',dark);
+    this.setState({theme:dark?'dark':'light'});
+  };
   onInstall=()=>{if(this._dp)this._dp.prompt();else alert('Per installare:\n• iPhone (Safari): Condividi → Aggiungi a Home\n• Android (Chrome): menu ⋮ → Installa app\n• Desktop: icona installa nella barra indirizzi');};
 
   // scheda
@@ -3442,7 +3454,7 @@ class Component extends DCLogic {
     this.setState({qd:null});this._toast('📅 Data inserita · '+this._qdIt(q.val));};
 
   // io
-  onExport=()=>{const{saveModal,progEditor,pd,panel,saveSel,dbDraft,tab,activeId,settimana,volMode,selGroup,_pt,...rest}=this.state;const data={schede:rest.schede,logs:rest.logs,cardioLogs:rest.cardioLogs,cartella:rest.cartella,schedeSalvate:rest.schedeSalvate,noteSessione:rest.noteSessione,esDB:rest.esDB,videoDB:rest.videoDB,exVideo:rest.exVideo,clienti:rest.clienti,tests:rest.tests,maxTests:rest.maxTests,monit:rest.monit,benvFrase:rest.benvFrase,benvPtr:rest.benvPtr,checks:rest.checks,splitModels:rest.splitModels,genDefaults:rest.genDefaults};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='jacopspt_'+new Date().toISOString().slice(0,10)+'.json';a.click();};
+  onExport=()=>{const{theme,saveModal,progEditor,pd,panel,saveSel,dbDraft,tab,activeId,settimana,volMode,selGroup,_pt,...rest}=this.state;const data={schede:rest.schede,logs:rest.logs,cardioLogs:rest.cardioLogs,cartella:rest.cartella,schedeSalvate:rest.schedeSalvate,noteSessione:rest.noteSessione,esDB:rest.esDB,videoDB:rest.videoDB,exVideo:rest.exVideo,clienti:rest.clienti,tests:rest.tests,maxTests:rest.maxTests,monit:rest.monit,benvFrase:rest.benvFrase,benvPtr:rest.benvPtr,checks:rest.checks,splitModels:rest.splitModels,genDefaults:rest.genDefaults};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='jacopspt_'+new Date().toISOString().slice(0,10)+'.json';a.click();};
   onImport=(e)=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);
     const nCli=Array.isArray(d.clienti)?d.clienti.length:0;const nProg=Array.isArray(d.cartella)?d.cartella.length:0;const nSalv=Array.isArray(d.schedeSalvate)?d.schedeSalvate.length:0;const nSch=Array.isArray(d.schede)?d.schede.length:0;const nDB=d.esDB?Object.values(d.esDB).reduce((a,v)=>a+(Array.isArray(v)?v.length:0),0):0;
     if(!nCli&&!nProg&&!nSalv&&!nSch){alert('Il file non contiene dati riconoscibili. Controlla di aver scelto il file jacopspt_….json giusto.');e.target.value='';return;}
@@ -4201,7 +4213,7 @@ table{width:100%;border-collapse:collapse;font-size:9px}th{background:#1e3a5f;co
       tabIco:{dashboard:mkIco('dashboard'),costruttore:mkIco('costruttore'),schede:mkIco('schede'),diario:mkIco('diario'),volume:mkIco('volume'),alimentazione:mkIco('alimentazione'),clienti:mkIco('clienti'),atleta:mkIco('atleta'),test:mkIco('test')},
       tabStyle:{dashboard:mkTab('dashboard'),costruttore:mkTab('costruttore'),schede:mkTab('schede'),diario:mkTab('diario'),volume:mkTab('volume'),alimentazione:mkTab('alimentazione'),clienti:mkTab('clienti'),atleta:mkTab('atleta'),test:mkTab('test')},
       panelStyle:{salvate:mkPanel('salvate'),prog:mkPanel('prog'),db:mkPanel('db')},
-      onTab:this.onTab,onPanel:this.onPanel,onClosePanel:this.onClosePanel,onInstall:this.onInstall,onExport:this.onExport,onImport:this.onImport,storageWarn:st.storageOK===false,
+      onTab:this.onTab,onPanel:this.onPanel,onClosePanel:this.onClosePanel,onInstall:this.onInstall,onTheme:this.onTheme,themeLabel:(st.theme==='dark'?'☀️ Chiaro':'🌙 Scuro'),onExport:this.onExport,onImport:this.onImport,storageWarn:st.storageOK===false,
       qdOpen:!!st.qd,qdVal:st.qd?st.qd.val:'',qdLabel:st.qd?st.qd.lab:'',qdPreview:st.qd?(st.qd.fmt==='iso'?st.qd.val:this._qdIt(st.qd.val)):'',
       onQdOpen:this.onQdOpen,onQdClose:this.onQdClose,onQdVal:this.onQdVal,onQdShift:this.onQdShift,onQdTodaySet:this.onQdTodaySet,onQdApply:this.onQdApply,
       isDashboard:tab==='dashboard',isSchede:tab==='schede',isDiario:tab==='diario',isVolume:tab==='volume',isAlimentazione:tab==='alimentazione',isCostruttore:tab==='costruttore',isAtleta:tab==='atleta',isClienti:tab==='clienti',isTest:tab==='test',

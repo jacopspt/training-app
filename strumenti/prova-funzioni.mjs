@@ -69,6 +69,20 @@ const esito = (nome, ok, extra) => {
   } else esito("campo data di nascita trovato", false);
 }
 
+// ── tema chiaro / scuro
+{
+  await p.click("button:has-text('Dashboard')"); await p.waitForTimeout(600);
+  const bott = p.locator("button:has-text('Scuro'), button:has-text('Chiaro')").first();
+  esito("interruttore del tema nell'header", (await bott.count()) === 1, await bott.innerText().catch(()=>"-"));
+  await bott.click(); await p.waitForTimeout(500);
+  esito("tema scuro applicato", await p.evaluate(() => document.documentElement.classList.contains("jpt-dark")));
+  esito("etichetta aggiornata", /Chiaro/.test(await p.locator("button:has-text('Chiaro')").first().innerText()));
+  await p.reload({ waitUntil: "networkidle" }); await p.waitForTimeout(2500);
+  esito("resta scuro dopo il riavvio", await p.evaluate(() => document.documentElement.classList.contains("jpt-dark")));
+  await p.locator("button:has-text('Chiaro')").first().click(); await p.waitForTimeout(500);
+  esito("si torna al chiaro", !(await p.evaluate(() => document.documentElement.classList.contains("jpt-dark"))));
+}
+
 console.log(errs.length ? "\n✗ errori JS:\n  " + errs.join("\n  ") : "\nnessun errore JS");
 await b.close();
 process.exit(falliti || errs.length ? 1 : 0);
