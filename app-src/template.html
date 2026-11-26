@@ -3011,6 +3011,55 @@ const TABBASE="display:flex;align-items:center;gap:8px;border-radius:11px;paddin
 const PANELBASE='border-radius:11px;padding:9px 13px;font-weight:700;font-size:12.5px;cursor:pointer;white-space:nowrap;';
 const TABICO={dashboard:{i:'🏠',bg:'rgba(212,160,23,.15)'},costruttore:{i:'⚡',bg:'rgba(212,160,23,.15)'},schede:{i:'📄',bg:'#f4f6f9'},diario:{i:'📓',bg:'#f4f6f9'},volume:{i:'📊',bg:'#f4f6f9'},alimentazione:{i:'🍎',bg:'rgba(39,174,96,.13)'},clienti:{i:'🗂',bg:'#f4f6f9'},atleta:{i:'👤',bg:'#f4f6f9'},test:{i:'🧠',bg:'rgba(142,68,173,.13)'}};
 
+
+// ---- archivio su IndexedDB ----------------------------------------------
+// localStorage concede circa 5 MB: un archivio con molti programmi salvati non
+// ci sta. IndexedDB ne concede molti di piu'. Qui sotto il minimo indispensabile.
+var JPT_DB='jacopspt', JPT_STORE='stato', JPT_CHIAVE='jpt_dc_v1';
+var jptDbPromise=null;
+function jptDb(){
+  if(jptDbPromise)return jptDbPromise;
+  jptDbPromise=new Promise(function(ok,no){
+    try{
+      if(!window.indexedDB){no(new Error('IndexedDB non disponibile'));return;}
+      var req=indexedDB.open(JPT_DB,1);
+      req.onupgradeneeded=function(){try{req.result.createObjectStore(JPT_STORE);}catch(e){}};
+      req.onsuccess=function(){ok(req.result);};
+      req.onerror=function(){no(req.error||new Error('apertura fallita'));};
+      req.onblocked=function(){no(new Error('bloccato da un altra finestra'));};
+    }catch(e){no(e);}
+  });
+  return jptDbPromise;
+}
+function jptDbLeggi(k){
+  return jptDb().then(function(db){
+    return new Promise(function(ok,no){
+      var tx=db.transaction(JPT_STORE,'readonly');
+      var r=tx.objectStore(JPT_STORE).get(k||JPT_CHIAVE);
+      r.onsuccess=function(){ok(r.result||null);};
+      r.onerror=function(){no(r.error);};
+    });
+  });
+}
+function jptDbScrivi(k,v){
+  return jptDb().then(function(db){
+    return new Promise(function(ok,no){
+      var tx=db.transaction(JPT_STORE,'readwrite');
+      tx.objectStore(JPT_STORE).put(v,k||JPT_CHIAVE);
+      tx.oncomplete=function(){ok(true);};
+      tx.onerror=function(){no(tx.error);};
+      tx.onabort=function(){no(tx.error||new Error('scrittura interrotta'));};
+    });
+  });
+}
+// la lettura parte subito, prima che l'app venga montata: quando il componente
+// chiede i dati la risposta e' quasi sempre gia' pronta
+var jptAvvio=(function(){
+  try{
+    return jptDbLeggi().then(function(d){return d;}).catch(function(){return null;});
+  }catch(e){return Promise.resolve(null);}
+})();
+
 function validScheda(s){return s&&typeof s==='object'&&Array.isArray(s.esercizi)&&s.esercizi.every(e=>e&&Array.isArray(e.settimane)&&e.settimane.every(w=>w&&Array.isArray(w.serie)))&&(!s.cardio||(Array.isArray(s.cardio)&&s.cardio.every(c=>Array.isArray(c.settimane)&&c.settimane.every(w=>w&&Array.isArray(w.attivita)))));}
 function jptStatoVuoto(){
   const def={tab:'dashboard',activeId:null,settimana:0,volMode:'forza',selGroup:null,panel:null,
@@ -3064,7 +3113,26 @@ class Component extends DCLogic {
     }catch(e){}
     return def;
   })();
+  _caricaDaDb(){
+    this._dbPronto=false;
+    if(looksBlank(this.state)){const el=document.getElementById("__saveIndic");if(el){el.textContent="⟳ Carico i dati…";el.style.color="#9a6a08";el.style.opacity="1";}}
+    jptAvvio.then(d=>{
+      this._dbPronto=true;
+      if(d&&typeof d==="object"){
+        const suo=d._seq||0, mio=(this.state&&this.state._seq)||0;
+        if(looksBlank(this.state)||suo>mio){
+          this._seq=suo;
+          this.setState(Object.assign(jptApplica(d,jptStatoVuoto()),{theme:this.state.theme}),()=>{this._dirty=false;this._avvisaSalvataggio(true);});
+          return;
+        }
+      }
+      // archivio vuoto o piu vecchio: se qui ci sono dati, li porto su IndexedDB
+      if(!looksBlank(this.state)){this._dirty=true;this.persist();}
+      this._avvisaSalvataggio(true);
+    }).catch(()=>{this._dbPronto=true;});
+  }
   componentDidMount(){
+    this._caricaDaDb();
     // chi scrive solo le cifre (15081980) se le ritrova formattate uscendo dal campo
     document.addEventListener('focusout',ev=>{
       const el=ev.target;if(!el||el.tagName!=='INPUT')return;
@@ -3088,20 +3156,42 @@ class Component extends DCLogic {
     if(curSeq>(this._seq||0)&&!this._dirty)return false;
     this._seq=Math.max(curSeq,this._seq||0)+1;this._dirty=false;rest._seq=this._seq;
     const json=JSON.stringify(rest);
-    try{localStorage.setItem('jpt_dc_v1',json);}
+    this._ultimoJson=json;
+    // 1) archivio principale: IndexedDB, dove lo spazio non manca
+    let suDb=false;
+    try{
+      jptDbScrivi(JPT_CHIAVE,rest).then(()=>{
+        this._spazioPieno=0;this._dbKo=false;
+      }).catch(err=>{
+        this._dbKo=true;this._avvisaSalvataggio(false);
+      });
+      suDb=true;
+    }catch(e){this._dbKo=true;}
+    // 2) copia veloce in localStorage, solo se ci sta: serve a ripartire
+    //    senza attese. Se non ci sta si libera, i dati sono gia' al sicuro.
+    let suCache=false;
+    const CACHE_MAX=900000;   // oltre questa soglia la copia veloce non serve
+    try{if(json.length<=CACHE_MAX){localStorage.setItem('jpt_dc_v1',json);suCache=true;}else{localStorage.removeItem('jpt_dc_v1');localStorage.removeItem('jpt_dc_v1_bak');}}
     catch(err){
-      // spazio esaurito: la copia di sicurezza e' sacrificabile, i dati no
       try{localStorage.removeItem('jpt_dc_v1_bak');}catch(e2){}
-      try{localStorage.setItem('jpt_dc_v1',json);}
-      catch(err2){this._spazioPieno=Math.round(json.length/1024);return false;}
+      try{localStorage.setItem('jpt_dc_v1',json);suCache=true;}
+      catch(err2){try{localStorage.removeItem('jpt_dc_v1');}catch(e3){}}
     }
-    this._spazioPieno=0;
-    if(!looksBlank(rest)){
+    if(suCache&&!looksBlank(rest)){
       try{localStorage.setItem('jpt_dc_v1_bak',json);}
       catch(e){try{localStorage.removeItem('jpt_dc_v1_bak');}catch(e2){}}
     }
+    if(!suDb&&!suCache){this._spazioPieno=Math.round(json.length/1024);return false;}
+    this._spazioPieno=0;
     return true;}catch(e){return false;}}
-  componentDidUpdate(){this._syncVid();this._dirty=true;clearTimeout(this._sv);const el=document.getElementById('__saveIndic');if(el){el.textContent='⟳ Salvataggio…';el.style.color='#9a6a08';el.style.opacity='1';}this._sv=setTimeout(()=>{const okSave=this.persist();const e2=document.getElementById('__saveIndic');if(e2){if(okSave){const t=new Date();e2.textContent='✓ Salvato '+('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2);e2.style.color='#1e8e5a';}else{e2.textContent=this._spazioPieno?('⚠ Memoria del browser piena ('+this._spazioPieno+' KB) — usa ⬇ Export'):'⚠ Non salvato — usa Export';e2.style.color='#c0392b';}e2.style.opacity='1';}},600);}
+  _avvisaSalvataggio(ok){
+    const el=document.getElementById('__saveIndic');
+    if(!el)return;
+    if(ok){el.textContent='✓ Salvato';el.style.color='#1e8e5a';}
+    else{el.textContent='⚠ Non salvato — usa ⬇ Export';el.style.color='#c0392b';}
+    el.style.opacity='1';
+  }
+  componentDidUpdate(){if(this._dbPronto===false)return;this._syncVid();this._dirty=true;clearTimeout(this._sv);const el=document.getElementById('__saveIndic');if(el){el.textContent='⟳ Salvataggio…';el.style.color='#9a6a08';el.style.opacity='1';}this._sv=setTimeout(()=>{const okSave=this.persist();const e2=document.getElementById('__saveIndic');if(e2){if(okSave){const t=new Date();e2.textContent='✓ Salvato '+('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2);e2.style.color='#1e8e5a';}else{e2.textContent=this._spazioPieno?('⚠ Memoria del browser piena ('+this._spazioPieno+' KB) — usa ⬇ Export'):'⚠ Non salvato — usa Export';e2.style.color='#c0392b';}e2.style.opacity='1';}},600);}
 
   active(){return this.state.schede.find(s=>s.id===this.state.activeId)||this.state.schede[0];}
   mutA(fn){this.setState(st=>({schede:st.schede.map(s=>s.id!==st.activeId?fn(clone(s)):s).map(s=>s)}));}
@@ -3587,7 +3677,7 @@ class Component extends DCLogic {
   _verificaSalvataggio(){
     const ok=this.persist();
     if(!ok){
-      alert('⚠ I dati sono stati caricati ma NON salvati nel browser.\n\n'+
+      alert('⚠ I dati sono stati caricati ma NON salvati sul dispositivo.\n\n'+
         (this._spazioPieno?('L\'archivio pesa '+this._spazioPieno+' KB e lo spazio concesso dal browser (circa 5 MB) non basta.\n\n'):'')+
         'Finche\' non chiudi la pagina puoi lavorare, ma al riavvio i dati non ci saranno.\n\n'+
         'Cosa fare: elimina dalle Schede salvate i programmi vecchi che non ti servono piu\' (sono la parte piu\' pesante), poi fai ⬇ Export per avere comunque il file.');

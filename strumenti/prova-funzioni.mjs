@@ -201,11 +201,70 @@ const esito = (nome, ok, extra) => {
       await q.setInputFiles("input[type=file][accept*=\"json\"]", BACKUP);
       await q.waitForTimeout(5000);
       await q.reload({ waitUntil: "networkidle" }); await q.waitForTimeout(3000);
-      const n = await q.evaluate(() => { try { return (JSON.parse(localStorage.getItem("jpt_dc_v1") || "{}").clienti || []).length; } catch (e) { return -1; } });
-      esito("backup da 2,5 MB con " + zavorra + " KB di zavorra: dati presenti dopo il riavvio", n === 11, n + " atleti");
+      // i dati possono stare su IndexedDB o in localStorage: conta che ci siano
+      const n = await q.evaluate(() => (document.body.innerText.match(/su (\d+) atleti/) || [])[1] || "0");
+      esito("backup da 2,5 MB con " + zavorra + " KB di zavorra: dati presenti dopo il riavvio", n === "11", n + " atleti");
       await c2.close();
     }
   } else esito("backup di prova disponibile", true, "saltato: file non presente");
+}
+
+// ── archivio su IndexedDB
+{
+  const leggiIdb = (pg) => pg.evaluate(() => new Promise(res => {
+    try { const r = indexedDB.open("jacopspt", 1);
+      r.onsuccess = () => { const db = r.result;
+        if (!db.objectStoreNames.contains("stato")) return res({ store: false });
+        const g = db.transaction("stato", "readonly").objectStore("stato").get("jpt_dc_v1");
+        g.onsuccess = () => res({ presente: !!g.result, clienti: g.result ? (g.result.clienti||[]).length : 0,
+          schede: g.result ? (g.result.schede||[]).length : 0 });
+        g.onerror = () => res({ errore: 1 }); };
+      r.onerror = () => res({ errore: 1 }); } catch (e) { res({ errore: String(e) }); }
+  }));
+  const BACKUP = "/root/.claude/uploads/0a646203-5b6f-5b41-bb62-340633741835/37b46b8e-jacopspt_2026-11-24.json";
+  const PICCOLO = "/tmp/claude-0/-home-user-training-app/0a646203-5b6f-5b41-bb62-340633741835/scratchpad/backup-prova.json";
+
+  // archivio grande su IndexedDB, con localStorage pieno di zavorra
+  {
+    const c = await b.newContext({ viewport: { width: 1300, height: 900 } });
+    const q = await c.newPage(); q.on("dialog", d => d.accept());
+    await q.goto(APP, { waitUntil: "networkidle", timeout: 90000 }); await q.waitForTimeout(2500);
+    if (require("fs").existsSync(BACKUP)) {
+      await q.setInputFiles("input[type=file][accept*=\"json\"]", BACKUP);
+      await q.waitForTimeout(5000);
+      const d1 = await leggiIdb(q);
+      esito("archivio grande salvato su IndexedDB", d1.presente && d1.clienti === 11, JSON.stringify(d1));
+      await q.evaluate(() => { try { localStorage.setItem("zavorra", "x".repeat(4500*1024)); } catch (e) {} });
+      await q.reload({ waitUntil: "networkidle" }); await q.waitForTimeout(4000);
+      const n = await q.evaluate(() => (document.body.innerText.match(/su (\d+) atleti/) || [])[1] || "0");
+      esito("si riapre anche con localStorage intasato", n === "11", n + " atleti");
+    } else esito("backup grande disponibile", true, "saltato");
+    await c.close();
+  }
+  // dati vecchi in localStorage: migrazione automatica
+  {
+    const c = await b.newContext({ viewport: { width: 1300, height: 900 } });
+    const q = await c.newPage(); q.on("dialog", d => d.accept());
+    const vecchio = require("fs").readFileSync(PICCOLO, "utf8");
+    await q.addInitScript(d => { try { localStorage.setItem("jpt_dc_v1", d); } catch (e) {} }, vecchio);
+    await q.goto(APP, { waitUntil: "networkidle", timeout: 90000 }); await q.waitForTimeout(4000);
+    const d2 = await leggiIdb(q);
+    esito("dati vecchi migrati su IndexedDB", d2.presente && d2.schede === 3, JSON.stringify(d2));
+    await c.close();
+  }
+  // senza IndexedDB si continua su localStorage come prima
+  {
+    const c = await b.newContext({ viewport: { width: 1300, height: 900 } });
+    const q = await c.newPage(); q.on("dialog", d => d.accept());
+    await q.addInitScript(() => { try { Object.defineProperty(window, "indexedDB", { get: () => undefined }); } catch (e) {} });
+    await q.goto(APP, { waitUntil: "networkidle", timeout: 90000 }); await q.waitForTimeout(2500);
+    await q.setInputFiles("input[type=file][accept*=\"json\"]", PICCOLO);
+    await q.waitForTimeout(3500);
+    await q.reload({ waitUntil: "networkidle" }); await q.waitForTimeout(3000);
+    const sedute = await q.evaluate(() => { try { return (JSON.parse(localStorage.getItem("jpt_dc_v1")||"{}").schede||[]).length; } catch (e) { return -1; } });
+    esito("senza IndexedDB funziona su localStorage", sedute === 3, sedute + " sedute");
+    await c.close();
+  }
 }
 
 console.log(errs.length ? "\n✗ errori JS:\n  " + errs.join("\n  ") : "\nnessun errore JS");
