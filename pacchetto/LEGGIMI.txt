@@ -1,0 +1,21 @@
+JacopsPT - installazione sul computer
+
+1. Estrai (scompatta) questa cartella e mettila in un posto fisso,
+   per esempio in Documenti. Non spostarla dopo aver creato l'icona.
+
+WINDOWS
+2. Doppio clic su "Crea icona Desktop -Windows-.vbs".
+3. Sul Desktop compare l'icona JacopsPT con il tuo logo: clicca e si apre l'app.
+
+MAC
+2. Clic destro su "Crea icona Desktop -Mac-.command" > Apri > Apri.
+   (la prima volta il Mac chiede conferma perche' il file non viene dall'App Store)
+   Se non parte: apri Terminale, scrivi  chmod +x  (con uno spazio), trascina il file e premi Invio.
+3. Sul Desktop compare JacopsPT con il tuo logo: clicca e si apre l'app.
+
+NOTE
+- L'app si apre nel browser predefinito e funziona anche senza internet.
+- I dati restano salvati nel browser di questo computer: usa sempre lo stesso
+  browser e fai ogni tanto Esporta backup dall'app.
+- Per aggiornare l'app basta sostituire app/JacopsPT.html con la versione nuova:
+  l'icona e i dati restano.
