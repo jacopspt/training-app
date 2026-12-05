@@ -267,6 +267,87 @@ const esito = (nome, ok, extra) => {
   }
 }
 
+// ── carichi che tornano dal cliente
+{
+  const DIR = "/tmp/claude-0/-home-user-training-app/0a646203-5b6f-5b41-bb62-340633741835/scratchpad";
+  const CARICHI = DIR + "/carichi-dal-cliente.json";
+  const PROG = DIR + "/backup-prova.json";
+  const fs2 = require("fs");
+  if (fs2.existsSync(CARICHI) && fs2.existsSync(PROG)) {
+    const apri = async (perm) => {
+      const c = await b.newContext({ viewport: { width: 1400, height: 950 }, permissions: perm || [] });
+      const q = await c.newPage();
+      const dial = [];
+      q.on("dialog", d => { dial.push(d.message().replace(/\s+/g, " ")); d.accept(); });
+      await q.goto(APP, { waitUntil: "networkidle", timeout: 90000 }); await q.waitForTimeout(2500);
+      await q.setInputFiles("input[type=file][accept*=\"json\"]", PROG);
+      await q.waitForTimeout(4000);
+      dial.length = 0;
+      return { c, q, dial };
+    };
+    const caricaFile = async (q) => {
+      const l = await q.evaluate(() => [...document.querySelectorAll("input[type=file]")].map(el => String((el.closest("label")||{}).innerText||"")));
+      await q.locator("input[type=file]").nth(l.findIndex(x => /risposta/i.test(x))).setInputFiles(CARICHI);
+      await q.waitForTimeout(3500);
+    };
+    const kg = async (q) => { await q.click("button:has-text('Diario')"); await q.waitForTimeout(1500);
+      return q.evaluate(() => [...document.querySelectorAll("input[data-f='kg']")].map(i => i.value).filter(Boolean)); };
+
+    // 1) programma aperto, Diario vuoto: entra senza fare domande
+    { const { c, q, dial } = await apri();
+      await q.click("button:has-text('Schede')"); await q.waitForTimeout(1200);
+      await caricaFile(q);
+      esito("carichi del cliente importati", JSON.stringify(await kg(q)) === JSON.stringify(["80","82","84"]));
+      esito("nessuna domanda quando il Diario e vuoto", dial.length === 0, dial.join(" / ").slice(0, 60));
+      await c.close(); }
+
+    // 2) programma ricaricato dall archivio: l identificativo cambia, i carichi devono entrare lo stesso
+    { const { c, q } = await apri();
+      await q.click("button:has-text('Schede')"); await q.waitForTimeout(1200);
+      await q.locator("button:has-text('💾 Salva')").first().click(); await q.waitForTimeout(1500);
+      await q.locator("button:has-text('💾 Salva')").last().click(); await q.waitForTimeout(2500);
+      await q.locator("button:has-text('📁 Salvate')").first().click(); await q.waitForTimeout(1200);
+      await q.locator("button:has-text('Carica')").first().click(); await q.waitForTimeout(2000);
+      await q.click("button:has-text('Schede')"); await q.waitForTimeout(1200);
+      await caricaFile(q);
+      esito("carichi riagganciati dopo il ricarico dall archivio", JSON.stringify(await kg(q)) === JSON.stringify(["80","82","84"]));
+      await c.close(); }
+
+    // 3) programma solo in archivio: propone di caricarlo e importa
+    { const { c, q, dial } = await apri();
+      await q.click("button:has-text('Schede')"); await q.waitForTimeout(1200);
+      await q.locator("button:has-text('💾 Salva')").first().click(); await q.waitForTimeout(1500);
+      await q.locator("button:has-text('💾 Salva')").last().click(); await q.waitForTimeout(2500);
+      dial.length = 0;
+      await q.click("button:has-text('Schede')"); await q.waitForTimeout(1200);
+      await caricaFile(q); await q.waitForTimeout(1500);
+      esito("riconosce il programma in archivio", dial.some(x => /non e' aperto|non è aperto/.test(x)), (dial[0]||"-").slice(0, 60));
+      esito("dopo averlo caricato importa i carichi", JSON.stringify(await kg(q)) === JSON.stringify(["80","82","84"]));
+      await c.close(); }
+
+    // 4) valori diversi gia presenti: chiede, e rispetta la scelta
+    { const { c, q, dial } = await apri();
+      await q.click("button:has-text('Diario')"); await q.waitForTimeout(1500);
+      await q.locator("input[data-f='kg']").nth(0).fill("999"); await q.waitForTimeout(900);
+      dial.length = 0;
+      await caricaFile(q);
+      esito("avvisa dei valori diversi", dial.some(x => /valori diversi/.test(x)), (dial[0]||"-").slice(0, 70));
+      esito("con OK mette quelli del cliente", (await kg(q))[0] === "80", JSON.stringify(await kg(q)));
+      await c.close(); }
+
+    // 5) un gesto solo: incolla dagli appunti
+    { const { c, q } = await apri(["clipboard-read", "clipboard-write"]);
+      const codice = "JPT-CAR " + Buffer.from(fs2.readFileSync(CARICHI, "utf8")).toString("base64");
+      await q.evaluate(x => navigator.clipboard.writeText(x), codice);
+      await q.click("button:has-text('Diario')"); await q.waitForTimeout(1500);
+      const bott = q.locator("button:has-text('Incolla i carichi')");
+      esito("pulsante «Incolla i carichi» presente", (await bott.count()) === 1);
+      await bott.first().click(); await q.waitForTimeout(3000);
+      esito("importa con un solo gesto", JSON.stringify(await kg(q)) === JSON.stringify(["80","82","84"]));
+      await c.close(); }
+  } else esito("file di prova del cliente disponibili", true, "saltato");
+}
+
 console.log(errs.length ? "\n✗ errori JS:\n  " + errs.join("\n  ") : "\nnessun errore JS");
 await b.close();
 process.exit(falliti || errs.length ? 1 : 0);

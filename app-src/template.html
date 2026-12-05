@@ -1640,6 +1640,7 @@ Distensioni Smith" style="flex:1;min-width:200px;min-height:62px;resize:vertical
       <div style="font-size:11.5px;color:#9aa0a8;margin-bottom:9px">Incolla il codice <b style="color:#1e3a5f">JPT-CAR</b> che il cliente manda a fine settimana, oppure carica il file <b style="color:#1e3a5f">carichi-….json</b>.</div>
       <textarea value="{{ respPaste }}" sc-camel-on-input="{{ onRespPaste }}" placeholder="JPT-CAR eyJ0aXBvIjoi…" style="width:100%;min-height:54px;resize:vertical;background:#fafbfc;border:1px solid #d9dde3;border-radius:8px;padding:8px 10px;font-size:11px;font-family:monospace;line-height:1.5;margin-bottom:9px"></textarea>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <button sc-camel-on-click="{{ onIncollaCarichi }}" title="Legge il codice che hai copiato dal messaggio del cliente e lo importa subito" style="background:#d4a017;border:none;color:#16293f;border-radius:8px;padding:9px 15px;font-weight:800;font-size:12.5px;cursor:pointer;font-family:inherit">📋 Incolla i carichi</button>
         <button sc-camel-on-click="{{ onImportCodice }}" style="background:#1e3a5f;border:none;color:#fff;border-radius:8px;padding:9px 15px;font-weight:800;font-size:12.5px;cursor:pointer;font-family:inherit">Importa nel diario</button>
         <label style="background:#fff;border:1px dashed #c7ccd3;color:#6a7280;border-radius:8px;padding:8px 13px;font-weight:700;font-size:12.5px;cursor:pointer">📥 Carica file risposta<input type="file" accept=".json,application/json" sc-camel-on-change="{{ onImportRisposta }}" style="display:none"></label>
       </div>
@@ -3916,10 +3917,102 @@ class Component extends DCLogic {
     const nt=document.createElement('div');nt.style.cssText='font-size:12px;color:#6a7280;line-height:1.45';nt.textContent=(hasScheda?'La scheda (HTML + PDF) è stata scaricata: allegala alla mail. ':'')+'Destinatario, oggetto e testo sono già compilati.';bd.appendChild(nt);
     const cl=document.createElement('button');cl.textContent='Chiudi';cl.style.cssText='background:transparent;border:none;color:#6a7280;font-weight:700;cursor:pointer;padding:6px;font-family:Inter';cl.onclick=()=>ov.remove();bd.appendChild(cl);
     bx.appendChild(bd);ov.appendChild(bx);document.body.appendChild(ov);}
-  _mergeRisposta(d){if(!d||typeof d.logs!=='object'){alert('Dati risposta non validi.');return;}
-    const sett=d.settimana?(' · settimana '+d.settimana):'';
-    const ow=confirm('Risposta di '+(d.cliente||'cliente')+(d.data?' del '+d.data:'')+sett+'.\n\nOK = sovrascrive anche i valori già presenti nel Diario\nAnnulla = compila solo le celle vuote');
-    let n=0;this.setState(st=>{const logs=clone(st.logs);Object.keys(d.logs).forEach(sc=>{const b=logs[sc]=logs[sc]||{};Object.keys(d.logs[sc]).forEach(w=>{const arr=(b[w]||[]).slice();(d.logs[sc][w]||[]).forEach(l=>{if(!l||!l.esId)return;const i=arr.findIndex(x=>x.esId===l.esId&&x.serieIdx===l.serieIdx);if(i<0){if(l.kg||l.rip||l.rpe){arr.push({esId:l.esId,serieIdx:l.serieIdx,kg:l.kg||'',rip:l.rip||'',rpe:l.rpe||''});n++;}}else{const m=Object.assign({},arr[i]);let ch=false;['kg','rip','rpe'].forEach(k=>{if(l[k]&&(ow||!m[k])){m[k]=l[k];ch=true;}});if(ch){arr[i]=m;n++;}}});b[w]=arr;});});return {logs};},()=>this._toast('✓ Importate '+n+' serie nel Diario'+(d.cliente?' — '+d.cliente:'')));}
+  _mergeRisposta(d){
+    if(!d||typeof d.logs!=='object'){alert('Dati risposta non validi.');return;}
+    const st=this.state;
+    // dove si trova oggi ogni esercizio citato dal cliente
+    const schedaDi={};
+    (st.schede||[]).forEach(s=>(s.esercizi||[]).forEach(e=>{if(e&&e.id)schedaDi[e.id]=s.id;}));
+    const esistono={};(st.schede||[]).forEach(s=>{esistono[s.id]=true;});
+    const dove={},orfani=[];
+    Object.keys(d.logs).forEach(sc=>{
+      if(esistono[sc]){dove[sc]=sc;return;}
+      const voti={};
+      Object.keys(d.logs[sc]).forEach(w=>(d.logs[sc][w]||[]).forEach(l=>{
+        const g=l&&schedaDi[l.esId];if(g)voti[g]=(voti[g]||0)+1;
+      }));
+      const migliore=Object.keys(voti).sort((a,b)=>voti[b]-voti[a])[0];
+      if(migliore)dove[sc]=migliore; else orfani.push(sc);
+    });
+
+    // nessun aggancio: il programma giusto e' probabilmente in archivio
+    if(orfani.length&&Object.keys(dove).length===0){
+      const cercati={};
+      orfani.forEach(sc=>Object.keys(d.logs[sc]).forEach(w=>(d.logs[sc][w]||[]).forEach(l=>{if(l&&l.esId)cercati[l.esId]=true;})));
+      let trovato=null,quanti=0;
+      (st.schedeSalvate||[]).forEach(sv=>{
+        let c=0;(sv.schede||[]).forEach(s=>(s.esercizi||[]).forEach(e=>{if(cercati[e.id])c++;}));
+        if(c>quanti){quanti=c;trovato=sv;}
+      });
+      if(trovato){
+        if(confirm('Questi carichi sono del programma «'+(trovato.nome||'senza nome')+'»'+(trovato.atleta?(' di '+trovato.atleta):'')+', che adesso non e\' aperto.\n\nLo carico e importo i carichi?')){
+          this._rispostaInSospeso=d;
+          this.onLoadSalvata({currentTarget:{dataset:{id:trovato.id}}});
+          setTimeout(()=>{const r=this._rispostaInSospeso;this._rispostaInSospeso=null;if(r)this._mergeRisposta(r);},400);
+          return;
+        }
+      } else {
+        alert('Non trovo gli esercizi di questa risposta in nessun programma.\n\nControlla di aver scelto il file giusto: questi carichi sembrano di un altro atleta o di un programma eliminato.');
+      }
+      return;
+    }
+
+    // quante celle verrebbero cambiate davvero? se nessuna, niente domande
+    let conflitti=0;
+    Object.keys(d.logs).forEach(sc=>{
+      const g=dove[sc];if(!g)return;
+      const b=(st.logs||{})[g]||{};
+      Object.keys(d.logs[sc]).forEach(w=>{
+        const arr=b[w]||[];
+        (d.logs[sc][w]||[]).forEach(l=>{
+          const x=arr.find(y=>y.esId===l.esId&&y.serieIdx===l.serieIdx);
+          if(!x)return;
+          ['kg','rip','rpe'].forEach(k=>{if(l[k]&&x[k]&&String(x[k])!==String(l[k]))conflitti++;});
+        });
+      });
+    });
+    const ow=conflitti?confirm('Risposta di '+(d.cliente||'cliente')+(d.data?' del '+d.data:'')+(d.settimana?(' · settimana '+d.settimana):'')+
+      '.\n\nCi sono '+conflitti+' valori diversi da quelli gia\' nel Diario.\n\nOK = metti quelli del cliente\nAnnulla = tieni i tuoi e riempi solo le celle vuote'):true;
+
+    const precedenti=clone(st.logs||{});
+    let n=0;
+    this.setState(st2=>{
+      const logs=clone(st2.logs);
+      Object.keys(d.logs).forEach(sc=>{
+        const g=dove[sc];if(!g)return;
+        const b=logs[g]=logs[g]||{};
+        Object.keys(d.logs[sc]).forEach(w=>{
+          const arr=(b[w]||[]).slice();
+          (d.logs[sc][w]||[]).forEach(l=>{
+            if(!l||!l.esId)return;
+            const i=arr.findIndex(x=>x.esId===l.esId&&x.serieIdx===l.serieIdx);
+            if(i<0){if(l.kg||l.rip||l.rpe){arr.push({esId:l.esId,serieIdx:l.serieIdx,kg:l.kg||'',rip:l.rip||'',rpe:l.rpe||''});n++;}}
+            else{const m=Object.assign({},arr[i]);let ch=false;
+              ['kg','rip','rpe'].forEach(k=>{if(l[k]&&(ow||!m[k])){m[k]=l[k];ch=true;}});
+              if(ch){arr[i]=m;n++;}}
+          });
+          b[w]=arr;
+        });
+      });
+      return {logs};
+    },()=>{
+      const rimappate=Object.keys(dove).filter(k=>dove[k]!==k).length;
+      const sett=d.settimana?(' · settimana '+d.settimana):'';
+      this._toast('✓ '+n+' serie nel Diario'+(d.cliente?' — '+d.cliente:'')+sett+(rimappate?' (riagganciate al programma aperto)':''),
+        ()=>this.setState({logs:precedenti}));
+      if(orfani.length)alert('Attenzione: '+orfani.length+' parte della risposta non e\' stata abbinata a nessun esercizio del programma aperto. Il resto e\' stato importato.');
+    });
+  }
+  // un solo gesto: legge il codice dagli appunti e lo importa
+  onIncollaCarichi=async()=>{
+    let testo='';
+    try{testo=await navigator.clipboard.readText();}catch(e){testo='';}
+    if(!testo||testo.indexOf('JPT-CAR')<0){
+      this._toast('Copia prima il codice JPT-CAR dal messaggio del cliente, poi premi di nuovo');
+      return;
+    }
+    this.setState({respPaste:testo},()=>this.onImportCodice());
+  };
   onImportRisposta=(e)=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);this._mergeRisposta(d);}catch(err){alert('File risposta non valido.');}e.target.value='';};r.readAsText(f);};
   onRespPaste=(e)=>this.setState({respPaste:e.target.value});
   onImportCodice=()=>{const raw=(this.state.respPaste||'').trim();if(!raw){this._toast('Incolla prima il codice ricevuto dal cliente');return;}
@@ -4730,7 +4823,7 @@ table{width:100%;border-collapse:collapse;font-size:9px}th{background:#1e3a5f;co
       out.cfPoseName=pose.label;
       out.cfImgsA=uA?[{url:uA}]:[];out.cfNoA=!uA;out.cfImgsB=uB?[{url:uB}]:[];out.cfNoB=!uB;
     }
-    out.respPaste=st.respPaste||'';out.onRespPaste=this.onRespPaste;out.onImportCodice=this.onImportCodice;out.onImportRisposta=this.onImportRisposta;
+    out.respPaste=st.respPaste||'';out.onRespPaste=this.onRespPaste;out.onIncollaCarichi=this.onIncollaCarichi;out.onImportCodice=this.onImportCodice;out.onImportRisposta=this.onImportRisposta;
     out.onPickWeek=this.onPickWeek;out.weekLabel='W'+(wi+1);out.weekNote=st.noteSessione[wi]||'';out.onWeekNote=this.onWeekNote;out.onPrintDiario=this.onPrintDiario;out.onLog=this.onLog;
     out.diarioSchede=st.schede.map(s=>{const c=completion(s,wi);const pcol=c.pct===100?'#27ae60':c.pct>50?'#e0900a':'#2980b9';
       return {title:s.nome+' — W'+(wi+1),fraction:c.comp+'/'+c.tot,pct:c.pct,pctLabel:c.pct+'%',pctColor:pcol,

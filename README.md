@@ -16,6 +16,7 @@ Un unico file autonomo: **si apre con doppio click nel browser** (Chrome, Edge, 
 - **🗂 Clienti / 👤 Atleta** — anagrafica, quadro clinico, plicometria, circonferenze, **massimali** (test diretto o stima Brzycki), somatotipo, check fotografici, stampe brandizzate
 - **🧠 Test** — questionari di valutazione con sintesi
 - **📁 Salvate / 📋 Progressioni / 📝 Esercizi** — archivio dei programmi, progressioni, database esercizi
+- **Carichi dal cliente** — nel Diario, `📋 Incolla i carichi` legge il codice `JPT-CAR` dagli appunti e lo importa con un gesto solo. I carichi vengono riagganciati all'esercizio, non all'identificativo della scheda: funzionano anche se il programma è stato archiviato, ricaricato o duplicato, e se il programma giusto non è aperto l'app lo riconosce e propone di caricarlo. Nessuna domanda quando il Diario è vuoto; chiede solo se trova valori diversi dai tuoi
 - **Scheda al cliente** — `📤 Cliente` scarica il file HTML da mandare; `✉️ Mail` e `WhatsApp` aprono il messaggio; `📥 Risposta` reimporta il file dei carichi
 - **🌙 Tema chiaro / scuro** — interruttore nell'header, scelta ricordata
 - **🌐 Niente traduzione automatica** — l'app si dichiara in italiano e vieta al browser di tradurla: senza, Chrome riscriveva le voci dei menu (*Range* → «Allineare», *Max Rep* → «Reputazione massima»)
