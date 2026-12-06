@@ -1,1 +1,53 @@
-# training-app
+# JacopsPT — Over 40 Fitness
+
+Suite completa per personal trainer: dashboard, schede di allenamento, diario, analisi volume, piano alimentare, gestione clienti, scheda atleta e questionari.
+
+## L'app: `JacopsPT.html`
+
+Un unico file autonomo: **si apre con doppio click nel browser** (Chrome, Edge, Safari, Firefox), senza installazioni né server. Sezioni:
+
+- **🏠 Dashboard** — scadenze dei programmi, compleanni, clienti attivi a colpo d'occhio
+- **⚡ Costruttore Split** — composizione rapida della suddivisione settimanale
+- **📄 Schede** — programmazione per settimana, serie con tipo (Fisso, Range, Max Rep, EMOM, Tempo, Test), TUT, recuperi, RPE, % 1RM, supersets, link YouTube, cardio
+- **📓 Diario** — registrazione di kg/ripetizioni/RPE effettivi con confronto sul pianificato
+- **📊 Volume** — grafici, **volume per gruppo muscolare** sul programma, **Rilevatore intervalli** (Legge del Sette) e **📈 Storico 1RM dal Diario**: massimale stimato settimana per settimana dal miglior set segnato, senza inserire nulla a mano
+- **📊 Volume per gruppo nelle Schede** — tracker in presa diretta mentre componi: somma tutte le sedute (o solo quella aperta), segue i tasti *Vista*, gli **EMOM valgono i loro minuti** (EMOM 5′ × 3 rep = 5 serie); si apre e chiude e la scelta viene ricordata
+- **🍎 Alimentazione** — fabbisogno energetico (BMR/TDEE), macro target, integratori e piano settimanale
+- **🗂 Clienti / 👤 Atleta** — anagrafica, quadro clinico, plicometria, circonferenze, **massimali** (test diretto o stima Brzycki), somatotipo, check fotografici, stampe brandizzate
+- **🧠 Test** — questionari di valutazione con sintesi
+- **📁 Salvate / 📋 Progressioni / 📝 Esercizi** — archivio dei programmi, progressioni, database esercizi
+- **Invio dal cliente in un tocco** — a fine settimana il cliente vede un solo pulsante **📲 Manda al coach**: se nel Diario hai messo il tuo numero WhatsApp, il tocco apre direttamente la tua chat col codice già scritto. Copia codice, scarica file e «manda tutte le settimane» restano sotto «Altri modi»
+- **Carichi dal cliente** — nel Diario, `📋 Incolla i carichi` legge il codice `JPT-CAR` dagli appunti e lo importa con un gesto solo. I carichi vengono riagganciati all'esercizio, non all'identificativo della scheda: funzionano anche se il programma è stato archiviato, ricaricato o duplicato, e se il programma giusto non è aperto l'app lo riconosce e propone di caricarlo. Nessuna domanda quando il Diario è vuoto; chiede solo se trova valori diversi dai tuoi
+- **Scheda al cliente** — `📤 Cliente` scarica il file HTML da mandare; `✉️ Mail` e `WhatsApp` aprono il messaggio; `📥 Risposta` reimporta il file dei carichi
+- **🌙 Tema chiaro / scuro** — interruttore nell'header, scelta ricordata
+- **🌐 Niente traduzione automatica** — l'app si dichiara in italiano e vieta al browser di tradurla: senza, Chrome riscriveva le voci dei menu (*Range* → «Allineare», *Max Rep* → «Reputazione massima»)
+- **Date a cifre** — scrivendo 15081980 il campo diventa 15/08/1980, in aggiunta al calendario 📅
+- **Scheda nuova dopo l'invio** — mandato il programma, rientrando in Schede la sezione si ripresenta vuota se il programma è già in archivio (con ↩ Ripristina); altrimenti un avviso propone di salvarlo prima
+- **Salvataggio automatico** in `localStorage` (`jpt_dc_v1`, con backup `jpt_dc_v1_bak`) più **Export/Import** del backup completo su file
+
+I dati vivono nel browser in cui si usa l'app: fare Export del backup periodicamente.
+
+**Dove stanno i dati.** L'archivio vive su **IndexedDB**, che concede centinaia di MB: i programmi salvati possono crescere senza problemi. In `localStorage` resta solo una copia veloce quando l'archivio è piccolo (sotto i 900 KB), per ripartire senza attese; sopra quella soglia la copia non viene scritta e si legge direttamente da IndexedDB. Se IndexedDB non è disponibile (finestra anonima, browser vecchio) l'app continua a funzionare su `localStorage` come prima. I dati salvati con le versioni precedenti vengono spostati su IndexedDB al primo avvio, senza fare niente. Il file di ⬇ Export resta comunque il backup vero.
+
+## Struttura del repository
+
+- `JacopsPT.html` — l'app completa pronta all'uso (bundle autonomo)
+- `app-src/template.html` — il sorgente estratto dal bundle: **le modifiche si fanno qui**, poi si reinietta con `node strumenti/rebundle.mjs`
+- `strumenti/rebundle.mjs` — reinietta il template nel bundle (codifica JSON con `</` scritto `</`) e verifica il round-trip
+- `strumenti/prova-app.mjs` — controllo di base: apre l'app, visita tutte le sezioni, segnala errori JS
+- `strumenti/prova-funzioni.mjs` — 42 controlli sulle funzioni aggiunte (traduzione, date, tema, tracker volume, storico 1RM, scheda nuova dopo l'invio)
+- `pacchetto/` — materiale per l'installazione sul computer (LEGGIMI, script che creano l'icona sul Desktop per Windows e Mac, icone). Per ricostruire lo zip: copiare `JacopsPT.html` in `pacchetto/app/`
+- `test-stress.html` — versione autonoma del questionario stress, usabile a parte
+- `legacy/` — la primissima bozza (progetto Vite/React), superata
+
+## Lavorare sull'app
+
+```bash
+# 1. modificare app-src/template.html
+# 2. reiniettare nel bundle
+node strumenti/rebundle.mjs
+# 3. controllare che tutto risponda
+node strumenti/prova-app.mjs
+```
+
+Nota sul formato: il template è compilato (`sc-camel-on-click`, `sc-for`, `sc-if`, `sc-raw-select/table/...`). Questi marcatori vanno scritti a mano rispettando le forme già presenti: non esiste un passo di compilazione da sorgente più alto.
