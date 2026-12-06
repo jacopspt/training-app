@@ -348,6 +348,55 @@ const esito = (nome, ok, extra) => {
   } else esito("file di prova del cliente disponibili", true, "saltato");
 }
 
+// ── il cliente manda i carichi con un tocco
+{
+  const DIR = "/tmp/claude-0/-home-user-training-app/0a646203-5b6f-5b41-bb62-340633741835/scratchpad";
+  const PROG = DIR + "/backup-prova.json";
+  const fs2 = require("fs");
+  if (fs2.existsSync(PROG)) {
+    // il coach mette il suo numero e genera la scheda
+    const c1 = await b.newContext({ viewport: { width: 1400, height: 950 }, acceptDownloads: true });
+    const q = await c1.newPage(); q.on("dialog", d => d.accept());
+    await q.goto(APP, { waitUntil: "networkidle", timeout: 90000 }); await q.waitForTimeout(2500);
+    await q.setInputFiles("input[type=file][accept*=\"json\"]", PROG); await q.waitForTimeout(4000);
+    await q.click("button:has-text('Diario')"); await q.waitForTimeout(1500);
+    const campo = q.locator("input[placeholder='es. 3331234567']");
+    esito("campo del numero WhatsApp del coach", (await campo.count()) === 1);
+    await campo.fill("3331234567"); await q.waitForTimeout(900);
+    await q.click("button:has-text('Schede')"); await q.waitForTimeout(1200);
+    const [dl] = await Promise.all([q.waitForEvent("download", { timeout: 30000 }),
+      q.locator("button:has-text('📤 Cliente')").first().click()]);
+    const scheda = DIR + "/scheda-prova-invio.html";
+    await dl.saveAs(scheda);
+    const testo = fs2.readFileSync(scheda, "utf8");
+    const num = (testo.match(/"coachWa":"([^"]*)"/) || [])[1];
+    esito("il numero viaggia dentro la scheda", num === "393331234567", String(num));
+    await c1.close();
+
+    // il cliente compila e manda
+    const c2 = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, acceptDownloads: true });
+    const t2 = await c2.newPage(); t2.on("dialog", d => d.accept());
+    const aperte = [];
+    await t2.exposeFunction("__apri", u => aperte.push(u));
+    await t2.addInitScript(() => { window.open = (u) => { window.__apri(u); return { focus() {} }; }; });
+    await t2.goto("file://" + scheda, { waitUntil: "networkidle", timeout: 60000 }); await t2.waitForTimeout(2000);
+    await t2.locator("button:has-text('Diario')").first().click(); await t2.waitForTimeout(1200);
+    for (let i = 0; i < 3; i++) { await t2.locator("input[data-f='kg']").nth(i).fill(String(80 + i*2));
+      await t2.locator("input[data-f='rip']").nth(i).fill("8"); await t2.waitForTimeout(120); }
+    await t2.evaluate(() => window.scrollTo(0, 0));
+    await t2.locator("button:has-text('Invia settimana')").first().click(); await t2.waitForTimeout(1200);
+    const visti = (await t2.locator("button:visible").allInnerTexts()).map(x => x.replace(/\s+/g, " ").trim());
+    const scelte = visti.filter(x => /Manda al coach|Copia|Scarica|tutte le settimane/.test(x));
+    esito("il cliente vede un solo pulsante", scelte.length === 1 && /Manda al coach/.test(scelte[0]), JSON.stringify(scelte));
+    await t2.locator("button:has-text('Manda al coach')").click(); await t2.waitForTimeout(1200);
+    esito("porta dritto alla chat del coach", aperte.length === 1 && aperte[0].indexOf("wa.me/393331234567?text=JPT-CAR") >= 0, (aperte[0]||"-").slice(0, 55));
+    await t2.locator("button:has-text('Altri modi')").click(); await t2.waitForTimeout(700);
+    const dopo = (await t2.locator("button:visible").allInnerTexts()).map(x => x.replace(/\s+/g, " ").trim());
+    esito("le altre strade restano disponibili", ["Copia il codice","Scarica il file","Manda tutte le settimane"].every(x => dopo.includes(x)), JSON.stringify(dopo.filter(x=>/Copia|Scarica|tutte/.test(x))));
+    await c2.close();
+  } else esito("programma di prova disponibile", true, "saltato");
+}
+
 console.log(errs.length ? "\n✗ errori JS:\n  " + errs.join("\n  ") : "\nnessun errore JS");
 await b.close();
 process.exit(falliti || errs.length ? 1 : 0);

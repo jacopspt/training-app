@@ -1639,6 +1639,11 @@ Distensioni Smith" style="flex:1;min-width:200px;min-height:62px;resize:vertical
       <div style="font-size:10px;font-weight:800;color:#6a7280;margin-bottom:3px;letter-spacing:.09em">CARICHI RICEVUTI DAL CLIENTE</div>
       <div style="font-size:11.5px;color:#9aa0a8;margin-bottom:9px">Incolla il codice <b style="color:#1e3a5f">JPT-CAR</b> che il cliente manda a fine settimana, oppure carica il file <b style="color:#1e3a5f">carichi-….json</b>.</div>
       <textarea value="{{ respPaste }}" sc-camel-on-input="{{ onRespPaste }}" placeholder="JPT-CAR eyJ0aXBvIjoi…" style="width:100%;min-height:54px;resize:vertical;background:#fafbfc;border:1px solid #d9dde3;border-radius:8px;padding:8px 10px;font-size:11px;font-family:monospace;line-height:1.5;margin-bottom:9px"></textarea>
+      <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-bottom:9px">
+        <span style="font-size:11px;font-weight:700;color:#6a7280">Il tuo numero WhatsApp</span>
+        <input value="{{ coachWa }}" sc-camel-on-input="{{ onCoachWa }}" placeholder="es. 3331234567" inputmode="tel" title="Serve perché il cliente ti mandi i carichi con un tocco solo: finisce nella scheda che gli mandi" style="width:150px;background:#fafbfc;border:1px solid #d9dde3;border-radius:8px;padding:6px 9px;font-size:12px">
+        <span style="font-size:10.5px;color:#9aa0a8">finisce nella scheda del cliente: il suo «Manda al coach» apre la tua chat</span>
+      </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
         <button sc-camel-on-click="{{ onIncollaCarichi }}" title="Legge il codice che hai copiato dal messaggio del cliente e lo importa subito" style="background:#d4a017;border:none;color:#16293f;border-radius:8px;padding:9px 15px;font-weight:800;font-size:12.5px;cursor:pointer;font-family:inherit">📋 Incolla i carichi</button>
         <button sc-camel-on-click="{{ onImportCodice }}" style="background:#1e3a5f;border:none;color:#fff;border-radius:8px;padding:9px 15px;font-weight:800;font-size:12.5px;cursor:pointer;font-family:inherit">Importa nel diario</button>
@@ -3071,7 +3076,7 @@ function jptStatoVuoto(){
       volView:'confronto',cmpSel:{},cmpGroup:'all',
       nutriDay:0,nutriView:'piano',promptOpen:false,genLoading:false,genErr:'',genProgress:null,genPromptCopy:'',
       tests:{},testTab:'extra',monit:{},monitPaste:'',
-      maxTests:{},mxForm:{data:'',es:'',gruppo:'Petto',tipo:'indiretto',kg:'',rip:'5'},mxFilter:'',rm1Sel:null,progInviato:null,progInArchivio:false,theme:'light',trackOpen:true,trackScope:'tutte'};
+      maxTests:{},mxForm:{data:'',es:'',gruppo:'Petto',tipo:'indiretto',kg:'',rip:'5'},mxFilter:'',rm1Sel:null,coachWa:'',progInviato:null,progInArchivio:false,theme:'light',trackOpen:true,trackScope:'tutte'};
     def.activeId=def.schede[0].id;def.clienteId=def.clienti[0].id;
     // Persistenza completa: clienti, schede di lavoro, log, note, storico programmi salvati, progressioni, modelli e DB esercizi restano in memoria.
   return def;
@@ -3083,6 +3088,7 @@ function jptApplica(p,def){
       const m={...def};
       if(Array.isArray(p.cartella))m.cartella=p.cartella;
       if(typeof p.trackOpen==='boolean')m.trackOpen=p.trackOpen;
+      if(typeof p.coachWa==='string')m.coachWa=p.coachWa;
       if(p.progInviato&&typeof p.progInviato==='object')m.progInviato=p.progInviato;
       m.progInArchivio=!!p.progInArchivio;
       if(p.trackScope==='tutte'||p.trackScope==='seduta')m.trackScope=p.trackScope;
@@ -3702,7 +3708,7 @@ class Component extends DCLogic {
         return {id:e.id,nome:e.nome,gruppo:e.gruppo,col:GCOL[e.gruppo]||'#1e3a5f',note:e.note||'',commento:e.commento||'',video:vid,rm:rm?Math.round(rm):null,
           settimane:e.settimane.map(w=>w.serie.map(sr=>({tipo:TIPI_L[sr.tipo]||'',rec:sr.rec||'',rpe:sr.rpe||'',plan:planLoadTxt(sr,rm)+(sr.tut?' · TUT '+sr.tut:''),rip:ripStr(sr)})))};}),
       cardio:(s.cardio||[]).map(c=>({nome:c.nome||'Cardio',settimane:c.settimane.map(w=>(w.attivita||[]).map(a=>[a.tipoAtt,(a.tempo&&attModo(a)==='tempo')?a.tempo+' min':'',attIntStr(a),(a.fcMin||a.fcMax)?('FC '+(a.fcMin||'')+'-'+(a.fcMax||'')):'',a.rpe?'RPE '+a.rpe:'',a.note].filter(Boolean).join(' · ')))}))}));
-    return {clienteId:cli.id,cliente:cliLabel(cli),coach:(cli.cover&&cli.cover.coach)||'JacopsPT',programma:(cli.cover&&cli.cover.programma)||'',data:new Date().toLocaleDateString('it-IT'),schede,logs:st.logs||{}};}
+    return {clienteId:cli.id,cliente:cliLabel(cli),coachWa:waNum(st.coachWa||''),coach:(cli.cover&&cli.cover.coach)||'JacopsPT',programma:(cli.cover&&cli.cover.programma)||'',data:new Date().toLocaleDateString('it-IT'),schede,logs:st.logs||{}};}
   buildClientHTML(){const D=this.buildClientData();const json=JSON.stringify(D).replace(/</g,'\\u003c');const E=(t)=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
     const SO='<scr'+'ipt>',SC='</scr'+'ipt>';
     const css='*{box-sizing:border-box}body{font-family:Inter,sans-serif;margin:0;background:#f4f5f7;color:#1c2127;font-size:14px}'
@@ -3800,7 +3806,12 @@ class Component extends DCLogic {
       +"if(a.slice(0,2)==='v:'){view=a.slice(2);render();window.scrollTo(0,0);return;}\n"
       +"if(a.slice(0,2)==='w:'){week=+a.slice(2);render();window.scrollTo(0,0);}});\n"
       +"document.getElementById('cp').addEventListener('click',function(){var t=document.getElementById('code');t.select();t.setSelectionRange(0,999999);try{document.execCommand('copy');}catch(e){}if(navigator.clipboard)navigator.clipboard.writeText(t.value);this.textContent='Copiato \\u2713';var w=document.getElementById('ov').getAttribute('data-w');if(w!=='')markSent(+w);});\n"
-      +"document.getElementById('sh').addEventListener('click',function(){var v=document.getElementById('code').value;var w=document.getElementById('ov').getAttribute('data-w');if(w!=='')markSent(+w);if(navigator.share)navigator.share({title:'Carichi allenamento',text:v}).catch(function(){});else window.open('https://wa.me/?text='+encodeURIComponent(v),'_blank');});\n"
+      +"document.getElementById('piu').addEventListener('click',function(){var a=document.getElementById('altri');var apri=a.style.display==='none';a.style.display=apri?'block':'none';this.textContent=apri?'Nascondi gli altri modi':'Altri modi per mandarlo';});\n"
+      +"document.getElementById('wa').addEventListener('click',function(){var v=document.getElementById('code').value;var w=document.getElementById('ov').getAttribute('data-w');if(w!=='')markSent(+w);\n"
+      +"var num=(DATA.coachWa||'');\n"
+      +"if(num){window.open('https://wa.me/'+num+'?text='+encodeURIComponent(v),'_blank');return;}\n"
+      +"if(navigator.share){navigator.share({title:'Carichi allenamento',text:v}).catch(function(){window.open('https://wa.me/?text='+encodeURIComponent(v),'_blank');});return;}\n"
+      +"window.open('https://wa.me/?text='+encodeURIComponent(v),'_blank');});\n"
       +"document.getElementById('dl').addEventListener('click',function(){var v=document.getElementById('code').value;var blob=new Blob([JSON.stringify(payload(document.getElementById('ov').getAttribute('data-w')===''?null:+document.getElementById('ov').getAttribute('data-w')))],{type:'application/json'});var x=document.createElement('a');x.href=URL.createObjectURL(blob);x.download='carichi-'+DATA.cliente.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.json';x.click();var w=document.getElementById('ov').getAttribute('data-w');if(w!=='')markSent(+w);});\n"
       +"document.getElementById('allw').addEventListener('click',function(){openCode(null);});\n"
       +"document.getElementById('cl').addEventListener('click',function(){document.getElementById('ov').classList.remove('on');});\n"
@@ -3817,14 +3828,17 @@ class Component extends DCLogic {
     +'<div class="ov" id="ov" data-w=""><div style="max-width:640px;margin:0 auto">'
     +'<div style="font-family:\'Barlow Condensed\';font-weight:800;font-size:23px;color:#fff">CODICE DA MANDARE AL COACH</div>'
     +'<div id="ovt" style="font-size:13px;color:#d4a017;font-weight:800;margin:3px 0 8px"></div>'
-    +'<div style="font-size:13px;color:#bcc9da;margin-bottom:10px">Premi <b>Condividi</b> e scegli la chat del coach, oppure <b>Copia codice</b> e incollalo su WhatsApp.</div>'
+    +'<div style="font-size:13px;color:#bcc9da;margin-bottom:12px">Un tocco e il coach riceve i tuoi carichi.</div>'
+    +'<button class="btn" id="wa" style="width:100%;background:#25d366;color:#08351c;font-size:17px;padding:16px;font-weight:800;border-radius:12px">\ud83d\udcf2 Manda al coach</button>'
+    +'<div id="altri" style="display:none;margin-top:12px">'
     +'<textarea id="code" readonly></textarea>'
-    +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'
-    +'<button class="btn" id="sh" style="background:#d4a017;color:#16293f">Condividi</button>'
-    +'<button class="btn" id="cp" style="background:#fff;color:#1e3a5f">Copia codice</button>'
-    +'<button class="btn" id="dl" style="background:#fff;color:#1e3a5f">Scarica file</button>'
-    +'<button class="btn" id="allw" style="background:transparent;color:#bcc9da;border:1px solid rgba(255,255,255,.3)">Manda tutte le settimane</button>'
-    +'<button class="btn" id="cl" style="background:transparent;color:#bcc9da;border:1px solid rgba(255,255,255,.3)">Chiudi</button></div></div></div>'
+    +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'
+    +'<button class="btn" id="cp" style="background:#fff;color:#1e3a5f">Copia il codice</button>'
+    +'<button class="btn" id="dl" style="background:#fff;color:#1e3a5f">Scarica il file</button>'
+    +'<button class="btn" id="allw" style="background:transparent;color:#bcc9da;border:1px solid rgba(255,255,255,.3)">Manda tutte le settimane</button></div></div>'
+    +'<div style="display:flex;gap:14px;margin-top:14px;justify-content:center">'
+    +'<button id="piu" style="background:none;border:0;color:#bcc9da;font-size:13px;text-decoration:underline;cursor:pointer">Altri modi per mandarlo</button>'
+    +'<button id="cl" style="background:none;border:0;color:#bcc9da;font-size:13px;text-decoration:underline;cursor:pointer">Chiudi</button></div></div></div>'
     +SO+'var DATA='+json+';'+js+SC+'</body></html>';}
   onExportCliente=(e,silent)=>{const cli=this.activeCli();if(!this.state.schede.some(s=>s.esercizi.some(x=>x.nome))){this._toast('La scheda di lavoro è vuota');return;}const html=this.buildClientHTML();const slug=(cliLabel(cli)||'cliente').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'cliente';const blob=new Blob([html],{type:'text/html'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='scheda-'+slug+'.html';a.click();this._segnaInviato();setTimeout(()=>URL.revokeObjectURL(a.href),3000);if(!silent){this._toast('📤 Scheda scaricata — preparo anche il PDF…');this.buildSchedaPdf().then(pb=>{const b=document.createElement('a');b.href=URL.createObjectURL(pb);b.download='scheda-'+slug+'.pdf';b.click();setTimeout(()=>URL.revokeObjectURL(b.href),3000);this._toast('📤 Scheda HTML + PDF scaricati — allegali entrambi');}).catch(()=>this._toast('PDF non creato (serve internet) — scaricata solo la scheda HTML'));}};
   fraseBenv=(cid)=>{const bf=this.state.benvFrase||{};const ptr=this.state.benvPtr||0;let i=((ptr%FRASI_BENV.length)+FRASI_BENV.length)%FRASI_BENV.length;if(bf[cid]===i)i=(i+1)%FRASI_BENV.length;return i;};
@@ -4015,6 +4029,7 @@ class Component extends DCLogic {
   };
   onImportRisposta=(e)=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);this._mergeRisposta(d);}catch(err){alert('File risposta non valido.');}e.target.value='';};r.readAsText(f);};
   onRespPaste=(e)=>this.setState({respPaste:e.target.value});
+  onCoachWa=(e)=>this.setState({coachWa:e.target.value});
   onImportCodice=()=>{const raw=(this.state.respPaste||'').trim();if(!raw){this._toast('Incolla prima il codice ricevuto dal cliente');return;}
     let d=null;try{d=JSON.parse(decodeURIComponent(escape(atob(raw.replace(/^JPT-CAR[:\s]*/i,'').replace(/\s+/g,'')))));}catch(err){d=null;}
     if(!d||typeof d.logs!=='object'){alert('Codice non valido. Chiedi al cliente di premere di nuovo "Invia settimana" e di copiare tutto il codice.');return;}
@@ -4823,7 +4838,7 @@ table{width:100%;border-collapse:collapse;font-size:9px}th{background:#1e3a5f;co
       out.cfPoseName=pose.label;
       out.cfImgsA=uA?[{url:uA}]:[];out.cfNoA=!uA;out.cfImgsB=uB?[{url:uB}]:[];out.cfNoB=!uB;
     }
-    out.respPaste=st.respPaste||'';out.onRespPaste=this.onRespPaste;out.onIncollaCarichi=this.onIncollaCarichi;out.onImportCodice=this.onImportCodice;out.onImportRisposta=this.onImportRisposta;
+    out.respPaste=st.respPaste||'';out.onRespPaste=this.onRespPaste;out.coachWa=st.coachWa||'';out.onCoachWa=this.onCoachWa;out.onIncollaCarichi=this.onIncollaCarichi;out.onImportCodice=this.onImportCodice;out.onImportRisposta=this.onImportRisposta;
     out.onPickWeek=this.onPickWeek;out.weekLabel='W'+(wi+1);out.weekNote=st.noteSessione[wi]||'';out.onWeekNote=this.onWeekNote;out.onPrintDiario=this.onPrintDiario;out.onLog=this.onLog;
     out.diarioSchede=st.schede.map(s=>{const c=completion(s,wi);const pcol=c.pct===100?'#27ae60':c.pct>50?'#e0900a':'#2980b9';
       return {title:s.nome+' — W'+(wi+1),fraction:c.comp+'/'+c.tot,pct:c.pct,pctLabel:c.pct+'%',pctColor:pcol,
