@@ -2291,8 +2291,18 @@ Distensioni Smith" style="flex:1;min-width:200px;min-height:62px;resize:vertical
     <!-- PIANO SETTIMANALE -->
     <div style="display:flex;align-items:center;gap:11px;margin:22px 0 13px"><span style="width:34px;height:34px;border-radius:9px;background:#1e3a5f;color:#fff;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed';font-weight:800;font-size:15px">7</span><span style="font-family:'Barlow Condensed';font-weight:800;font-size:19px;letter-spacing:.02em;color:#1e3a5f">PIANO SETTIMANALE</span><div style="flex:1;height:2px;background:linear-gradient(90deg,#d4a017,transparent)"></div></div>
     <div style="background:#fff;border:1px solid #e0e3e8;border-radius:12px;padding:15px;margin-bottom:16px">
+      <div style="background:#f2f7fc;border:1px solid #cfe0f2;border-radius:10px;padding:11px 12px;margin-bottom:13px">
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <div style="flex:1;min-width:200px"><div style="font-weight:800;font-size:13.5px;color:#1e3a5f">⚡ Piano rapido a template</div><div style="font-size:11px;color:#6a7280;margin-top:2px">Istantaneo e senza AI: giornata tipo sui macro del cliente, alimenti sostituibili con quantità equivalenti.</div></div>
+          <button sc-camel-on-click="{{ onSalvaTplNutri }}" style="background:#fff;border:1px solid #cfe0f2;color:#1e3a5f;border-radius:8px;padding:8px 12px;font-size:12px;font-weight:700;cursor:pointer">💾 Salva come template</button>
+          <button sc-camel-on-click="{{ onPianoRapido }}" style="background:#1e3a5f;border:1px solid #1e3a5f;color:#fff;border-radius:8px;padding:8px 16px;font-size:13px;font-weight:800;cursor:pointer">⚡ Crea piano rapido</button>
+        </div>
+        <sc-if value="{{ nHasTpls }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:10px"><span style="font-size:11px;color:#6a7280;font-weight:700">Template:</span><sc-for list="{{ nTpls }}" as="t" hint-placeholder-count="0"><span style="display:inline-flex;align-items:center;gap:2px;background:#fff;border:1px solid #cfe0f2;border-radius:8px;padding:2px 3px 2px 4px"><button sc-camel-on-click="{{ onApplicaTplNutri }}" data-id="{{ t.id }}" title="{{ t.info }}" style="background:none;border:none;color:#1e3a5f;font-size:12px;font-weight:700;cursor:pointer;padding:3px 5px">📁 {{ t.nome }}</button><button sc-camel-on-click="{{ onDelTplNutri }}" data-id="{{ t.id }}" title="Elimina template" style="background:none;border:none;color:#9aa0a8;font-size:11px;cursor:pointer;padding:3px 5px">✕</button></span></sc-for></div>
+        </sc-if>
+      </div>
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
-        <span style="font-size:11px;font-weight:800;color:#6a7280">Strategia:</span>
+        <span style="font-size:11px;font-weight:800;color:#6a7280">Strategia AI:</span>
         <div style="display:flex;gap:4px"><button sc-camel-on-click="{{ onGenMode }}" data-v="sequenziale" style="{{ segGen.b }}">Settimana intera · 7 giorni diversi</button><button sc-camel-on-click="{{ onGenMode }}" data-v="archetipo" style="{{ segGen.a }}">Rapido · 1 ON + 1 OFF ripetuti</button></div>
         <div style="flex:1"></div>
         <button sc-camel-on-click="{{ onTogglePrompt }}" style="background:#f4f5f7;border:1px solid #e0e3e8;color:#1e3a5f;border-radius:8px;padding:8px 12px;font-size:12px;font-weight:700;cursor:pointer">✎ Prompt</button>
@@ -2331,6 +2341,7 @@ Distensioni Smith" style="flex:1;min-width:200px;min-height:62px;resize:vertical
               <sc-for list="{{ m.alimenti }}" as="a" hint-placeholder-count="3">
                 <div style="display:flex;gap:5px;align-items:center">
                   <input value="{{ a.alimento }}" sc-camel-on-input="{{ onPianoFood }}" data-day="{{ a.day }}" data-m="{{ a.m }}" data-a="{{ a.a }}" data-f="alimento" style="flex:1;background:#fff;border:1px solid #e0e3e8;border-radius:6px;padding:6px 8px;font-size:12.5px;color:#1c2127">
+                  <sc-if value="{{ a.hasSwap }}" hint-placeholder-val="{{ false }}"><sc-raw-select value="{{ a.alimento }}" sc-camel-on-change="{{ onRapidoSwap }}" data-slot="{{ a.slot }}" title="Sostituisci con un alimento equivalente" style="width:34px;background:#f2f7fc;border:1px solid #cfe0f2;border-radius:6px;padding:5px 2px;font-size:12px;color:#1e3a5f;cursor:pointer"><sc-for list="{{ a.swapOpts }}" as="o" hint-placeholder-count="0"><option value="{{ o.v }}">{{ o.label }}</option></sc-for></sc-raw-select></sc-if>
                   <input value="{{ a.grammi }}" sc-camel-on-input="{{ onPianoFood }}" data-day="{{ a.day }}" data-m="{{ a.m }}" data-a="{{ a.a }}" data-f="grammi" inputmode="decimal" style="width:52px;background:#fff;border:1px solid #e0e3e8;border-radius:6px;padding:6px 6px;font-size:12px;color:#1c2127;text-align:right">
                   <input value="{{ a.kcal }}" sc-camel-on-input="{{ onPianoFood }}" data-day="{{ a.day }}" data-m="{{ a.m }}" data-a="{{ a.a }}" data-f="kcal" inputmode="numeric" style="width:46px;background:#fff;border:1px solid #e0e3e8;border-radius:6px;padding:6px 5px;font-size:12px;color:#1c2127;text-align:right">
                   <input value="{{ a.p }}" sc-camel-on-input="{{ onPianoFood }}" data-day="{{ a.day }}" data-m="{{ a.m }}" data-a="{{ a.a }}" data-f="p" inputmode="decimal" style="width:38px;background:#fff;border:1px solid #e0e3e8;border-radius:6px;padding:6px 4px;font-size:12px;color:#1c2127;text-align:right">
@@ -2361,7 +2372,7 @@ Distensioni Smith" style="flex:1;min-width:200px;min-height:62px;resize:vertical
     </div>
     </sc-if>
 
-    <div style="font-size:11px;color:#9aa0a8;text-align:center;margin:4px 0 6px">La generazione AI richiede l'ambiente con Claude attivo. In modalità offline usa "Copia prompt".</div>
+    <div style="font-size:11px;color:#9aa0a8;text-align:center;margin:4px 0 6px">Il piano rapido funziona sempre, anche offline. La generazione AI richiede l'ambiente con Claude attivo: altrimenti usa "Copia prompt".</div>
   </div>
   </sc-if>
 
@@ -2927,6 +2938,93 @@ function nutriCalc(cli,plicoBF){
     protG:protG,fatG:fatG,carbG:carbG,carbOff:carbOff,kcalMacros:kcalMacros,pctP:pctP,pctC:pctC,pctG:pctG,
     sK:sK,sP:sP,sC:sC,sG:sG,foodProt:foodProt,foodCarb:foodCarb,foodFat:foodFat,foodKcal:foodKcal,carbNeg:(!isNaN(carbG)&&carbG<0)};
 }
+// ---- PIANO RAPIDO A TEMPLATE (senza AI) ----
+// Valori per 100 g, indicativi (crudo/a secco dove non specificato): da verificare con le tabelle CREA.
+// tag: carne, pesce, uova, latte (lattosio), glutine, frutta_guscio, soia → per regime e intolleranze.
+const RAP_CAT={proteine:{macro:'p',label:'Proteine'},carboidrati:{macro:'c',label:'Carboidrati'},grassi:{macro:'g',label:'Grassi'},frutta:{macro:'c',label:'Frutta'},verdura:{macro:null,label:'Verdura'}};
+const RAP_DB={
+  proteine:[
+    {n:'Petto di pollo alla piastra',p:23,c:0,g:1.5,t:['carne']},{n:'Fesa di tacchino ai ferri',p:24,c:0,g:1.2,t:['carne']},
+    {n:'Merluzzo al vapore',p:17,c:0,g:0.3,t:['pesce']},{n:'Salmone al forno',p:20,c:0,g:13,t:['pesce']},
+    {n:'Tonno al naturale',p:25,c:0,g:1,t:['pesce']},{n:'Manzo magro alla piastra',p:21,c:0,g:5,t:['carne']},
+    {n:'Bresaola',p:32,c:0,g:2.6,t:['carne']},{n:'Uova intere',p:12.5,c:0.5,g:10,t:['uova']},
+    {n:'Albume',p:11,c:0.7,g:0.2,t:['uova']},{n:'Yogurt greco 0%',p:10,c:4,g:0,t:['latte']},
+    {n:'Fiocchi di latte',p:12,c:3,g:4.5,t:['latte']},{n:'Ricotta',p:11,c:3.5,g:10,t:['latte']},
+    {n:'Tofu',p:13,c:1.5,g:8,t:['soia']},{n:'Lenticchie lessate',p:9,c:17,g:0.4,t:[]}],
+  carboidrati:[
+    {n:'Riso basmati',p:7.5,c:78,g:0.6,t:[]},{n:'Pasta di semola',p:12.5,c:72,g:1.5,t:['glutine']},
+    {n:'Farro',p:15,c:67,g:2.5,t:['glutine']},{n:'Patate',p:2,c:17,g:0.1,t:[]},
+    {n:'Patate dolci',p:1.6,c:20,g:0.1,t:[]},{n:'Pane integrale',p:9,c:45,g:2.5,t:['glutine']},
+    {n:"Fiocchi d'avena",p:13,c:60,g:7,t:['glutine']},{n:'Gallette di riso',p:8,c:80,g:3,t:[]},
+    {n:'Quinoa',p:14,c:64,g:6,t:[]}],
+  grassi:[
+    {n:'Olio EVO a crudo',p:0,c:0,g:100,t:[]},{n:'Mandorle',p:21,c:5,g:50,t:['frutta_guscio']},
+    {n:'Noci',p:15,c:5,g:65,t:['frutta_guscio']},{n:"Burro d'arachidi",p:25,c:12,g:50,t:[]},
+    {n:'Avocado',p:2,c:2,g:15,t:[]}],
+  frutta:[
+    {n:'Mela',p:0.3,c:10,g:0.2,t:[]},{n:'Banana',p:1.2,c:20,g:0.3,t:[]},{n:'Frutti di bosco',p:1,c:7,g:0.3,t:[]},
+    {n:'Kiwi',p:1,c:9,g:0.6,t:[]},{n:'Arancia',p:0.8,c:8.5,g:0.2,t:[]}],
+  verdura:[
+    {n:'Verdure miste di stagione',p:1.5,c:3.5,g:0.2,t:[]},{n:'Insalata mista',p:1.3,c:2.5,g:0.2,t:[]},
+    {n:'Zucchine',p:1.3,c:1.4,g:0.1,t:[]},{n:'Broccoli al vapore',p:3,c:3,g:0.4,t:[]}]
+};
+// Pasti tipo. fisso = grammi fissi; alt = sostituzioni sensate per quel pasto (STIMA da rivedere col coach).
+const RAP_PASTI={
+  colazione:{nome:'Colazione',slots:[{cat:'proteine',def:'Yogurt greco 0%',alt:['Yogurt greco 0%','Fiocchi di latte','Albume','Uova intere','Ricotta','Tofu']},{cat:'carboidrati',def:"Fiocchi d'avena",alt:["Fiocchi d'avena",'Pane integrale','Gallette di riso']},{cat:'frutta',def:'Frutti di bosco',fisso:100},{cat:'grassi',def:'Mandorle',alt:['Mandorle','Noci',"Burro d'arachidi"]}]},
+  spuntino:{nome:'Spuntino',slots:[{cat:'proteine',def:'Yogurt greco 0%',alt:['Yogurt greco 0%','Fiocchi di latte','Bresaola','Albume','Tofu']},{cat:'frutta',def:'Mela'},{cat:'grassi',def:'Mandorle',alt:['Mandorle','Noci',"Burro d'arachidi"]}]},
+  pranzo:{nome:'Pranzo',slots:[{cat:'carboidrati',def:'Riso basmati'},{cat:'proteine',def:'Petto di pollo alla piastra'},{cat:'verdura',def:'Verdure miste di stagione',fisso:200},{cat:'grassi',def:'Olio EVO a crudo'}]},
+  merenda:{nome:'Merenda',slots:[{cat:'proteine',def:'Bresaola',alt:['Bresaola','Yogurt greco 0%','Fiocchi di latte','Tonno al naturale','Tofu']},{cat:'carboidrati',def:'Gallette di riso',alt:['Gallette di riso','Pane integrale',"Fiocchi d'avena"]},{cat:'grassi',def:'Noci',alt:['Noci','Mandorle',"Burro d'arachidi"]}]},
+  cena:{nome:'Cena',slots:[{cat:'proteine',def:'Merluzzo al vapore'},{cat:'carboidrati',def:'Patate'},{cat:'verdura',def:'Insalata mista',fisso:200},{cat:'grassi',def:'Olio EVO a crudo'}]},
+  dopocena:{nome:'Spuntino serale',slots:[{cat:'proteine',def:'Fiocchi di latte',alt:['Fiocchi di latte','Yogurt greco 0%','Ricotta','Albume']},{cat:'grassi',def:'Noci',alt:['Noci','Mandorle']}]}
+};
+// Ripartizione calorie fra i pasti (STIMA).
+const RAP_SCHEMI={2:[['pranzo',50],['cena',50]],3:[['colazione',25],['pranzo',40],['cena',35]],4:[['colazione',25],['pranzo',35],['spuntino',10],['cena',30]],5:[['colazione',20],['spuntino',10],['pranzo',30],['merenda',10],['cena',30]],6:[['colazione',20],['spuntino',10],['pranzo',25],['merenda',10],['cena',25],['dopocena',10]]};
+function rapR5(g){return Math.max(0,Math.round(g/5)*5);}
+function rapR1(v){return Math.round(v*10)/10;}
+function rapEscludi(N){const ex={};const reg=N.regime||'onnivoro';
+  if(reg==='vegetariano'||reg==='vegano'){ex.carne=1;ex.pesce=1;}
+  if(reg==='vegano'){ex.uova=1;ex.latte=1;}
+  if(reg==='pescetariano')ex.carne=1;
+  const it=(N.intolleranze||[]).map(x=>String(x).toLowerCase());
+  if(it.indexOf('lattosio')>=0)ex.latte=1;if(it.indexOf('glutine')>=0)ex.glutine=1;if(it.indexOf('uova')>=0)ex.uova=1;
+  if(it.indexOf('frutta a guscio')>=0)ex.frutta_guscio=1;if(it.indexOf('soia')>=0)ex.soia=1;
+  const parole=String(N.alimentiEsclusi||'').toLowerCase().split(/[,;\n]+/).map(s=>s.trim()).filter(s=>s.length>2);
+  return a=>!a.t.some(t=>ex[t])&&!parole.some(w=>a.n.toLowerCase().indexOf(w)>=0);}
+function rapDb(N){const ok=rapEscludi(N);const out={};Object.keys(RAP_DB).forEach(k=>{const l=RAP_DB[k].filter(ok);out[k]=l.length?l:RAP_DB[k].slice();});return out;}
+function rapCibo(db,cat,nome){return db[cat].find(a=>a.n===nome)||null;}
+// Grammi del pasto: gli slot fissi restano fissi, gli altri si risolvono a turno sul loro macro principale.
+function rapRisolvi(slots,t){const g=slots.map(s=>s.fisso||0);const auto=[];slots.forEach((s,i)=>{if(!s.fisso)auto.push(i);});
+  for(let it=0;it<10;it++)auto.forEach(i=>{const m=RAP_CAT[slots[i].cat].macro;const f=slots[i].food;if(!m||!f[m])return;
+    let altri=0;slots.forEach((s,j)=>{if(j!==i)altri+=s.food[m]*g[j]/100;});g[i]=Math.max(0,(t[m]-altri)/f[m]*100);});
+  return g.map((x,i)=>slots[i].fisso?x:rapR5(x));}
+function rapPool(db,s){if(s.alt){const l=s.alt.map(n=>rapCibo(db,s.cat,n)).filter(Boolean);if(l.length)return l;}return db[s.cat];}
+function rapGiorno(N,db,tgt){const nP=Math.max(2,Math.min(6,parseInt(N.nPasti,10)||5));const schema=RAP_SCHEMI[nP];
+  const orari=String(N.orariPasti||'').split(/[·,;\s]+/).map(s=>s.trim()).filter(Boolean);
+  const scelte=(N.rapido&&N.rapido.scelte)||{};
+  return schema.map(([key,quota],mi)=>{const def=RAP_PASTI[key];const t={p:tgt.p*quota/100,c:tgt.c*quota/100,g:tgt.g*quota/100};
+    const slots=def.slots.map((s,si)=>{const slot=key+'.'+si;const pool=rapPool(db,s);const food=rapCibo(db,s.cat,scelte[slot])||rapCibo(db,s.cat,s.def)||pool[0]||db[s.cat][0];return Object.assign({},s,{slot,food,pool});});
+    const gr=rapRisolvi(slots,t);
+    const alimenti=[];const alternative=[];
+    slots.forEach((s,i)=>{const g=gr[i];if(!(g>0))return;const f=s.food;const m=RAP_CAT[s.cat].macro;
+      alimenti.push({alimento:f.n,grammi:g,kcal:Math.round((f.p*4+f.c*4+f.g*9)*g/100),p:rapR1(f.p*g/100),c:rapR1(f.c*g/100),g:rapR1(f.g*g/100),slot:s.slot,cat:s.cat});
+      const eq=s.pool.filter(a=>a.n!==f.n).map(a=>({n:a.n,g:(m&&a[m])?rapR5(g*f[m]/a[m]):g})).filter(a=>a.g>0).slice(0,3);
+      if(eq.length)alternative.push(f.n+' '+g+' g → '+eq.map(a=>a.n+' '+a.g+' g').join(' / '));});
+    const tot=alimenti.reduce((a,x)=>({kcal:a.kcal+x.kcal,proteine:a.proteine+x.p,carboidrati:a.carboidrati+x.c,grassi:a.grassi+x.g}),{kcal:0,proteine:0,carboidrati:0,grassi:0});
+    Object.keys(tot).forEach(k=>tot[k]=Math.round(tot[k]));
+    return {nome:def.nome,orario:orari[mi]||'',alimenti,totali:tot,alternative:alternative.length?['Sostituzioni equivalenti: '+alternative.join(' · ')]:[]};});}
+function rapIntegrazione(N){return (N.integratori||[]).filter(it=>it.nome&&it.conteggia).map(it=>({nome:it.nome,dose:(it.dose||'')+(it.dose?(it.unita||''):''),timing:it.timing||'',kcal:num(it.kcal)||0,p:num(it.p)||0,c:num(it.c)||0,g:num(it.g)||0}));}
+function costruisciPianoRapido(cli,C){const N=cli.nutri||makeNutri();const db=rapDb(N);
+  const on={p:Math.max(0,C.foodProt),c:Math.max(0,C.foodCarb),g:Math.max(0,C.foodFat)};
+  const off=Object.assign({},on,{c:Math.max(0,(isNaN(C.carbOff)?C.carbG:C.carbOff)-C.sC)});
+  const integ=rapIntegrazione(N);
+  const mk=(t,tipo)=>{const pasti=rapGiorno(N,db,t);const tot=pasti.reduce((a,m)=>({kcal:a.kcal+m.totali.kcal,proteine:a.proteine+m.totali.proteine,carboidrati:a.carboidrati+m.totali.carboidrati,grassi:a.grassi+m.totali.grassi}),{kcal:0,proteine:0,carboidrati:0,grassi:0});
+    integ.forEach(x=>{tot.kcal+=x.kcal;tot.proteine+=x.p;tot.carboidrati+=x.c;tot.grassi+=x.g;});
+    return {giorno:'',tipoGiorno:tipo,totali:tot,pasti,integrazione:integ};};
+  return [mk(on,'ON'),mk(N.carbCyc?off:on,'OFF')];}
+// Opzioni del menu "sostituisci" di un alimento del piano rapido: quantità equivalenti sul macro principale.
+function rapSwapOpts(N,a){if(!a||!a.slot||!a.cat||!RAP_CAT[a.cat])return null;const db=rapDb(N);const key=a.slot.split('.');const def=RAP_PASTI[key[0]];const s=def&&def.slots[+key[1]];if(!s)return null;
+  const pool=rapPool(db,s);const cur=rapCibo(db,a.cat,a.alimento)||RAP_DB[a.cat].find(x=>x.n===a.alimento);if(!cur)return null;const m=RAP_CAT[a.cat].macro;const g=num(a.grammi)||0;
+  const l=pool.map(x=>({v:x.n,label:x.n===cur.n?'⇄':('⇄ '+x.n+' · '+((m&&x[m])?rapR5(g*cur[m]/x[m]):g)+' g')}));if(!l.some(x=>x.v===cur.n))l.unshift({v:cur.n,label:'⇄'});return l.length>1?l:null;}
 function setPath(obj,path,val){const ks=path.split('.');let o=obj;for(let i=0;i<ks.length-1;i++)o=o[ks[i]];o[ks[ks.length-1]]=val;}
 function getPath(obj,path){const ks=path.split('.');let o=obj;for(let i=0;i<ks.length;i++){if(o==null)return undefined;o=o[ks[i]];}return o;}
 function fcMetodoOf(c){return (c&&c.fcMetodo==='fcmax')?'fcmax':'karvonen';}
@@ -3074,7 +3172,7 @@ function jptStatoVuoto(){
       builder:{settimane:8,sessioni:[{id:uid(),nome:'Seduta A',esercizi:[]}]},picker:null,bulkGroup:'Petto',bulkText:'',bulkSerie:{},schedaWeek:-1,splitModels:[],splitModal:false,splitName:'',genDefaults:{accPct:'10'},
       clienti:[makeCliente()],clienteId:null,cliSearch:'',
       volView:'confronto',cmpSel:{},cmpGroup:'all',
-      nutriDay:0,nutriView:'piano',promptOpen:false,genLoading:false,genErr:'',genProgress:null,genPromptCopy:'',
+      nutriDay:0,nutriView:'piano',nutriTpls:[],promptOpen:false,genLoading:false,genErr:'',genProgress:null,genPromptCopy:'',
       tests:{},testTab:'extra',monit:{},monitPaste:'',
       maxTests:{},mxForm:{data:'',es:'',gruppo:'Petto',tipo:'indiretto',kg:'',rip:'5'},mxFilter:'',rm1Sel:null,coachWa:'',progInviato:null,progInArchivio:false,theme:'light',trackOpen:true,trackScope:'tutte'};
     def.activeId=def.schede[0].id;def.clienteId=def.clienti[0].id;
@@ -3087,6 +3185,7 @@ function jptApplica(p,def){
   if(!p)return def;
       const m={...def};
       if(Array.isArray(p.cartella))m.cartella=p.cartella;
+      if(Array.isArray(p.nutriTpls))m.nutriTpls=p.nutriTpls.filter(t=>t&&t.id&&t.dati);
       if(typeof p.trackOpen==='boolean')m.trackOpen=p.trackOpen;
       if(typeof p.coachWa==='string')m.coachWa=p.coachWa;
       if(p.progInviato&&typeof p.progInviato==='object')m.progInviato=p.progInviato;
@@ -4238,6 +4337,21 @@ body{font-family:'Inter',Arial,sans-serif;color:#1c2127;-webkit-print-color-adju
     }catch(e){this.setState({genLoading:false,genErr:String((e&&e.message)||e)});}}
   onRestorePiano=(e)=>{const idx=+e.currentTarget.dataset.i;this.setState(st=>{const i=st.clienti.findIndex(c=>c.id===st.clienteId);if(i<0)return{};const arr=st.clienti.slice();const c=clone(arr[i]);const h=c.nutri.pianiStorico||[];const p=h[idx];if(!p)return{};h.splice(idx,1);if(c.nutri.piano)h.push(c.nutri.piano);c.nutri.pianiStorico=h;c.nutri.piano=p;arr[i]=c;return{clienti:arr,nutriDay:0};});};
   onDelPiano=()=>{if(!confirm('Eliminare il piano alimentare corrente?'))return;this.mutCli('nutri.piano',null);};
+  // ---- Piano rapido a template (senza AI) ----
+  creaPianoRapido(nuovo,msg,prima){const cli=this.activeCli();if(isNaN(nutriCalc(cli,this.cliBFnow(cli)).kcalTarget)){this._toast('Completa peso, altezza ed età per calcolare il target');return;}
+    this.setState(st=>{const i=st.clienti.findIndex(c=>c.id===st.clienteId);if(i<0)return{};const arr=st.clienti.slice();const c=clone(arr[i]);c.nutri=c.nutri||makeNutri();c.nutri.rapido=c.nutri.rapido||{scelte:{}};
+      if(prima)prima(c);const C=nutriCalc(c,this.cliBFnow(c));const settimana=this.replicateArche(costruisciPianoRapido(c,C),c.nutri);
+      const old=c.nutri.piano;if(nuovo&&old)c.nutri.pianiStorico=(c.nutri.pianiStorico||[]).concat([old]).slice(-8);
+      c.nutri.piano={data:new Date().toLocaleDateString('it-IT'),ora:new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}),mode:'rapido',settimana,listaSpesa:this.buildLista(settimana,c.nutri),note:(old&&old.note)||''};
+      arr[i]=c;return nuovo?{clienti:arr,nutriView:'piano',nutriDay:0}:{clienti:arr};},()=>{if(msg!==false)this._toast(msg||'⚡ Piano rapido creato');});}
+  onPianoRapido=()=>this.creaPianoRapido(true);
+  onRapidoSwap=(e)=>{const slot=e.currentTarget.dataset.slot;const v=e.target.value;if(!slot||!v)return;this.creaPianoRapido(false,'⇄ '+v+' — quantità ricalcolate su tutta la settimana',c=>{c.nutri.rapido.scelte=Object.assign({},c.nutri.rapido.scelte,{[slot]:v});});};
+  onSalvaTplNutri=()=>{const N=this.activeCli().nutri||makeNutri();const nome=prompt('Nome del template (es. Dimagrimento uomo 5 pasti):');if(!nome||!nome.trim())return;
+    const dati={};['obiettivo','adjMode','adjVal','protPerKg','protBase','fatMode','fatPerKg','fatPerc','carbCyc','carbCycMode','carbCycVal','nPasti'].forEach(k=>{dati[k]=N[k];});dati.scelte=clone((N.rapido&&N.rapido.scelte)||{});
+    this.setState(st=>({nutriTpls:(st.nutriTpls||[]).concat([{id:uid(),nome:nome.trim(),data:new Date().toLocaleDateString('it-IT'),dati}])}),()=>this._toast('✓ Template «'+nome.trim()+'» salvato'));};
+  onApplicaTplNutri=(e)=>{const t=(this.state.nutriTpls||[]).find(x=>x.id===e.currentTarget.dataset.id);if(!t)return;
+    this.creaPianoRapido(true,'✓ Template «'+t.nome+'» applicato: quantità calcolate su questo cliente',c=>{Object.keys(t.dati).forEach(k=>{if(k!=='scelte')c.nutri[k]=t.dati[k];});c.nutri.rapido={scelte:clone(t.dati.scelte||{})};});};
+  onDelTplNutri=(e)=>{const id=e.currentTarget.dataset.id;const t=(this.state.nutriTpls||[]).find(x=>x.id===id);if(!t||!confirm('Eliminare il template «'+t.nome+'»?'))return;this.setState(st=>({nutriTpls:(st.nutriTpls||[]).filter(x=>x.id!==id)}));};
   onPianoFood=(e)=>{const d=e.currentTarget.dataset;this.mutCli('nutri.piano.settimana.'+d.day+'.pasti.'+d.m+'.alimenti.'+d.a+'.'+d.f,e.target.value);};
   onPianoAddFood=(e)=>{const d=e.currentTarget.dataset;this.setState(st=>{const i=st.clienti.findIndex(c=>c.id===st.clienteId);if(i<0)return{};const arr=st.clienti.slice();const c=clone(arr[i]);c.nutri.piano.settimana[d.day].pasti[d.m].alimenti.push({alimento:'',grammi:'',kcal:'',p:'',c:'',g:''});arr[i]=c;return{clienti:arr};});};
   onPianoDelFood=(e)=>{const d=e.currentTarget.dataset;this.setState(st=>{const i=st.clienti.findIndex(c=>c.id===st.clienteId);if(i<0)return{};const arr=st.clienti.slice();const c=clone(arr[i]);c.nutri.piano.settimana[d.day].pasti[d.m].alimenti.splice(+d.a,1);arr[i]=c;return{clienti:arr};});};
@@ -5248,13 +5362,13 @@ table{width:100%;border-collapse:collapse;font-size:9px}th{background:#1e3a5f;co
       out.genProgressLabel=(st.genLoading&&st.genProgress)?('Generazione… '+st.genProgress.done+'/'+st.genProgress.total):'';
       out.promptOpen=!!st.promptOpen;
       out.segGen=seg(N.genMode!=='sequenziale');
-      out.onGenPiano=()=>this.onGenPiano();out.onCopyPrompt=this.onCopyPrompt;out.onGenMode=this.onGenMode;out.onTogglePrompt=this.onTogglePrompt;out.onNutriTpl=this.onNutriTpl;out.onResetTpl=this.onResetTpl;
+      out.onGenPiano=()=>this.onGenPiano();out.onPianoRapido=this.onPianoRapido;out.onRapidoSwap=this.onRapidoSwap;out.onSalvaTplNutri=this.onSalvaTplNutri;out.onApplicaTplNutri=this.onApplicaTplNutri;out.onDelTplNutri=this.onDelTplNutri;out.nTpls=(st.nutriTpls||[]).map(t=>({id:t.id,nome:t.nome,info:t.data+' · '+(t.dati.nPasti||'?')+' pasti'}));out.nHasTpls=out.nTpls.length>0;out.onCopyPrompt=this.onCopyPrompt;out.onGenMode=this.onGenMode;out.onTogglePrompt=this.onTogglePrompt;out.onNutriTpl=this.onNutriTpl;out.onResetTpl=this.onResetTpl;
       out.onNutriDay=this.onNutriDay;out.onNutriView=this.onNutriView;out.onRestorePiano=this.onRestorePiano;out.onDelPiano=this.onDelPiano;out.onPrintPiano=this.onPrintPiano;
       out.onPianoFood=this.onPianoFood;out.onPianoAddFood=this.onPianoAddFood;out.onPianoDelFood=this.onPianoDelFood;
       const P=N.piano;out.hasPiano=!!(P&&Array.isArray(P.settimana)&&P.settimana.length);
       out.aiAvail=!!(typeof window!=='undefined'&&window.claude&&window.claude.complete);
       if(out.hasPiano){
-        out.pianoData=P.data+(P.ora?' · '+P.ora:'')+(P.mode?' · '+(P.mode==='sequenziale'?'settimana intera':'per archetipo'):'');
+        out.pianoData=P.data+(P.ora?' · '+P.ora:'')+(P.mode?' · '+(P.mode==='rapido'?'piano rapido a template':P.mode==='sequenziale'?'settimana intera':'per archetipo'):'');
         const di=Math.max(0,Math.min(st.nutriDay||0,P.settimana.length-1));
         out.nDayTabs=P.settimana.map((d,i)=>{const on=String(d.tipoGiorno).toUpperCase()==='ON';const act=i===di;return {i,label:(d.giorno||('G'+(i+1))).slice(0,3),on,style:'padding:7px 11px;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;text-transform:capitalize;border:1px solid '+(act?'#1e3a5f;background:#1e3a5f;color:#fff':(on?'#cde9d9;background:#f2fbf6;color:#1e7a48':'#e0e3e8;background:#fff;color:#9aa0a8'))};});
         out.nView=st.nutriView||'piano';out.nIsPiano=out.nView!=='spesa';out.nIsSpesa=out.nView==='spesa';
@@ -5262,7 +5376,7 @@ table{width:100%;border-collapse:collapse;font-size:9px}th{background:#1e3a5f;co
         const d=P.settimana[di];const on=String(d.tipoGiorno).toUpperCase()==='ON';
         let dK=0,dP=0,dC=0,dG=0;
         const pasti=(d.pasti||[]).map((m,mi)=>{let k=0,p=0,c=0,g=0;
-          const al=(m.alimenti||[]).map((a,ai)=>{k+=num(a.kcal)||0;p+=num(a.p)||0;c+=num(a.c)||0;g+=num(a.g)||0;return {day:di,m:mi,a:ai,alimento:a.alimento,grammi:a.grammi,kcal:a.kcal,p:a.p,c:a.c,g:a.g};});
+          const al=(m.alimenti||[]).map((a,ai)=>{k+=num(a.kcal)||0;p+=num(a.p)||0;c+=num(a.c)||0;g+=num(a.g)||0;const so=(P.mode==='rapido')?rapSwapOpts(N,a):null;return {day:di,m:mi,a:ai,alimento:a.alimento,grammi:a.grammi,kcal:a.kcal,p:a.p,c:a.c,g:a.g,slot:a.slot||'',hasSwap:!!so,swapOpts:so||[]};});
           dK+=k;dP+=p;dC+=c;dG+=g;
           return {mi,day:di,nome:m.nome,orario:m.orario,alimenti:al,alt:(m.alternative||[]).join(' · '),totK:r0(k),totP:r0(p),totC:r0(c),totG:r0(g)};});
         const integ=(d.integrazione||[]).map(x=>{dK+=num(x.kcal)||0;dP+=num(x.p)||0;dC+=num(x.c)||0;dG+=num(x.g)||0;return {nome:x.nome,dose:x.dose,timing:x.timing,kcal:x.kcal,p:x.p,c:x.c,g:x.g};});
