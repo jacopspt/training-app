@@ -4,6 +4,8 @@ const { chromium } = require("playwright");
 // Controlla che i dati salvati da una versione vecchia dell'app (stesso browser,
 // o backup esportato) si aprano nella nuova senza perdite né errori.
 // Uso:  node strumenti/prova-dati-vecchi.mjs /percorso/JacopsPT-vecchia.html
+// Vale per le copie che salvano solo in localStorage (fino a ottobre 2026);
+// per quelle con archivio IndexedDB (dal 26 nov) i dati vanno caricati con Import.
 require("fs").writeFileSync("/tmp/jpt-blank.html", "<html><body>x</body></html>");
 const OLD = "file://" + process.argv[2], NEW = "file:///home/user/training-app/JacopsPT.html";
 const dir = "/tmp/pw-profile-" + Date.now();
