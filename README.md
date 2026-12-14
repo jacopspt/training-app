@@ -7,6 +7,7 @@ Suite completa per personal trainer: dashboard, schede di allenamento, diario, a
 Un unico file autonomo: **si apre con doppio click nel browser** (Chrome, Edge, Safari, Firefox), senza installazioni né server. Sezioni:
 
 - **🏠 Dashboard** — scadenze dei programmi, compleanni, clienti attivi a colpo d'occhio
+- **📭 Non mandano i carichi** — in Dashboard, i clienti attivi da cui non arriva un codice JPT-CAR da 5/7/10/14 giorni (soglia a scelta): 💬 *Sollecita* apre WhatsApp col messaggio già scritto, ✓ *Ricevuti* li segna a mano se sono arrivati su carta. Ogni import nel Diario viene registrato sull'atleta, e la card in Clienti mostra «carichi: N gg fa»
 - **⚡ Costruttore Split** — composizione rapida della suddivisione settimanale
 - **📄 Schede** — programmazione per settimana, serie con tipo (Fisso, Range, Max Rep, EMOM, Tempo, Test), TUT, recuperi, RPE, % 1RM, supersets, link YouTube, cardio
 - **📓 Diario** — registrazione di kg/ripetizioni/RPE effettivi con confronto sul pianificato
@@ -37,6 +38,7 @@ I dati vivono nel browser in cui si usa l'app: fare Export del backup periodicam
 - `strumenti/rebundle.mjs` — reinietta il template nel bundle (codifica JSON con `</` scritto `</`) e verifica il round-trip
 - `strumenti/prova-app.mjs` — controllo di base: apre l'app, visita tutte le sezioni, segnala errori JS
 - `strumenti/prova-rapido.mjs` — prova del piano rapido a template (crea, sostituisci, template, stampa, ricarica)
+- `strumenti/prova-clienti.mjs` — 12 controlli sulla card «Non mandano i carichi» (soglia, sollecito, segna ricevuti, import JPT-CAR)
 - `strumenti/prova-funzioni.mjs` — 42 controlli sulle funzioni aggiunte (traduzione, date, tema, tracker volume, storico 1RM, scheda nuova dopo l'invio)
 - `pacchetto/` — materiale per l'installazione sul computer (LEGGIMI, script che creano l'icona sul Desktop per Windows e Mac, icone). Per ricostruire lo zip: copiare `JacopsPT.html` in `pacchetto/app/`
 - `test-stress.html` — versione autonoma del questionario stress, usabile a parte

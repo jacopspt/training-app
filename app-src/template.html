@@ -594,7 +594,7 @@ Distensioni Smith" style="flex:1;min-width:200px;min-height:62px;resize:vertical
   <div data-screen-label="Dashboard">
     <div style="background:linear-gradient(135deg,#1e3a5f,#16293f);border-radius:14px;padding:16px 18px;margin-bottom:16px;color:#fff;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
       <div style="flex:1;min-width:200px"><div style="font-family:'Barlow Condensed';font-weight:800;font-size:21px;letter-spacing:.01em">{{ dashSaluto }}</div>
-      <div style="font-size:12.5px;color:#bcc9da;margin-top:2px;line-height:1.5">{{ dashOggi }} · scadenze, compleanni e clienti attivi a colpo d'occhio.</div></div>
+      <div style="font-size:12.5px;color:#bcc9da;margin-top:2px;line-height:1.5">{{ dashOggi }} · scadenze, compleanni, clienti attivi e chi non manda i carichi a colpo d'occhio.</div></div>
       <sc-if value="{{ dashHasAlert }}" hint-placeholder-val="{{ true }}"><div style="background:#d4a017;color:#1e3a5f;border-radius:9px;padding:8px 12px;font-weight:800;font-size:12.5px">{{ dashAlert }}</div></sc-if>
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px">
@@ -635,6 +635,26 @@ Distensioni Smith" style="flex:1;min-width:200px;min-height:62px;resize:vertical
             </div>
           </sc-for>
         </div>
+      </div>
+    </div>
+    <div style="background:#fff;border:1px solid #e6e9ee;border-radius:12px;padding:16px 18px;margin-bottom:12px">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+        <div style="flex:1;min-width:220px"><div style="font-family:'Barlow Condensed';font-weight:800;font-size:18px;color:#1e3a5f">📭 Non mandano i carichi</div>
+        <div style="font-size:11.5px;color:#9aa0a8">Clienti attivi senza carichi ricevuti da almeno {{ dashSilSoglia }} giorni (conta l'ultimo codice JPT-CAR importato nel Diario)</div></div>
+        <span style="font-size:11px;color:#9aa0a8;font-weight:700">Avvisa dopo</span>
+        <sc-for list="{{ dashSilBtns }}" as="b" hint-placeholder-count="4"><button sc-camel-on-click="{{ onInattivoGg }}" data-g="{{ b.g }}" style="{{ b.style }}">{{ b.lab }}</button></sc-for>
+      </div>
+      <sc-if value="{{ dashSilEmpty }}" hint-placeholder-val="{{ false }}"><div style="background:#fafbfc;border:1px dashed #d9dde3;border-radius:10px;padding:14px;text-align:center;font-size:12.5px;color:#9aa0a8">Tutti i clienti attivi ti hanno mandato i carichi di recente. 👍</div></sc-if>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,470px),1fr));gap:8px">
+        <sc-for list="{{ dashSil }}" as="r" hint-placeholder-count="2">
+          <div style="display:flex;align-items:center;gap:8px;border:1px solid #eceef2;border-left:4px solid {{ r.col }};border-radius:10px;padding:9px 11px">
+            <div style="flex:1;min-width:0"><div style="font-size:13.5px;font-weight:800;color:#1c2127;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.nome }}</div><div style="font-size:11px;color:#6a7280;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.sub }}</div></div>
+            <span style="background:{{ r.bg }};color:{{ r.fg }};border-radius:6px;padding:3px 8px;font-weight:800;font-size:11px;white-space:nowrap">{{ r.badge }}</span>
+            <sc-if value="{{ r.hasWa }}" hint-placeholder-val="{{ false }}"><a href="{{ r.wa }}" target="_blank" rel="noopener" title="Chiedi i carichi su WhatsApp" style="background:#27ae60;color:#fff;border-radius:8px;padding:6px 9px;font-weight:800;font-size:11.5px;text-decoration:none;white-space:nowrap">💬 Sollecita</a></sc-if>
+            <button sc-camel-on-click="{{ onSegnaRicevuti }}" data-id="{{ r.id }}" title="Li hai ricevuti in altro modo (carta, a voce): segnali come arrivati oggi" style="background:#fff;border:1px solid #d9dde3;color:#1e3a5f;border-radius:8px;padding:6px 9px;font-weight:700;font-size:11.5px;cursor:pointer;white-space:nowrap">✓ Ricevuti</button>
+            <button sc-camel-on-click="{{ onOpenCliente }}" data-id="{{ r.id }}" style="background:rgba(30,58,95,.08);border:1px solid #c3cdda;color:#1e3a5f;border-radius:8px;padding:6px 10px;font-weight:700;font-size:11.5px;cursor:pointer">Apri</button>
+          </div>
+        </sc-for>
       </div>
     </div>
     <div style="background:#fff;border:1px solid #e6e9ee;border-radius:12px;padding:16px 18px;margin-bottom:12px">
@@ -747,6 +767,7 @@ Distensioni Smith" style="flex:1;min-width:200px;min-height:62px;resize:vertical
           <div style="display:flex;gap:7px;font-size:11px;color:#6a7280;flex-wrap:wrap">
             <span style="background:#f4f5f7;border-radius:6px;padding:3px 8px;font-weight:700">📋 {{ c.nProg }}</span>
             <span style="background:#f4f5f7;border-radius:6px;padding:3px 8px;font-weight:700">📏 {{ c.lastMis }}</span>
+            <span style="background:#f4f5f7;border-radius:6px;padding:3px 8px;font-weight:700">📲 {{ c.lastCar }}</span>
             <sc-if value="{{ c.hasScad }}" hint-placeholder-val="{{ false }}"><span style="background:{{ c.scadBg }};color:{{ c.scadCol }};border-radius:6px;padding:3px 8px;font-weight:800">⏰ {{ c.scadTxt }}</span></sc-if>
           </div>
           <sc-if value="{{ c.hasProgs }}" hint-placeholder-val="{{ false }}">
@@ -3044,6 +3065,12 @@ const PLICO_FORMULAS=[
 function plicoSites(formula,sesso){const f=PLICO_FORMULAS.find(x=>x.k===formula)||PLICO_FORMULAS[0];if(f.sites.both)return f.sites.both;return f.sites[sesso==='F'?'F':'M'];}
 function ageFromDate(s){if(!s)return null;const m=String(s).match(/(\d{1,2})\D+(\d{1,2})\D+(\d{2,4})/);if(m){let y=+m[3];if(y<100)y+=(y>30?1900:2000);const bd=new Date(y,(+m[2])-1,+m[1]);if(!isNaN(bd.getTime())){const n=new Date();let a=n.getFullYear()-bd.getFullYear();const md=n.getMonth()-bd.getMonth();if(md<0||(md===0&&n.getDate()<bd.getDate()))a--;return (a>0&&a<120)?a:null;}}const ym=String(s).match(/(19|20)\d{2}/);if(ym){const a=new Date().getFullYear()-(+ym[0]);return (a>0&&a<120)?a:null;}return null;}
 function parseIT(s){const m=String(s||'').match(/(\d{1,2})\D+(\d{1,2})\D+(\d{2,4})/);if(!m)return null;let y=+m[3];if(y<100)y+=2000;const d=new Date(y,+m[2]-1,+m[1]);return isNaN(d.getTime())?null:d;}
+// ---- carichi ricevuti dal cliente ----
+// ogni volta che arriva un JPT-CAR (o il coach lo segna a mano) l'atleta riceve una riga in c.invii
+function isoOggi(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function trovaCliente(clienti,d){if(!d)return null;const L=clienti||[];let c=d.clienteId?L.find(x=>x.id===d.clienteId):null;if(!c&&d.cliente){const k=String(d.cliente).trim().toLowerCase();c=L.find(x=>cliLabel(x).toLowerCase()===k)||null;}return c;}
+function registraInvio(clienti,d,n,manuale){const c=trovaCliente(clienti,d);if(!c)return null;const riga={data:isoOggi(),settimana:d.settimana||'',serie:n||0,inviatoIl:d.data||'',manuale:!!manuale};return clienti.map(x=>x.id===c.id?Object.assign({},x,{invii:(x.invii||[]).concat([riga]).slice(-60)}):x);}
+function ultimoInvio(c){const v=(c&&c.invii)||[];return v.length?v[v.length-1]:null;}
 function dwCoef(F,age){const band=age<20?0:age<30?1:age<40?2:age<50?3:4;const M=[[1.1620,0.0630],[1.1631,0.0632],[1.1422,0.0544],[1.1620,0.0700],[1.1715,0.0779]];const W=[[1.1549,0.0678],[1.1599,0.0717],[1.1423,0.0632],[1.1333,0.0612],[1.1339,0.0645]];const a=(F?W:M)[band];return {c:a[0],m:a[1]};}
 function bodyDensity(formula,sesso,age,sum){if((sesso!=='M'&&sesso!=='F')||!age||!sum||sum<=0)return null;const F=sesso==='F';
   if(formula==='jp7')return F?(1.097-0.00046971*sum+0.00000056*sum*sum-0.00012828*age):(1.112-0.00043499*sum+0.00000055*sum*sum-0.00028826*age);
@@ -4111,7 +4138,9 @@ class Component extends DCLogic {
           b[w]=arr;
         });
       });
-      return {logs};
+      // segna sull'atleta che i carichi sono arrivati (serve alla Dashboard)
+      const clienti=registraInvio(st2.clienti,d,n);
+      return clienti?{logs,clienti}:{logs};
     },()=>{
       const rimappate=Object.keys(dove).filter(k=>dove[k]!==k).length;
       const sett=d.settimana?(' · settimana '+d.settimana):'';
@@ -4387,6 +4416,9 @@ body{font-family:'Inter',Arial,sans-serif;color:#1c2127;-webkit-print-color-adju
     return "<!DOCTYPE html><html lang='it' translate='no' class='notranslate'><head><meta name='google' content='notranslate'><meta charset='utf-8'><title>Piano Alimentare — "+esc(atleta)+"</title><link href='https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;600;700;800&display=swap' rel='stylesheet'><style>"+css+"</style></head><body>"+body+"</body></html>";}
   onCliSearch=(e)=>this.setState({cliSearch:e.target.value});
   onSelCli=(e)=>this.setState({clienteId:e.target.value});
+  onSegnaRicevuti=(e)=>{const id=e.currentTarget.dataset.id;const prima=this.state.clienti;const cl=registraInvio(prima,{clienteId:id},0,true);if(!cl)return;
+    this.setState({clienti:cl},()=>this._toast('✓ Carichi segnati come ricevuti oggi',()=>this.setState({clienti:prima})));};
+  onInattivoGg=(e)=>this.setState({inattivoGg:+e.currentTarget.dataset.g});
   onOpenCliente=(e)=>this.setState({clienteId:e.currentTarget.dataset.id,tab:'atleta'});
   onGoClienti=()=>this.setState({tab:'clienti'});
   onAddCliGo=()=>{const c=makeCliente();this.setState(st=>({clienti:st.clienti.concat([c]),clienteId:c.id,tab:'atleta'}));};
@@ -5210,10 +5242,21 @@ table{width:100%;border-collapse:collapse;font-size:9px}th{background:#1e3a5f;co
     out.dashComp=comp.map(r=>{const today=r.comp.gg===0;const nm=r.c.anag.nome||r.nome;return {id:r.id,nome:r.nome,sub:fmtL(r.comp.d)+' · compie '+r.comp.anni+' anni',badge:today?'🎉 oggi':giorni(r.comp.gg),col:today?'#d4a017':r.comp.gg<=7?'#e0900a':'#9aa0a8',bg:today?'#d4a017':r.comp.gg<=7?'#ffe9c2':'#f4f5f7',fg:today?'#1e3a5f':r.comp.gg<=7?'#7a4a00':'#6a7280',rowBg:today?'#fffaf0':'#fff',hasWa:!!r.tel,wa:r.tel?'https://wa.me/'+r.tel+'?text='+encodeURIComponent('Buon compleanno '+nm+'! 🎉 Ti auguro una splendida giornata. Jacops – Over 40 Fitness'):''};});out.dashCompEmpty=comp.length===0;
     const att=R.filter(r=>r.attivo).sort((a,b)=>(a.dS==null?1e9:a.dS)-(b.dS==null?1e9:b.dS)||a.nome.localeCompare(b.nome));
     out.dashAtt=att.map(r=>({id:r.id,nome:r.nome,ini:r.nome.split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase()||'?',sub:[r.prog,r.sc?'fino al '+fmtY(r.sc):'senza scadenza'].filter(Boolean).join(' · ')}));out.dashAttEmpty=att.length===0;
+    // chi non manda i carichi: atleti attivi senza un JPT-CAR da almeno «soglia» giorni
+    const soglia=num(st.inattivoGg)||7;
+    const sil=att.map(r=>{const u=ultimoInvio(r.c);const du=u?pD(u.data):null;const da=r.lastP?pD(r.lastP.data):null;const rif=du||da;return Object.assign({},r,{u,du,da,gSil:rif?-gg(rif):null});})
+      .filter(r=>r.gSil==null||r.gSil>=soglia).sort((a,b)=>(b.gSil==null?1e9:b.gSil)-(a.gSil==null?1e9:a.gSil));
+    out.dashSil=sil.map(r=>{const nm=r.c.anag.nome||r.nome;const mai=!r.u;const g0=r.gSil;const grave=mai||g0>=soglia*2;
+      const sub=mai?('mai ricevuti'+(r.da?' · programma dal '+fmtY(r.da):'')):('ultimi carichi il '+fmtY(r.du)+(r.u.settimana?' · W'+r.u.settimana:'')+(r.u.manuale?' · segnati a mano':''));
+      return {id:r.id,nome:r.nome,sub:[r.prog,sub].filter(Boolean).join(' · '),badge:g0==null?'mai':(g0+' gg'),col:grave?'#c0392b':'#8e44ad',bg:grave?'#c0392b':'rgba(142,68,173,.13)',fg:grave?'#fff':'#6c2d8a',
+        hasWa:!!r.tel,wa:r.tel?'https://wa.me/'+r.tel+'?text='+encodeURIComponent('Ciao '+nm+'! Come stanno andando gli allenamenti? 💪 Quando puoi mandami i carichi della settimana con il pulsante 📲 Manda al coach in fondo alla scheda. Jacops – Over 40 Fitness'):''};});
+    out.dashSilEmpty=sil.length===0;out.dashSilSoglia=soglia;
+    out.dashSilBtns=[5,7,10,14].map(g=>({g,lab:g+' gg',style:'border-radius:7px;padding:4px 9px;font-size:11px;font-weight:800;cursor:pointer;'+(g===soglia?'background:#8e44ad;color:#fff;border:1px solid #8e44ad':'background:#fff;color:#6a7280;border:1px solid #d9dde3')}));
+    out.onSegnaRicevuti=this.onSegnaRicevuti;out.onInattivoGg=this.onInattivoGg;
     const nExp=R.filter(r=>r.sc&&r.dS<0).length,nSoon=R.filter(r=>r.sc&&r.dS>=0&&r.dS<=7).length,nComp=comp.length,nCompOggi=comp.filter(r=>r.comp.gg===0).length;
-    out.dashKpi=[{lab:'Clienti attivi',val:String(att.length),sub:'su '+R.length+(R.length===1?' atleta':' atleti'),col:'#27ae60'},{lab:'Scadono in 7 gg',val:String(nSoon),sub:'programmi da rinnovare',col:'#e0900a'},{lab:'Scaduti',val:String(nExp),sub:'programma terminato',col:'#c0392b'},{lab:'Compleanni',val:String(nComp),sub:'prossimi 30 giorni',col:'#d4a017'},{lab:'Programmi',val:String(st.schedeSalvate.length),sub:'in archivio',col:'#1e3a5f'}];
+    out.dashKpi=[{lab:'Clienti attivi',val:String(att.length),sub:'su '+R.length+(R.length===1?' atleta':' atleti'),col:'#27ae60'},{lab:'Scadono in 7 gg',val:String(nSoon),sub:'programmi da rinnovare',col:'#e0900a'},{lab:'Scaduti',val:String(nExp),sub:'programma terminato',col:'#c0392b'},{lab:'Senza carichi',val:String(sil.length),sub:'da '+soglia+'+ giorni',col:'#8e44ad'},{lab:'Compleanni',val:String(nComp),sub:'prossimi 30 giorni',col:'#d4a017'},{lab:'Programmi',val:String(st.schedeSalvate.length),sub:'in archivio',col:'#1e3a5f'}];
     const h=new Date().getHours();out.dashSaluto=(h<13?'Buongiorno':h<18?'Buon pomeriggio':'Buonasera')+', Jacops';out.dashOggi=new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).replace(/^./,x=>x.toUpperCase());
-    const al=[];if(nCompOggi)al.push('🎂 '+nCompOggi+(nCompOggi===1?' compleanno oggi':' compleanni oggi'));if(nExp)al.push('⚠ '+nExp+(nExp===1?' programma scaduto':' programmi scaduti'));if(nSoon)al.push('⏰ '+nSoon+' in scadenza');out.dashAlert=al.join(' · ');out.dashHasAlert=al.length>0;
+    const al=[];if(nCompOggi)al.push('🎂 '+nCompOggi+(nCompOggi===1?' compleanno oggi':' compleanni oggi'));if(nExp)al.push('⚠ '+nExp+(nExp===1?' programma scaduto':' programmi scaduti'));if(nSoon)al.push('⏰ '+nSoon+' in scadenza');if(sil.length)al.push('📭 '+sil.length+' senza carichi');out.dashAlert=al.join(' · ');out.dashHasAlert=al.length>0;
     const noNas=R.filter(r=>!r.nas).length,noSc=R.filter(r=>!r.sc).length;const ms=[];if(noNas)ms.push(noNas+(noNas===1?' atleta senza data di nascita':' atleti senza data di nascita'));if(noSc)ms.push(noSc+(noSc===1?' atleta senza scadenza programma':' atleti senza scadenza programma'));out.dashMiss=ms.length?ms.join(' · ')+': completali nella scheda Atleta per vederli qui.':'';out.dashHasMiss=ms.length>0;}
     // ---- CLIENTI DASHBOARD ----
     out.onCliSearch=this.onCliSearch;out.onOpenCliente=this.onOpenCliente;out.onAddCliGo=this.onAddCliGo;
@@ -5232,6 +5275,7 @@ table{width:100%;border-collapse:collapse;font-size:9px}th{background:#1e3a5f;co
         sub:[(etaC?etaC+' anni':''),(pesoC?pesoC+' kg':''),(c.frequenza?c.frequenza+'x/sett.':'')].filter(Boolean).join(' · ')||'Scheda da compilare',
         border:c.id===st.clienteId?'#1e3a5f':'#e0e3e8',
         nProg:progs.length+(progs.length===1?' programma':' programmi'),
+        lastCar:(()=>{const u=ultimoInvio(c);if(!u)return 'carichi: mai';const m=String(u.data).match(/^(\d{4})-(\d{2})-(\d{2})/);if(!m)return 'carichi: —';const o=new Date();o.setHours(0,0,0,0);const g=Math.round((o-new Date(+m[1],+m[2]-1,+m[3]))/86400000);return 'carichi: '+(g<=0?'oggi':g===1?'ieri':g+' gg fa');})(),
         lastMis:last?(last.data+(last.peso?' · '+last.peso+'kg':'')+(last.bf?' · '+last.bf+'%':'')):'nessuna misura',
         hasProgs:progs.length>0,noProgs:progs.length===0,
         progs:progs.slice().reverse().slice(0,3).map(p=>({id:p.id,nome:p.nome,data:p.data})),
