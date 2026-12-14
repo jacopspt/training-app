@@ -1,4 +1,5 @@
 import { useState, useMemo, useRef, useEffect } from "react";
+import { generaSettimane, copiaSuSuccessive, isDeload, REGOLA_DEFAULT } from "./progression.js";
 import { ComposedChart, Bar, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from "recharts";
 
 // ---- COSTANTI ----
@@ -52,30 +53,33 @@ const S={
 };
 
 // ---- SERIE BOX (una serie dentro una settimana) ----
-function SerieBox({serie,rm,col,onUpd,onTogPct,onChgTipo,onDel,canDel,idx}){
+function SerieBox({serie,rm,col,onUpd,onTogPct,onChgTipo,onDel,onDup,canDel,idx}){
   const eq=serie.usePct&&serie.pct&&rm?Math.round(rm*parseFloat(serie.pct)/100):null;
   return(
     <div style={{border:`1px solid ${col}33`,borderRadius:5,padding:"4px",marginBottom:4,background:"var(--color-background-primary)"}}>
       <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:3}}>
         <span style={{fontSize:10,fontWeight:700,color:col}}>S{idx+1}</span>
-        {canDel&&<button onClick={onDel} style={{fontSize:9,border:"none",background:"none",color:"#aaa",cursor:"pointer"}}>✕</button>}
+        <span style={{display:"flex",gap:2}}>
+          {onDup&&<button onClick={onDup} title="Duplica serie" style={{fontSize:10,border:"none",background:"none",color:"#aaa",cursor:"pointer",padding:0}}>⧉</button>}
+          {canDel&&<button onClick={onDel} title="Elimina serie" style={{fontSize:9,border:"none",background:"none",color:"#aaa",cursor:"pointer"}}>✕</button>}
+        </span>
       </div>
       {/* carico */}
       <div style={{display:"flex",alignItems:"center",gap:2,justifyContent:"center",marginBottom:2}}>
         <input type="number" value={serie.usePct?serie.pct:serie.kg} placeholder={serie.usePct?"%":"kg"}
-          onChange={e=>onUpd(serie.usePct?"pct":"kg",e.target.value)} style={{...S.i(serie.usePct?32:38),fontSize:12}}/>
+          onChange={e=>onUpd(serie.usePct?"pct":"kg",e.target.value)} style={{...S.i(serie.usePct?46:54),fontSize:12}}/>
         <button onClick={onTogPct} style={{fontSize:8,padding:"1px 3px",border:"0.5px solid var(--color-border-tertiary)",borderRadius:3,background:serie.usePct?"rgba(41,128,185,0.2)":"transparent",color:serie.usePct?"var(--color-text-info)":"#999",cursor:"pointer"}}>{serie.usePct?"%":"kg"}</button>
       </div>
       {eq&&<div style={{fontSize:8,color:col,textAlign:"center",marginBottom:2}}>≈{eq}kg</div>}
       {/* rip per tipo */}
       {serie.tipo==="fisso"&&<div style={{display:"flex",alignItems:"center",gap:2,justifyContent:"center",marginBottom:2}}>
         <span style={{fontSize:8,color:"#999"}}>r</span>
-        <input type="number" value={serie.rip} placeholder="—" onChange={e=>onUpd("rip",e.target.value)} style={{...S.i(32),fontSize:12}}/>
+        <input type="number" value={serie.rip} placeholder="—" onChange={e=>onUpd("rip",e.target.value)} style={{...S.i(42),fontSize:12}}/>
       </div>}
       {serie.tipo==="range"&&<div style={{display:"flex",alignItems:"center",gap:1,justifyContent:"center",marginBottom:2}}>
-        <input type="number" value={serie.ripMin} placeholder="min" onChange={e=>onUpd("ripMin",e.target.value)} style={{...S.i(26),fontSize:11}}/>
+        <input type="number" value={serie.ripMin} placeholder="min" onChange={e=>onUpd("ripMin",e.target.value)} style={{...S.i(34),fontSize:11}}/>
         <span style={{fontSize:9}}>-</span>
-        <input type="number" value={serie.ripMax} placeholder="max" onChange={e=>onUpd("ripMax",e.target.value)} style={{...S.i(26),fontSize:11}}/>
+        <input type="number" value={serie.ripMax} placeholder="max" onChange={e=>onUpd("ripMax",e.target.value)} style={{...S.i(34),fontSize:11}}/>
       </div>}
       {serie.tipo==="emom"&&<div style={{display:"flex",alignItems:"center",gap:1,justifyContent:"center",marginBottom:2}}>
         <input type="number" value={serie.minuti} placeholder="m" onChange={e=>onUpd("minuti",e.target.value)} style={{...S.i(24),fontSize:11}}/>
@@ -98,7 +102,7 @@ function SerieBox({serie,rm,col,onUpd,onTogPct,onChgTipo,onDel,canDel,idx}){
 }
 
 // ---- COLONNA SETTIMANA ----
-function SettColonna({sett,wi,rm,col,onUpdSerie,onTogPct,onChgTipo,onAddSerie,onDelSerie}){
+function SettColonna({sett,wi,rm,col,onUpdSerie,onTogPct,onChgTipo,onAddSerie,onDelSerie,onDupSerie}){
   return(
     <td style={{...S.td,background:`${col}07`,minWidth:90,padding:"4px",verticalAlign:"top"}}>
       {sett.serie.map((serie,si)=>(
@@ -107,25 +111,119 @@ function SettColonna({sett,wi,rm,col,onUpdSerie,onTogPct,onChgTipo,onAddSerie,on
           onUpd={(f,v)=>onUpdSerie(wi,serie.id,f,v)}
           onTogPct={()=>onTogPct(wi,serie.id)}
           onChgTipo={(t)=>onChgTipo(wi,serie.id,t)}
-          onDel={()=>onDelSerie(wi,serie.id)}/>
+          onDel={()=>onDelSerie(wi,serie.id)}
+          onDup={onDupSerie?()=>onDupSerie(wi,serie.id):null}/>
       ))}
       <button onClick={()=>onAddSerie(wi)} style={{width:"100%",fontSize:9,padding:"2px",border:`1px dashed ${col}55`,borderRadius:4,background:"transparent",color:col,cursor:"pointer"}}>+ serie</button>
     </td>
   );
 }
 
+// ---- RICERCA ESERCIZIO (cerca in tutti i gruppi) ----
+function norm(t){ return (t||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,""); }
+function EsPicker({value,esDB,gruppo,onPick}){
+  const [q,setQ]=useState(null); // null = chiuso
+  const [hi,setHi]=useState(0);
+  const tutti=useMemo(()=>{
+    const arr=[];
+    [gruppo,...GRUPPI.filter(g=>g!==gruppo)].forEach(g=>(esDB[g]||[]).forEach(n=>arr.push({n,g})));
+    return arr;
+  },[esDB,gruppo]);
+  const parole=norm(q).split(/\s+/).filter(Boolean);
+  const lista=q===null?[]:tutti.filter(x=>parole.every(p=>norm(x.n).includes(p)||norm(x.g).startsWith(p))).slice(0,12);
+  function scegli(x){ onPick(x.n,x.g); setQ(null); }
+  function onKey(ev){
+    if(ev.key==="ArrowDown"){ev.preventDefault();setHi(h=>Math.min(h+1,lista.length-1));}
+    else if(ev.key==="ArrowUp"){ev.preventDefault();setHi(h=>Math.max(h-1,0));}
+    else if(ev.key==="Enter"){ev.preventDefault(); if(lista[hi])scegli(lista[hi]); else if(q&&q.trim()){onPick(q.trim(),null);setQ(null);} ev.target.blur();}
+    else if(ev.key==="Escape"){setQ(null);ev.target.blur();}
+  }
+  return(
+    <div style={{position:"relative",minWidth:200}}>
+      <input value={q===null?value:q} placeholder="🔍 Cerca esercizio..."
+        onFocus={()=>{setQ("");setHi(0);}} onChange={ev=>{setQ(ev.target.value);setHi(0);}} onKeyDown={onKey}
+        onBlur={()=>setTimeout(()=>setQ(null),150)}
+        style={{fontSize:14,fontWeight:700,border:"none",borderBottom:"1px dashed var(--color-border-secondary)",background:"transparent",color:"var(--color-text-primary)",padding:"1px 0",width:210,outline:"none"}}/>
+      {q!==null&&(
+        <div style={{position:"absolute",top:"100%",left:0,zIndex:20,minWidth:240,maxHeight:280,overflowY:"auto",background:"var(--color-background-primary)",border:"0.5px solid var(--color-border-secondary)",borderRadius:8,boxShadow:"0 6px 20px rgba(0,0,0,0.15)",marginTop:2}}>
+          {lista.map((x,i)=>(
+            <div key={x.g+x.n} onMouseDown={ev=>{ev.preventDefault();scegli(x);}} onMouseEnter={()=>setHi(i)}
+              style={{padding:"5px 10px",fontSize:12,cursor:"pointer",display:"flex",justifyContent:"space-between",gap:8,background:i===hi?"var(--color-background-secondary)":"transparent"}}>
+              <span>{x.n}</span><span style={{fontSize:10,fontWeight:700,color:GCOL[x.g]}}>{x.g}</span>
+            </div>
+          ))}
+          {lista.length===0&&<div style={{padding:"6px 10px",fontSize:11,color:"var(--color-text-tertiary)"}}>{q?.trim()?<>Invio per usare “{q.trim()}”</>:"Nessun esercizio"}</div>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ---- MODALE REGOLA DI PROGRESSIONE ----
+function RegolaModal({titolo,regola,setRegola,esempio,nW,onApply,onClose}){
+  const anteprima=useMemo(()=>esempio?generaSettimane(esempio.settimane,regola,uid):null,[esempio,regola]);
+  const campo=(k,label,step,suffix)=>(
+    <label style={{display:"flex",flexDirection:"column",gap:3,fontSize:11,color:"var(--color-text-secondary)"}}>
+      {label}
+      <span style={{display:"flex",alignItems:"center",gap:4}}>
+        <input type="number" step={step} value={regola[k]} onChange={ev=>setRegola(r=>({...r,[k]:ev.target.value}))} style={{...S.i(70),fontSize:14}}/>
+        <span style={{fontSize:11}}>{suffix}</span>
+      </span>
+    </label>
+  );
+  const sintesi=(w)=>{
+    const s=w.serie[0]; if(!s)return "—";
+    const car=caricoStr(s)||"—"; const r=ripStr(s)||"—";
+    return `${w.serie.length}×${r} @ ${car}${s.rpe?` RPE${s.rpe}`:""}`;
+  };
+  return(
+    <div onClick={onClose} style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.45)",zIndex:100,display:"flex",alignItems:"center",justifyContent:"center",padding:16}}>
+      <div onClick={ev=>ev.stopPropagation()} style={{background:"var(--color-background-primary)",borderRadius:12,padding:"1.25rem",maxWidth:640,width:"100%",maxHeight:"90vh",overflowY:"auto"}}>
+        <p style={{fontSize:15,fontWeight:700,margin:"0 0 4px"}}>⚡ Genera settimane</p>
+        <p style={{fontSize:12,color:"var(--color-text-secondary)",margin:"0 0 14px"}}>{titolo}. Parte da W1 e compila W2–W{nW}. Le settimane già scritte verranno sostituite.</p>
+        <div style={{display:"flex",gap:14,flexWrap:"wrap",marginBottom:12}}>
+          {campo("carico","Carico ogni settimana",0.5,"kg / %")}
+          {campo("rip","Ripetizioni",1,"rep")}
+          {campo("rpe","RPE",0.5,"")}
+        </div>
+        <div style={{display:"flex",gap:14,flexWrap:"wrap",marginBottom:14,paddingTop:10,borderTop:"0.5px solid var(--color-border-tertiary)"}}>
+          {campo("deloadOgni","Scarico ogni",1,"sett. (0 = mai)")}
+          {campo("deloadCarico","Carico in scarico",5,"% in meno")}
+          {campo("deloadSerie","Serie in scarico",1,"in meno")}
+        </div>
+        <p style={{fontSize:10,color:"var(--color-text-tertiary)",margin:"0 0 12px"}}>Se la serie è in % del 1RM, il carico aumenta in punti percentuali. Valori negativi per scendere (es. −1 rep mentre il carico sale).</p>
+        {anteprima&&(
+          <div style={{marginBottom:14}}>
+            <p style={{fontSize:11,fontWeight:700,margin:"0 0 6px",color:"var(--color-text-secondary)"}}>ANTEPRIMA{esempio.nome?` · ${esempio.nome}`:""} (serie 1)</p>
+            <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(120px,1fr))",gap:6}}>
+              {anteprima.map((w,wi)=>(
+                <div key={wi} style={{fontSize:11,padding:"5px 7px",borderRadius:6,border:"0.5px solid var(--color-border-tertiary)",background:isDeload(wi,regola)&&wi>0?"var(--color-background-tertiary)":"var(--color-background-secondary)"}}>
+                  <b>W{wi+1}</b>{isDeload(wi,regola)&&wi>0&&<span style={{color:"#7f8c8d"}}> scarico</span>}<br/>{sintesi(w)}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+        <div style={{display:"flex",gap:8,justifyContent:"flex-end",flexWrap:"wrap"}}>
+          <button onClick={()=>setRegola({...REGOLA_DEFAULT})} style={S.btn({marginRight:"auto"})}>Ripristina default</button>
+          <button onClick={onClose} style={S.btn()}>Annulla</button>
+          <button onClick={onApply} style={S.btn({...S.info,fontWeight:700})}>⚡ Genera</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ---- CARD ESERCIZIO ----
-function EsCard({e,rm,col,WL,scheda,esDB,gtag,ssLabel:ssl,inSS,uE,delEs,uSerie,togPct,chgTipo,addSerie,delSerie}){
+function EsCard({e,rm,col,WL,scheda,esDB,gtag,ssLabel:ssl,inSS,uE,delEs,uSerie,togPct,chgTipo,addSerie,delSerie,dupSerie,dupEs,copiaSett,onGenera}){
   return(
     <div style={{marginBottom:inSS?"0":"1.75rem",border:inSS?"none":`1px solid ${col}33`,borderBottom:`1px solid ${col}22`,borderRadius:inSS?0:8,overflow:"hidden"}}>
       <div style={{background:`${col}12`,borderBottom:`2px solid ${col}55`,padding:"8px 14px",display:"flex",gap:10,alignItems:"center",flexWrap:"wrap"}}>
         {ssl&&<span style={{fontSize:13,fontWeight:700,color:col,background:`${col}22`,border:`1px solid ${col}55`,borderRadius:4,padding:"2px 8px"}}>{ssl}</span>}
         <div style={{width:4,height:36,borderRadius:2,background:col,flexShrink:0}}/>
         <div style={{minWidth:200}}>
-          <div style={{display:"flex",gap:6,alignItems:"center",marginBottom:3}}>{gtag(e.gruppo)}<select value={e.gruppo} onChange={ev=>uE(e.id,x=>({...x,gruppo:ev.target.value,nome:""}))} style={{fontSize:11}}>{GRUPPI.map(g=><option key={g}>{g}</option>)}</select></div>
-          <select value={e.nome} onChange={ev=>uE(e.id,x=>({...x,nome:ev.target.value}))} style={{fontSize:14,fontWeight:700,border:"none",background:"transparent",color:"var(--color-text-primary)",padding:0,minWidth:190}}>
-            <option value="">-- Seleziona esercizio --</option>{(esDB[e.gruppo]||[]).map(n=><option key={n}>{n}</option>)}
-          </select>
+          <div style={{display:"flex",gap:6,alignItems:"center",marginBottom:3}}>{gtag(e.gruppo)}<select value={e.gruppo} onChange={ev=>uE(e.id,x=>({...x,gruppo:ev.target.value}))} style={{fontSize:11}}>{GRUPPI.map(g=><option key={g}>{g}</option>)}</select></div>
+          <EsPicker value={e.nome} esDB={esDB} gruppo={e.gruppo} onPick={(nome,gruppo)=>uE(e.id,x=>({...x,nome,gruppo:gruppo||x.gruppo}))}/>
         </div>
         <input placeholder="Note" value={e.note} onChange={ev=>uE(e.id,x=>({...x,note:ev.target.value}))} style={{border:"1px solid var(--color-border-secondary)",borderRadius:6,padding:"3px 5px",fontSize:11,background:"var(--color-background-primary)",color:"var(--color-text-primary)",width:110}}/>
         <div style={{display:"flex",alignItems:"center",gap:5}}><span style={{fontSize:11,color:"var(--color-text-secondary)"}}>SS:</span><select value={e.superset||"—"} onChange={ev=>uE(e.id,x=>({...x,superset:ev.target.value}))} style={{fontSize:11,width:52}}>{["—","A","B","C","D","E","F","G","H"].map(l=><option key={l}>{l}</option>)}</select></div>
@@ -135,7 +233,9 @@ function EsCard({e,rm,col,WL,scheda,esDB,gtag,ssLabel:ssl,inSS,uE,delEs,uSerie,t
           {!e.oneRMauto&&<input type="number" placeholder="kg" value={e.oneRM} onChange={ev=>uE(e.id,x=>({...x,oneRM:ev.target.value}))} style={{...S.i(50)}}/>}
           <span style={{fontSize:14,fontWeight:700,color:col}}>{rm?`${Math.round(rm)}kg`:"—"}</span>
         </div>
-        <button onClick={()=>delEs(e.id)} style={{padding:"4px 10px",fontSize:12,border:"0.5px solid var(--color-border-tertiary)",borderRadius:6,background:"transparent",color:"#aaa",cursor:"pointer"}}>✕</button>
+        <button onClick={()=>onGenera(e.id)} title="Compila tutte le settimane da W1 con una regola" style={S.btn({...S.info,padding:"4px 10px"})}>⚡ Genera settimane</button>
+        <button onClick={()=>dupEs(e.id)} title="Duplica esercizio" style={S.btn({padding:"4px 10px"})}>⧉</button>
+        <button onClick={()=>delEs(e.id)} title="Elimina esercizio" style={{padding:"4px 10px",fontSize:12,border:"0.5px solid var(--color-border-tertiary)",borderRadius:6,background:"transparent",color:"#aaa",cursor:"pointer"}}>✕</button>
       </div>
       <div style={{overflowX:"auto"}}>
         <table style={{width:"100%",borderCollapse:"collapse",minWidth:300}}>
@@ -143,6 +243,8 @@ function EsCard({e,rm,col,WL,scheda,esDB,gtag,ssLabel:ssl,inSS,uE,delEs,uSerie,t
             <tr>{WL.map((w,wi)=>(
               <th key={w} style={{...S.th,fontSize:11,fontWeight:700,color:col,background:`${col}18`,minWidth:90}}>
                 {w} <span style={{fontSize:9,fontWeight:400,color:"var(--color-text-tertiary)"}}>({e.settimane[wi]?.serie.length||0} ser.)</span>
+                {e.settimane[wi]?.deload&&<span style={{fontSize:9,fontWeight:600,color:"#7f8c8d",marginLeft:3}}>scarico</span>}
+                {wi<WL.length-1&&<button onClick={()=>copiaSett(e.id,wi)} title={`Copia ${w} su tutte le settimane successive`} style={{marginLeft:4,fontSize:10,padding:"0 4px",border:`0.5px solid ${col}55`,borderRadius:4,background:"transparent",color:col,cursor:"pointer"}}>⇢</button>}
               </th>
             ))}</tr>
           </thead>
@@ -154,7 +256,8 @@ function EsCard({e,rm,col,WL,scheda,esDB,gtag,ssLabel:ssl,inSS,uE,delEs,uSerie,t
                   onTogPct={(w,sid)=>togPct(e.id,w,sid)}
                   onChgTipo={(w,sid,t)=>chgTipo(e.id,w,sid,t)}
                   onAddSerie={(w)=>addSerie(e.id,w)}
-                  onDelSerie={(w,sid)=>delSerie(e.id,w,sid)}/>
+                  onDelSerie={(w,sid)=>delSerie(e.id,w,sid)}
+                  onDupSerie={(w,sid)=>dupSerie(e.id,w,sid)}/>
               ))}
             </tr>
           </tbody>
@@ -631,14 +734,20 @@ export default function App(){
   const [showSalvaModale,setShowSalvaModale]=useState(false);
   const [anteprima,setAnteprima]=useState(null);
   const [savedIndicator,setSavedIndicator]=useState(false);
+  const [regola,setRegola]=useState(()=>{
+    const saved = loadFromStorage();
+    return (saved && saved.regola) ? {...REGOLA_DEFAULT,...saved.regola} : {...REGOLA_DEFAULT};
+  });
+  const [genera,setGenera]=useState(null); // {esId} oppure {tutta:true}
+  const [undo,setUndo]=useState(null);     // {schede,msg}
 
   // ---- AUTO-SAVE: salva su localStorage ad ogni cambiamento ----
   useEffect(() => {
-    saveToStorage({ schede, activeId, logs, esDB, cartella, schedeSalvate });
+    saveToStorage({ schede, activeId, logs, esDB, cartella, schedeSalvate, regola });
     setSavedIndicator(true);
     const t = setTimeout(() => setSavedIndicator(false), 1500);
     return () => clearTimeout(t);
-  }, [schede, activeId, logs, esDB, cartella, schedeSalvate]);
+  }, [schede, activeId, logs, esDB, cartella, schedeSalvate, regola]);
 
   const scheda=schede.find(s=>s.id===activeId);
   const nW=scheda?.nW||8;
@@ -656,6 +765,16 @@ export default function App(){
   function chgTipo(eid,wi,sid,t){uE(eid,e=>({...e,settimane:e.settimane.map((st,i)=>i===wi?{...st,serie:st.serie.map(sr=>sr.id===sid?chgTipoSerie(sr,t):sr)}:st)}));}
   function addSerie(eid,wi){uE(eid,e=>({...e,settimane:e.settimane.map((st,i)=>i===wi?{...st,serie:[...st.serie,makeSerie()]}:st)}));}
   function delSerie(eid,wi,sid){uE(eid,e=>({...e,settimane:e.settimane.map((st,i)=>i===wi?{...st,serie:st.serie.filter(sr=>sr.id!==sid)}:st)}));}
+  function dupSerie(eid,wi,sid){uE(eid,e=>({...e,settimane:e.settimane.map((st,i)=>{if(i!==wi)return st;const k=st.serie.findIndex(sr=>sr.id===sid);const ser=[...st.serie];ser.splice(k+1,0,{...st.serie[k],id:uid()});return {...st,serie:ser};})}));}
+  function cloneEs(e){return {...deepClone(e),id:uid(),settimane:e.settimane.map(st=>({...deepClone(st),serie:st.serie.map(sr=>({...sr,id:uid()}))}))};}
+  function dupEs(eid){uS(s=>{const k=s.esercizi.findIndex(e=>e.id===eid);const es=[...s.esercizi];es.splice(k+1,0,cloneEs(s.esercizi[k]));return {...s,esercizi:es};});}
+  function dupScheda(){const n={...deepClone(scheda),id:uid(),nome:`${scheda.nome} (copia)`,esercizi:scheda.esercizi.map(cloneEs)};setSchede(p=>[...p,n]);setActiveId(n.id);}
+  function conUndo(msg,fn){setUndo({schede,msg});fn();setTimeout(()=>setUndo(u=>u&&u.msg===msg?null:u),8000);}
+  function copiaSett(eid,wi){conUndo(`W${wi+1} copiata sulle settimane successive`,()=>uE(eid,e=>({...e,settimane:copiaSuSuccessive(e.settimane,wi,uid)})));}
+  function applicaGenera(){
+    const g=genera; setGenera(null);
+    conUndo(g.tutta?"Settimane generate per tutta la scheda":"Settimane generate",()=>uS(s=>({...s,esercizi:s.esercizi.map(e=>(g.tutta||e.id===g.esId)?{...e,settimane:generaSettimane(e.settimane,regola,uid)}:e)})));
+  }
   function saveProg(p){setCartella(c=>[...c,p]);setShowEditor(false);}
   function delProg(id){setCartella(c=>c.filter(x=>x.id!==id));}
   function applyProg(esId,prog){
@@ -692,6 +811,17 @@ export default function App(){
     <div style={{fontFamily:"var(--font-sans)",padding:"1.25rem 1rem",maxWidth:1300,margin:"0 auto"}}>
       <style>{`input[type=number]::-webkit-inner-spin-button{opacity:0.4;}select{border:0.5px solid var(--color-border-secondary);border-radius:6px;padding:2px 5px;font-size:12px;background:var(--color-background-primary);color:var(--color-text-primary);}`}</style>
       {showSalvaModale&&<ModaleSchedeSalva schede={schede} onSave={saveSchede} onClose={()=>setShowSalvaModale(false)}/>}
+      {genera&&scheda&&(()=>{
+        const es=genera.tutta?(scheda.esercizi.find(e=>caricoStr(e.settimane[0]?.serie[0]||{}))||scheda.esercizi[0]):scheda.esercizi.find(e=>e.id===genera.esId);
+        return <RegolaModal titolo={genera.tutta?`Tutti i ${scheda.esercizi.length} esercizi di “${scheda.nome}”, ognuno dalla sua W1`:`Esercizio: ${es?.nome||"senza nome"}`}
+          regola={regola} setRegola={setRegola} esempio={es} nW={nW} onApply={applicaGenera} onClose={()=>setGenera(null)}/>;
+      })()}
+      {undo&&(
+        <div style={{position:"fixed",bottom:20,left:"50%",transform:"translateX(-50%)",zIndex:90,background:"#222",color:"#fff",borderRadius:8,padding:"8px 14px",fontSize:13,display:"flex",gap:14,alignItems:"center",boxShadow:"0 6px 20px rgba(0,0,0,0.25)"}}>
+          <span>✓ {undo.msg}</span>
+          <button onClick={()=>{setSchede(undo.schede);setUndo(null);}} style={{background:"none",border:"none",color:"#5aadff",fontWeight:700,cursor:"pointer",fontSize:13}}>Annulla</button>
+        </div>
+      )}
 
       <div style={{marginBottom:"1rem",display:"flex",alignItems:"center",justifyContent:"space-between",flexWrap:"wrap",gap:8}}>
         <div>
@@ -769,7 +899,9 @@ export default function App(){
             <input value={scheda.nome} onChange={e=>uS(s=>({...s,nome:e.target.value}))} style={{...S.i(200),fontSize:15,fontWeight:700,border:"1px solid var(--color-border-primary)",textAlign:"left"}}/>
             <div style={{display:"flex",alignItems:"center",gap:4,flexWrap:"wrap"}}><span style={{fontSize:11,color:"var(--color-text-secondary)"}}>Settimane:</span>{Array.from({length:9},(_,i)=>i+4).map(n=><button key={n} onClick={()=>chgNW(n)} style={S.wb(nW===n)}>{n}</button>)}</div>
             {schede.length>1&&<button onClick={()=>delScheda(scheda.id)} style={S.btn({color:"#aaa",fontSize:11})}>Elimina</button>}
-            <div style={{marginLeft:"auto",display:"flex",gap:8}}>
+            <div style={{marginLeft:"auto",display:"flex",gap:8,flexWrap:"wrap"}}>
+              <button onClick={()=>setGenera({tutta:true})} title="Compila W2…Wn di tutti gli esercizi partendo dalla loro W1" style={S.btn({...S.info,fontWeight:600})}>⚡ Genera tutta la scheda</button>
+              <button onClick={dupScheda} title="Crea una copia di questa scheda" style={S.btn()}>⧉ Duplica scheda</button>
               <button onClick={()=>setShowSalvaModale(true)} style={S.btn(S.success)}>💾 Salva</button>
               <button onClick={()=>setAnteprima("scheda")} style={S.btn(S.info)}>🖨 Stampa</button>
             </div>
@@ -779,7 +911,7 @@ export default function App(){
               const e=group.es[0];
               const rm=get1RM(e);
               const col=GCOL[e.gruppo]||"#1e3a5f";
-              return <EsCard key={e.id} e={e} rm={rm} col={col} WL={WL} scheda={scheda} esDB={esDB} gtag={gtag} uE={uE} delEs={delEs} uSerie={uSerie} togPct={togPct} chgTipo={chgTipo} addSerie={addSerie} delSerie={delSerie}/>;
+              return <EsCard key={e.id} e={e} rm={rm} col={col} WL={WL} scheda={scheda} esDB={esDB} gtag={gtag} uE={uE} delEs={delEs} uSerie={uSerie} togPct={togPct} chgTipo={chgTipo} addSerie={addSerie} delSerie={delSerie} dupSerie={dupSerie} dupEs={dupEs} copiaSett={copiaSett} onGenera={id=>setGenera({esId:id})}/>;
             }
             const letter=group.letter;
             const col2=GCOL[group.es[0]?.gruppo]||"#555";
@@ -791,7 +923,7 @@ export default function App(){
                 {group.es.map((e,ei)=>{
                   const rm=get1RM(e);
                   const col=GCOL[e.gruppo]||"#1e3a5f";
-                  return <EsCard key={e.id} e={e} rm={rm} col={col} WL={WL} scheda={scheda} esDB={esDB} gtag={gtag} ssLabel={`${letter}${ei+1}`} inSS uE={uE} delEs={delEs} uSerie={uSerie} togPct={togPct} chgTipo={chgTipo} addSerie={addSerie} delSerie={delSerie}/>;
+                  return <EsCard key={e.id} e={e} rm={rm} col={col} WL={WL} scheda={scheda} esDB={esDB} gtag={gtag} ssLabel={`${letter}${ei+1}`} inSS uE={uE} delEs={delEs} uSerie={uSerie} togPct={togPct} chgTipo={chgTipo} addSerie={addSerie} delSerie={delSerie} dupSerie={dupSerie} dupEs={dupEs} copiaSett={copiaSett} onGenera={id=>setGenera({esId:id})}/>;
                 })}
               </div>
             );
