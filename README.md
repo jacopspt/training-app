@@ -11,6 +11,7 @@ Un unico file autonomo: **si apre con doppio click nel browser** (Chrome, Edge, 
 - **📄 Schede** — programmazione per settimana, serie con tipo (Fisso, Range, Max Rep, EMOM, Tempo, Test), TUT, recuperi, RPE, % 1RM, supersets, link YouTube, cardio
 - **📓 Diario** — registrazione di kg/ripetizioni/RPE effettivi con confronto sul pianificato
 - **📊 Volume** — grafici, **volume per gruppo muscolare** sul programma, **Rilevatore intervalli** (Legge del Sette) e **📈 Storico 1RM dal Diario**: massimale stimato settimana per settimana dal miglior set segnato, senza inserire nulla a mano
+- **⚡ Genera settimane** — compili solo W1 e scegli la regola: +kg (o +% 1RM) a settimana, +rep, +RPE, scarico ogni N settimane (−% carico, −serie). Per un esercizio (⚡ nella sua intestazione) o per tutta la scheda; anteprima prima di confermare, ↩ Ripristina dopo. La regola resta ricordata e le settimane di scarico sono segnate con ↓
 - **📊 Volume per gruppo nelle Schede** — tracker in presa diretta mentre componi: somma tutte le sedute (o solo quella aperta), segue i tasti *Vista*, gli **EMOM valgono i loro minuti** (EMOM 5′ × 3 rep = 5 serie); si apre e chiude e la scelta viene ricordata
 - **🍎 Alimentazione** — fabbisogno energetico (BMR/TDEE), macro target, integratori e piano settimanale
 - **🗂 Clienti / 👤 Atleta** — anagrafica, quadro clinico, plicometria, circonferenze, **massimali** (test diretto o stima Brzycki), somatotipo, check fotografici, stampe brandizzate
