@@ -13,6 +13,7 @@ Un unico file autonomo: **si apre con doppio click nel browser** (Chrome, Edge, 
 - **📊 Volume** — grafici, **volume per gruppo muscolare** sul programma, **Rilevatore intervalli** (Legge del Sette) e **📈 Storico 1RM dal Diario**: massimale stimato settimana per settimana dal miglior set segnato, senza inserire nulla a mano
 - **📊 Volume per gruppo nelle Schede** — tracker in presa diretta mentre componi: somma tutte le sedute (o solo quella aperta), segue i tasti *Vista*, gli **EMOM valgono i loro minuti** (EMOM 5′ × 3 rep = 5 serie); si apre e chiude e la scelta viene ricordata
 - **🍎 Alimentazione** — fabbisogno energetico (BMR/TDEE), macro target, integratori e piano settimanale
+- **⚡ Piano rapido a template** — senza AI e anche offline: in un tocco una giornata tipo sui macro del cliente (giorni ON/OFF, integratori conteggiati, regime e intolleranze rispettati). Ogni alimento ha il menu ⇄ con le sostituzioni a quantità equivalenti: scelta una, la settimana si ricalcola. «💾 Salva come template» memorizza obiettivo, macro, n° pasti e alimenti scelti; applicato a un altro cliente le quantità si ricalcolano sul suo peso
 - **🗂 Clienti / 👤 Atleta** — anagrafica, quadro clinico, plicometria, circonferenze, **massimali** (test diretto o stima Brzycki), somatotipo, check fotografici, stampe brandizzate
 - **🧠 Test** — questionari di valutazione con sintesi
 - **📁 Salvate / 📋 Progressioni / 📝 Esercizi** — archivio dei programmi, progressioni, database esercizi
@@ -35,6 +36,7 @@ I dati vivono nel browser in cui si usa l'app: fare Export del backup periodicam
 - `app-src/template.html` — il sorgente estratto dal bundle: **le modifiche si fanno qui**, poi si reinietta con `node strumenti/rebundle.mjs`
 - `strumenti/rebundle.mjs` — reinietta il template nel bundle (codifica JSON con `</` scritto `</`) e verifica il round-trip
 - `strumenti/prova-app.mjs` — controllo di base: apre l'app, visita tutte le sezioni, segnala errori JS
+- `strumenti/prova-rapido.mjs` — prova del piano rapido a template (crea, sostituisci, template, stampa, ricarica)
 - `strumenti/prova-funzioni.mjs` — 42 controlli sulle funzioni aggiunte (traduzione, date, tema, tracker volume, storico 1RM, scheda nuova dopo l'invio)
 - `pacchetto/` — materiale per l'installazione sul computer (LEGGIMI, script che creano l'icona sul Desktop per Windows e Mac, icone). Per ricostruire lo zip: copiare `JacopsPT.html` in `pacchetto/app/`
 - `test-stress.html` — versione autonoma del questionario stress, usabile a parte
