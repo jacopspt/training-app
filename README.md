@@ -40,6 +40,7 @@ I dati vivono nel browser in cui si usa l'app: fare Export del backup periodicam
 - `strumenti/prova-app.mjs` — controllo di base: apre l'app, visita tutte le sezioni, segnala errori JS
 - `strumenti/prova-rapido.mjs` — prova del piano rapido a template (crea, sostituisci, template, stampa, ricarica)
 - `strumenti/prova-clienti.mjs` — 12 controlli sulla card «Non mandano i carichi» (soglia, sollecito, segna ricevuti, import JPT-CAR)
+- `strumenti/prova-dati-vecchi.mjs` — apre i dati di una versione vecchia (stesso browser e backup esportato) nella nuova e controlla che ci siano tutti
 - `strumenti/prova-funzioni.mjs` — 42 controlli sulle funzioni aggiunte (traduzione, date, tema, tracker volume, storico 1RM, scheda nuova dopo l'invio)
 - `pacchetto/` — materiale per l'installazione sul computer (LEGGIMI, script che creano l'icona sul Desktop per Windows e Mac, icone). Per ricostruire lo zip: copiare `JacopsPT.html` in `pacchetto/app/`
 - `test-stress.html` — versione autonoma del questionario stress, usabile a parte

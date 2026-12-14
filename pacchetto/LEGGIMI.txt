@@ -17,5 +17,15 @@ NOTE
 - L'app si apre nel browser predefinito e funziona anche senza internet.
 - I dati restano salvati nel browser di questo computer: usa sempre lo stesso
   browser e fai ogni tanto Esporta backup dall'app.
-- Per aggiornare l'app basta sostituire app/JacopsPT.html con la versione nuova:
-  l'icona e i dati restano.
+
+AGGIORNARE L'APP (sempre cosi', senza errori)
+1. Apri l'app dall'icona e premi "Export": salva il backup jacopspt_AAAA-MM-GG.json.
+2. Chiudi l'app.
+3. Metti il nuovo JacopsPT.html dentro la cartella app/ al posto di quello vecchio
+   (stesso nome, "Sostituisci").
+4. Riapri dall'icona: sotto il logo deve comparire la data della nuova versione.
+   I dati restano. Se non li vedi: "Import (ripristina backup)" e scegli il file del punto 1.
+
+UNA SOLA APP
+- Usa solo l'icona sul Desktop. Le altre copie (JacopsPT (n).html in Download)
+  spostale in una cartella "Archivio vecchie versioni" e non aprirle piu'.
