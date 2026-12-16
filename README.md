@@ -21,6 +21,7 @@ Un unico file autonomo: **si apre con doppio click nel browser** (Chrome, Edge, 
 - **📁 Salvate / 📋 Progressioni / 📝 Esercizi** — archivio dei programmi, progressioni, database esercizi
 - **Invio dal cliente in un tocco** — a fine settimana il cliente vede un solo pulsante **📲 Manda al coach**: se nel Diario hai messo il tuo numero WhatsApp, il tocco apre direttamente la tua chat col codice già scritto. Copia codice, scarica file e «manda tutte le settimane» restano sotto «Altri modi»
 - **Carichi dal cliente** — nel Diario, `📋 Incolla i carichi` legge il codice `JPT-CAR` dagli appunti e lo importa con un gesto solo. I carichi vengono riagganciati all'esercizio, non all'identificativo della scheda: funzionano anche se il programma è stato archiviato, ricaricato o duplicato, e se il programma giusto non è aperto l'app lo riconosce e propone di caricarlo. Nessuna domanda quando il Diario è vuoto; chiede solo se trova valori diversi dai tuoi
+- **🌐 App per il cliente online** — `🌐 Link cliente` nella scheda pubblica la scheda su un link personale (`/c/<codice>`): il cliente la apre dal telefono, segna kg e ripetizioni e i carichi **arrivano da soli** nel riquadro **📲 Carichi arrivati online** della Dashboard (controllo all'avvio e ogni 5 minuti, o `🔄 Controlla ora`); `Metti nel Diario` li importa. Ripremere il pulsante aggiorna la scheda allo stesso link. Su un telefono nuovo il cliente ritrova i suoi carichi. Vedi «Servizio online» sotto per l'attivazione
 - **Scheda al cliente** — `📤 Cliente` scarica il file HTML da mandare; `✉️ Mail` e `WhatsApp` aprono il messaggio; `📥 Risposta` reimporta il file dei carichi
 - **🌙 Tema chiaro / scuro** — interruttore nell'header, scelta ricordata
 - **🌐 Niente traduzione automatica** — l'app si dichiara in italiano e vieta al browser di tradurla: senza, Chrome riscriveva le voci dei menu (*Range* → «Allineare», *Max Rep* → «Reputazione massima»)
@@ -57,3 +58,17 @@ node strumenti/prova-app.mjs
 ```
 
 Nota sul formato: il template è compilato (`sc-camel-on-click`, `sc-for`, `sc-if`, `sc-raw-select/table/...`). Questi marcatori vanno scritti a mano rispettando le forme già presenti: non esiste un passo di compilazione da sorgente più alto.
+
+## Servizio online (app per il cliente)
+
+Le funzioni in `api/` girano su Vercel (nessuna dipendenza) e salvano su **Upstash Redis** (piano gratuito):
+
+- `POST /api/pubblica` — il coach pubblica la pagina di un cliente (chiave del coach: la prima usata diventa quella valida; è salvata nell'app e nel backup)
+- `GET /c/<codice>` → `api/pagina.js` — la pagina del cliente
+- `GET|POST /api/carichi` — il telefono salva/riprende i carichi
+- `POST /api/ricevi` — il coach ritira i carichi di tutti i clienti
+- `GET /api/stato` — controllo che l'archivio sia collegato
+
+Attivazione (una volta): Vercel → progetto *training-app* → **Storage** → collega **Upstash for Redis** (Free) al progetto → **Redeploy**. Le variabili `KV_REST_API_URL`/`KV_REST_API_TOKEN` (o `UPSTASH_REDIS_REST_*`) arrivano da sole. Nell'app, al primo `🌐 Link cliente`, incolla l'indirizzo di produzione del sito.
+
+Prova in locale senza account: `node strumenti/prova-online.mjs` (archivio finto in memoria, `strumenti/server-prova.mjs`).

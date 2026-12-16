@@ -438,7 +438,7 @@ html.jpt-dark img,html.jpt-dark video,html.jpt-dark iframe,html.jpt-dark canvas{
       <div>
         <div style="font-family:'Barlow Condensed';font-weight:800;font-size:23px;letter-spacing:.01em;line-height:.95"><span style="color:#1e3a5f">JACOPS</span><span style="color:#d4a017">PT</span></div>
         <div style="font-size:9.5px;font-weight:800;letter-spacing:.2em;color:#6a8a7a;margin-top:2px">OVER 40 FITNESS</div>
-        <div title="Versione dell'app: se non vedi questa data stai usando una copia vecchia" style="font-size:9px;font-weight:700;color:#9aa0a8;margin-top:2px">versione 14 dic 2026</div>
+        <div title="Versione dell'app: se non vedi questa data stai usando una copia vecchia" style="font-size:9px;font-weight:700;color:#9aa0a8;margin-top:2px">versione 16 dic 2026</div>
       </div>
     </div>
     <div style="flex:1"></div>
@@ -636,6 +636,24 @@ Distensioni Smith" style="flex:1;min-width:200px;min-height:62px;resize:vertical
             </div>
           </sc-for>
         </div>
+      </div>
+    </div>
+    <div style="background:#fff;border:1px solid #e6e9ee;border-left:4px solid #27ae60;border-radius:12px;padding:16px 18px;margin-bottom:12px">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+        <div style="flex:1;min-width:220px"><div style="font-family:'Barlow Condensed';font-weight:800;font-size:18px;color:#1e3a5f">📲 Carichi arrivati online</div>
+        <div style="font-size:11.5px;color:#9aa0a8">{{ onDashSub }}</div></div>
+        <button sc-camel-on-click="{{ onControllaOnline }}" style="background:#27ae60;border:1px solid #27ae60;color:#fff;border-radius:8px;padding:6px 11px;font-weight:800;font-size:11.5px;cursor:pointer">🔄 Controlla ora</button>
+        <button sc-camel-on-click="{{ onImpostaOnline }}" title="Indirizzo del tuo sito online (Vercel)" style="background:#fff;border:1px solid #d9dde3;color:#6a7280;border-radius:8px;padding:6px 9px;font-weight:700;font-size:11.5px;cursor:pointer">⚙ Indirizzo</button>
+      </div>
+      <sc-if value="{{ onDashEmpty }}" hint-placeholder-val="{{ false }}"><div style="background:#fafbfc;border:1px dashed #d9dde3;border-radius:10px;padding:12px;text-align:center;font-size:12.5px;color:#9aa0a8">{{ onDashVuoto }}</div></sc-if>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,470px),1fr));gap:8px">
+        <sc-for list="{{ onDash }}" as="r" hint-placeholder-count="1">
+          <div style="display:flex;align-items:center;gap:8px;border:1px solid #eceef2;border-left:4px solid #27ae60;border-radius:10px;padding:9px 11px;background:#f6fcf8">
+            <div style="flex:1;min-width:0"><div style="font-size:13.5px;font-weight:800;color:#1c2127;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.nome }}</div><div style="font-size:11px;color:#6a7280;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.sub }}</div></div>
+            <span style="background:#27ae60;color:#fff;border-radius:6px;padding:3px 8px;font-weight:800;font-size:11px;white-space:nowrap">{{ r.badge }}</span>
+            <button sc-camel-on-click="{{ onImportaOnline }}" data-id="{{ r.id }}" title="Mette i carichi nel Diario del suo programma" style="background:#1e3a5f;border:1px solid #1e3a5f;color:#fff;border-radius:8px;padding:6px 11px;font-weight:800;font-size:11.5px;cursor:pointer">Metti nel Diario</button>
+          </div>
+        </sc-for>
       </div>
     </div>
     <div style="background:#fff;border:1px solid #e6e9ee;border-radius:12px;padding:16px 18px;margin-bottom:12px">
@@ -1420,6 +1438,7 @@ Distensioni Smith" style="flex:1;min-width:200px;min-height:62px;resize:vertical
       <button sc-camel-on-click="{{ onOpenSaveModal }}" data-mode="salva" title="Salva il programma nelle Schede salvate, senza assegnarlo" style="background:#1e3a5f;border:1px solid #1e3a5f;color:#fff;border-radius:8px;padding:8px 15px;font-weight:800;font-size:12.5px;cursor:pointer">💾 Salva</button><button sc-camel-on-click="{{ onOpenSaveModal }}" data-mode="assegna" title="Assegna il programma a un atleta (viene anche salvato)" style="background:#27ae60;border:1px solid #27ae60;color:#fff;border-radius:8px;padding:8px 15px;font-weight:800;font-size:12.5px;cursor:pointer">👤 Assegna</button>
       <button sc-camel-on-click="{{ onGsOpen }}" title="Compila W2…Wn di tutti gli esercizi partendo dalla loro W1, con una regola (+kg, +rep, scarico)" style="background:rgba(30,58,95,.08);border:1px solid rgba(30,58,95,.35);color:#1e3a5f;border-radius:8px;padding:8px 13px;font-weight:800;font-size:12.5px;cursor:pointer">⚡ Genera settimane</button>
       <button sc-camel-on-click="{{ onDupScheda }}" style="background:#fff;border:1px solid #d9dde3;color:#3a414c;border-radius:8px;padding:8px 13px;font-weight:700;font-size:12.5px;cursor:pointer">⧉ Duplica</button>
+      <button sc-camel-on-click="{{ onLinkCliente }}" title="Crea (o aggiorna) il link della scheda per il cliente: la apre dal telefono, segna i carichi e ti arrivano da soli" style="background:#1e3a5f;border:1px solid #1e3a5f;color:#fff;border-radius:8px;padding:8px 13px;font-weight:800;font-size:12.5px;cursor:pointer">🌐 Link cliente</button>
       <button sc-camel-on-click="{{ onExportCliente }}" title="Scarica il file HTML da mandare al cliente: scheda + diario compilabile" style="background:#d4a017;border:1px solid #d4a017;color:#16293f;border-radius:8px;padding:8px 13px;font-weight:800;font-size:12.5px;cursor:pointer">📤 Cliente</button>
       <button sc-camel-on-click="{{ onMailCliente }}" title="Scarica la scheda e apre Gmail con la mail di benvenuto: resta solo da allegare il file" style="background:#fff;border:1px solid #d9dde3;color:#1e3a5f;border-radius:8px;padding:8px 13px;font-weight:700;font-size:12.5px;cursor:pointer">✉️ Mail</button>
       <button sc-camel-on-click="{{ onWaCliente }}" title="Invia su WhatsApp scheda (HTML + PDF), immagine di benvenuto e testo in un tocco. Dal telefono si apre la condivisione con i file già allegati; da computer si apre la chat del cliente e i file vanno trascinati dentro" style="background:#e8f7ef;border:1px solid #27ae60;color:#1c7a45;border-radius:8px;padding:8px 13px;font-weight:700;font-size:12.5px;cursor:pointer">WhatsApp</button>
@@ -3085,6 +3104,44 @@ const PLICO_FORMULAS=[
 function plicoSites(formula,sesso){const f=PLICO_FORMULAS.find(x=>x.k===formula)||PLICO_FORMULAS[0];if(f.sites.both)return f.sites.both;return f.sites[sesso==='F'?'F':'M'];}
 function ageFromDate(s){if(!s)return null;const m=String(s).match(/(\d{1,2})\D+(\d{1,2})\D+(\d{2,4})/);if(m){let y=+m[3];if(y<100)y+=(y>30?1900:2000);const bd=new Date(y,(+m[2])-1,+m[1]);if(!isNaN(bd.getTime())){const n=new Date();let a=n.getFullYear()-bd.getFullYear();const md=n.getMonth()-bd.getMonth();if(md<0||(md===0&&n.getDate()<bd.getDate()))a--;return (a>0&&a<120)?a:null;}}const ym=String(s).match(/(19|20)\d{2}/);if(ym){const a=new Date().getFullYear()-(+ym[0]);return (a>0&&a<120)?a:null;}return null;}
 function parseIT(s){const m=String(s||'').match(/(\d{1,2})\D+(\d{1,2})\D+(\d{2,4})/);if(!m)return null;let y=+m[3];if(y<100)y+=2000;const d=new Date(y,+m[2]-1,+m[1]);return isNaN(d.getTime())?null:d;}
+// ---- pagina cliente online: i carichi vanno al coach da soli ----
+// Codice ES5 che finisce dentro la pagina del cliente (vedi buildClientHTML).
+// Usa le funzioni della pagina: payload, pack, stamp, bar, writeAll, render, hhmm.
+const JPT_CLIENTE_ONLINE_JS=String.raw`
+var ON=DATA.online,onSt={stato:'',ora:''},onT=null,onPronto=false,onInfo={mod:0,sig:''};
+try{var oi=JSON.parse(localStorage.getItem(KEY+'-on')||'null');if(oi&&typeof oi==='object')onInfo=oi;}catch(e){}
+function onSalva(){try{localStorage.setItem(KEY+'-on',JSON.stringify(onInfo));}catch(e){}}
+function onFirma(){return JSON.stringify([payload(null).logs,S.sent]);}
+function onInvia(fine){if(!onPronto)return;var sig=onFirma();if(sig===onInfo.sig&&onSt.stato!=='ko')return;
+if(sig!==onInfo.sig){onInfo.mod=Date.now();onSalva();}
+var p=payload(null);var d={tipo:'jacopspt-risposta',v:2,online:1,clienteId:DATA.clienteId,cliente:DATA.cliente,settimana:'tutte',data:p.data,logs:p.logs,sent:S.sent,mod:onInfo.mod};
+onSt.stato='invio';stamp();
+fetch(ON.api+'/api/carichi',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({t:ON.t,dati:d}),keepalive:!!fine})
+.then(function(r){if(!r.ok)throw 0;onInfo.sig=sig;onSalva();onSt.stato='ok';onSt.ora=hhmm(Date.now());stamp();})
+.catch(function(){onSt.stato='ko';stamp();});}
+function onAvvio(){
+fetch(ON.api+'/api/carichi?t='+encodeURIComponent(ON.t),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){
+var d=j&&j.dati;
+if(d&&d.logs&&(d.mod||0)>(onInfo.mod||0)){
+Object.keys(d.logs).forEach(function(sc){var b=S.logs[sc]||(S.logs[sc]={});Object.keys(d.logs[sc]).forEach(function(w){var arr=(b[w]||[]).slice();(d.logs[sc][w]||[]).forEach(function(l){var f=-1;for(var i=0;i<arr.length;i++)if(arr[i].esId===l.esId&&arr[i].serieIdx===l.serieIdx)f=i;if(f<0)arr.push(l);else arr[f]=l;});b[w]=arr;});});
+if(d.sent&&typeof d.sent==='object')Object.keys(d.sent).forEach(function(k){S.sent[k]=d.sent[k];});
+onInfo.mod=d.mod;onInfo.sig=onFirma();onSalva();onSt.stato='ok';onSt.ora=hhmm(d.ricevuto||d.mod);saveNow();render();}
+else if(d&&d.ricevuto){onSt.stato='ok';onSt.ora=hhmm(d.ricevuto);}
+onPronto=true;onInvia();stamp();
+}).catch(function(){onPronto=true;onSt.stato='ko';render();});}
+var _onWrite=writeAll;writeAll=function(){_onWrite();if(onPronto){if(onT)clearTimeout(onT);onT=setTimeout(function(){onInvia();},1500);}};
+var _onStamp=stamp;stamp=function(){_onStamp();var el=document.getElementById('stamp');if(!el)return;
+var t=onSt.stato==='ok'?'<span style="color:#1e8e5a;font-weight:800">☁ Il coach ha i tuoi carichi</span> <span class="mut">'+(onSt.ora?'(alle '+onSt.ora+')':'')+'</span>'
+:onSt.stato==='invio'?'<span class="mut">⏳ Invio al coach…</span>'
+:onSt.stato==='ko'?'<span style="color:#c0392b;font-weight:800">⚠ Senza rete: li mando al coach appena torna</span>':'<span class="mut">⏳ Collegamento al coach…</span>';
+el.innerHTML+='<div style="margin-top:2px">'+t+'</div>';};
+var _onBar=bar;bar=function(){var h=_onBar();if(onSt.stato!=='ko')h=h.replace(/<button class="btn" data-act="week"[^>]*>Invia settimana<\/button>/,'');return h;};
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'){if(onT){clearTimeout(onT);onT=null;}onInvia('x');}});
+setInterval(function(){if(onPronto&&onSt.stato==='ko')onInvia();},45000);
+window.addEventListener('online',function(){if(onPronto)onInvia();});
+`;
+function contaSerieRisposta(d){let n=0;Object.keys((d&&d.logs)||{}).forEach(sc=>Object.keys(d.logs[sc]||{}).forEach(w=>{n+=(d.logs[sc][w]||[]).filter(l=>l&&(l.kg||l.rip||l.rpe)).length;}));return n;}
+function settimaneRisposta(d){const s={};Object.keys((d&&d.logs)||{}).forEach(sc=>Object.keys(d.logs[sc]||{}).forEach(w=>{if((d.logs[sc][w]||[]).some(l=>l&&(l.kg||l.rip||l.rpe)))s[+w+1]=1;}));const k=Object.keys(s).map(Number).sort((a,b)=>a-b);return k.length?k[k.length-1]:'';}
 // ---- carichi ricevuti dal cliente ----
 // ogni volta che arriva un JPT-CAR (o il coach lo segna a mano) l'atleta riceve una riga in c.invii
 function isoOggi(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
@@ -3236,7 +3293,7 @@ function jptStatoVuoto(){
       volView:'confronto',cmpSel:{},cmpGroup:'all',
       nutriDay:0,nutriView:'piano',nutriTpls:[],promptOpen:false,genLoading:false,genErr:'',genProgress:null,genPromptCopy:'',
       tests:{},testTab:'extra',monit:{},monitPaste:'',
-      maxTests:{},mxForm:{data:'',es:'',gruppo:'Petto',tipo:'indiretto',kg:'',rip:'5'},mxFilter:'',rm1Sel:null,coachWa:'',progInviato:null,progInArchivio:false,theme:'light',trackOpen:true,trackScope:'tutte',regolaGen:Object.assign({},REGOLA_GEN),gs:null};
+      maxTests:{},mxForm:{data:'',es:'',gruppo:'Petto',tipo:'indiretto',kg:'',rip:'5'},mxFilter:'',rm1Sel:null,coachWa:'',online:{url:'',chiave:''},arriviOnline:{},onlineInfo:'',progInviato:null,progInArchivio:false,theme:'light',trackOpen:true,trackScope:'tutte',regolaGen:Object.assign({},REGOLA_GEN),gs:null};
     def.activeId=def.schede[0].id;def.clienteId=def.clienti[0].id;
     // Persistenza completa: clienti, schede di lavoro, log, note, storico programmi salvati, progressioni, modelli e DB esercizi restano in memoria.
   return def;
@@ -3250,6 +3307,7 @@ function jptApplica(p,def){
       if(Array.isArray(p.nutriTpls))m.nutriTpls=p.nutriTpls.filter(t=>t&&t.id&&t.dati);
       if(typeof p.trackOpen==='boolean')m.trackOpen=p.trackOpen;
       if(typeof p.coachWa==='string')m.coachWa=p.coachWa;
+      if(p.online&&typeof p.online==='object')m.online={url:String(p.online.url||''),chiave:String(p.online.chiave||'')};
       if(p.progInviato&&typeof p.progInviato==='object')m.progInviato=p.progInviato;
       m.progInArchivio=!!p.progInArchivio;
       if(p.trackScope==='tutte'||p.trackScope==='seduta')m.trackScope=p.trackScope;
@@ -3302,6 +3360,8 @@ class Component extends DCLogic {
   }
   componentDidMount(){
     this._caricaDaDb();
+    // carichi online: primo controllo poco dopo l'avvio, poi ogni 5 minuti
+    setTimeout(()=>this.controllaOnline(true),2500);this._onTimer=setInterval(()=>this.controllaOnline(true),300000);
     // chi scrive solo le cifre (15081980) se le ritrova formattate uscendo dal campo
     document.addEventListener('focusout',ev=>{
       const el=ev.target;if(!el||el.tagName!=='INPUT')return;
@@ -3319,7 +3379,7 @@ class Component extends DCLogic {
     try{const R=window.__resources||{};if(R.silhouetteUomo)document.querySelectorAll('img[data-body-img]').forEach(im=>{im.src=R.silhouetteUomo;});if(R.silhouetteDonna)document.querySelectorAll('img[data-body-img-f]').forEach(im=>{im.src=R.silhouetteDonna;});}catch(e){}
     this._flush=()=>{this.persist();};
     window.addEventListener('beforeunload',this._flush);window.addEventListener('pagehide',this._flush);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')this._flush();});}
-  persist(){try{const{cardioProgEditor,pdc,saveModal,progEditor,pd,panel,saveSel,saveClienteId,dbDraft,storageOK,picker,pickerPos,bulkText,splitModal,cliSearch,bulkSerie,gw,cf,progFilter,_pt,genLoading,genErr,genProgress,promptOpen,genPromptCopy,monitPaste,monitPrev,qd,respPaste,vidPlay,tplOpen,tplDismissId,exQ,tplNome,saveMode,gs,...rest}=this.state;
+  persist(){try{const{cardioProgEditor,pdc,saveModal,progEditor,pd,panel,saveSel,saveClienteId,dbDraft,storageOK,picker,pickerPos,bulkText,splitModal,cliSearch,bulkSerie,gw,cf,progFilter,_pt,genLoading,genErr,genProgress,promptOpen,genPromptCopy,monitPaste,monitPrev,qd,respPaste,vidPlay,tplOpen,tplDismissId,arriviOnline,onlineInfo,exQ,tplNome,saveMode,gs,...rest}=this.state;
     // Guardia multi-finestra: non sovrascrivere dati salvati da un'istanza più recente
     let curSeq=0;try{const ex=JSON.parse(localStorage.getItem('jpt_dc_v1'));curSeq=(ex&&ex._seq)||0;}catch(e){}
     if(curSeq>(this._seq||0)&&!this._dirty)return false;
@@ -3849,7 +3909,7 @@ class Component extends DCLogic {
     this.setState({qd:null});this._toast('📅 Data inserita · '+this._qdIt(q.val));};
 
   // io
-  onExport=()=>{const{theme,progInviato,saveModal,progEditor,pd,panel,saveSel,dbDraft,tab,activeId,settimana,volMode,selGroup,_pt,...rest}=this.state;const data={schede:rest.schede,logs:rest.logs,cardioLogs:rest.cardioLogs,cartella:rest.cartella,schedeSalvate:rest.schedeSalvate,noteSessione:rest.noteSessione,esDB:rest.esDB,videoDB:rest.videoDB,exVideo:rest.exVideo,clienti:rest.clienti,tests:rest.tests,maxTests:rest.maxTests,monit:rest.monit,benvFrase:rest.benvFrase,benvPtr:rest.benvPtr,checks:rest.checks,splitModels:rest.splitModels,genDefaults:rest.genDefaults};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='jacopspt_'+new Date().toISOString().slice(0,10)+'.json';a.click();};
+  onExport=()=>{const{theme,progInviato,saveModal,progEditor,pd,panel,saveSel,dbDraft,tab,activeId,settimana,volMode,selGroup,_pt,...rest}=this.state;const data={schede:rest.schede,logs:rest.logs,cardioLogs:rest.cardioLogs,cartella:rest.cartella,schedeSalvate:rest.schedeSalvate,noteSessione:rest.noteSessione,esDB:rest.esDB,videoDB:rest.videoDB,exVideo:rest.exVideo,clienti:rest.clienti,tests:rest.tests,maxTests:rest.maxTests,monit:rest.monit,benvFrase:rest.benvFrase,benvPtr:rest.benvPtr,checks:rest.checks,splitModels:rest.splitModels,genDefaults:rest.genDefaults,online:rest.online};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='jacopspt_'+new Date().toISOString().slice(0,10)+'.json';a.click();};
   _verificaSalvataggio(){
     const ok=this.persist();
     if(!ok){
@@ -3866,19 +3926,58 @@ class Component extends DCLogic {
     const riepilogo='Vuoi ripristinare questo backup?\n\n• '+nCli+' atleti\n• '+nProg+' progressioni\n• '+nSalv+' schede salvate\n• '+nSch+' schede di lavoro\n• '+nDB+' esercizi in archivio\n\nI dati attuali verranno sostituiti con quelli del file.';
     if(!confirm(riepilogo)){e.target.value='';return;}
     const upd={};if(d.schede){upd.schede=d.schede;upd.activeId=d.schede[0]&&d.schede[0].id;}if(d.logs)upd.logs=d.logs;if(d.cardioLogs)upd.cardioLogs=d.cardioLogs;if(d.cartella)upd.cartella=d.cartella;if(d.schedeSalvate)upd.schedeSalvate=d.schedeSalvate;if(d.noteSessione)upd.noteSessione=d.noteSessione;if(d.esDB)upd.esDB=d.esDB;if(d.videoDB&&typeof d.videoDB==='object')upd.videoDB=d.videoDB;if(d.exVideo&&typeof d.exVideo==='object')upd.exVideo=d.exVideo;if(d.tests&&typeof d.tests==='object')upd.tests=d.tests;if(d.maxTests&&typeof d.maxTests==='object')upd.maxTests=d.maxTests;if(d.monit&&typeof d.monit==='object')upd.monit=d.monit;if(Array.isArray(d.clienti)&&d.clienti.length){upd.clienti=d.clienti.map(c=>Object.assign(makeCliente(),c,{id:c.id||uid()}));upd.clienteId=upd.clienti[0].id;}
-    if(d.benvFrase&&typeof d.benvFrase==='object')upd.benvFrase=d.benvFrase;if(d.checks&&typeof d.checks==='object')upd.checks=d.checks;if(Array.isArray(d.splitModels))upd.splitModels=d.splitModels.filter(md=>md&&Array.isArray(md.sessioni));if(d.genDefaults&&typeof d.genDefaults==='object')upd.genDefaults=Object.assign({accPct:'10'},d.genDefaults);if(typeof d.benvPtr==='number')upd.benvPtr=d.benvPtr;
+    if(d.benvFrase&&typeof d.benvFrase==='object')upd.benvFrase=d.benvFrase;if(d.checks&&typeof d.checks==='object')upd.checks=d.checks;if(Array.isArray(d.splitModels))upd.splitModels=d.splitModels.filter(md=>md&&Array.isArray(md.sessioni));if(d.genDefaults&&typeof d.genDefaults==='object')upd.genDefaults=Object.assign({accPct:'10'},d.genDefaults);if(typeof d.benvPtr==='number')upd.benvPtr=d.benvPtr;if(d.online&&typeof d.online==='object'&&d.online.chiave)upd.online={url:String(d.online.url||''),chiave:String(d.online.chiave||'')};
     this.setState(upd,()=>{try{this._verificaSalvataggio();}catch(e2){}});this._toast('✓ Ripristinato: '+nCli+' atleti · '+nProg+' progressioni · '+nSalv+' schede salvate');e.target.value='';}catch(err){alert('File non valido o danneggiato. Scegli un file jacopspt_….json esportato dall\'app.');e.target.value='';}};r.readAsText(f);};
 
+  // ---- app per il cliente online (link + carichi che arrivano da soli) ----
+  _onUrl(){let u=String((this.state.online||{}).url||'').trim();if(!u)return '';if(!/^https?:\/\//i.test(u))u='https://'+u;return u.replace(/\/+$/,'').replace(/\/(index\.html)?$/,'');}
+  _onChiave(){const o=this.state.online||{};if(o.chiave)return o.chiave;let k='';const a='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';try{const r=new Uint32Array(32);crypto.getRandomValues(r);r.forEach(x=>k+=a[x%a.length]);}catch(e){for(let i=0;i<32;i++)k+=a[Math.floor(Math.random()*a.length)];}this.setState({online:Object.assign({},o,{chiave:k})});return k;}
+  _onCodice(){let k='';const a='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';try{const r=new Uint32Array(22);crypto.getRandomValues(r);r.forEach(x=>k+=a[x%a.length]);}catch(e){for(let i=0;i<22;i++)k+=a[Math.floor(Math.random()*a.length)];}return k;}
+  _chiediUrl(){const v=prompt('Indirizzo del tuo sito online (lo trovi su Vercel, es. https://training-app-xxxx.vercel.app):',this._onUrl()||'https://');if(v==null)return '';const u=String(v).trim();if(!u||u==='https://')return '';this.setState({online:Object.assign({},this.state.online||{},{url:u})});this.state.online=Object.assign({},this.state.online||{},{url:u});return this._onUrl();}
+  async _onPost(percorso,dati){const r=await fetch(this._onUrl()+percorso,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(dati)});let j={};try{j=await r.json();}catch(e){}if(!r.ok||!j.ok){const err=new Error(j.errore||('HTTP '+r.status));err.stato=r.status;throw err;}return j;}
+  onImpostaOnline=()=>{const u=this._chiediUrl();if(u)this._toast('✓ Indirizzo salvato: '+u);};
+  onLinkCliente=async()=>{const cli=this.activeCli();
+    if(!this.state.schede.some(s=>s.esercizi.some(x=>x.nome))){this._toast('La scheda di lavoro è vuota');return;}
+    let url=this._onUrl();if(!url)url=this._chiediUrl();if(!url)return;
+    const chiave=this._onChiave();const t=(cli.online&&cli.online.t)||this._onCodice();
+    const html=this.buildClientHTML({t,api:url});
+    this._toast('🌐 Pubblico la scheda di '+cliLabel(cli)+'…');
+    try{await this._onPost('/api/pubblica',{chiave,t,html,nome:cliLabel(cli)});}
+    catch(e){
+      if(e.stato===403)alert('Il sito non riconosce questo computer.\n\nSuccede se hai cambiato computer o cancellato i dati del browser: ripristina un backup fatto dopo aver creato il primo link (contiene la chiave), oppure chiedi aiuto a Claude.');
+      else if(e.stato===503)alert('Il sito è raggiungibile ma l\'archivio online non è ancora attivo.\n\nSu Vercel apri il progetto → Storage → collega un database Upstash Redis (gratis), poi riprova.');
+      else alert('Non riesco a pubblicare la scheda ('+e.message+').\n\nControlla la connessione e l\'indirizzo del sito: '+url);
+      return;}
+    const link=url+'/c/'+t;const nuovo=!(cli.online&&cli.online.t);
+    this.setState(st=>({clienti:st.clienti.map(c=>c.id===cli.id?Object.assign({},c,{online:Object.assign({importato:0},c.online||{},{t,pubblicato:isoOggi()})}):c)}));
+    try{await navigator.clipboard.writeText(link);}catch(e){}
+    if(!nuovo){this._toast('✓ Scheda aggiornata online: '+cliLabel(cli)+' vede già la versione nuova allo stesso link');return;}
+    const num=waNum(cli.anag.telefono);const nm=cli.anag.nome||'';
+    const testo='Ciao '+nm+'! 💪 Ecco la tua scheda: '+link+'\n\nAprila dal telefono, salvala tra i preferiti e segna kg e ripetizioni dopo ogni allenamento: io li ricevo da solo, non devi mandarmi niente. Jacops – Over 40 Fitness';
+    if(confirm('✓ Link pronto e copiato:\n'+link+'\n\nVuoi mandarlo adesso a '+cliLabel(cli)+' su WhatsApp?'))window.open('https://wa.me/'+(num||'')+'?text='+encodeURIComponent(testo),'_blank');};
+  controllaOnline=async(silenzio)=>{const url=this._onUrl();const chiave=(this.state.online||{}).chiave;
+    const cl=(this.state.clienti||[]).filter(c=>c.online&&c.online.t);
+    if(!url||!chiave||!cl.length){if(!silenzio)this._toast(cl.length?'Prima crea un link con 🌐 Link cliente':'Nessun cliente ha ancora il link online: crealo con 🌐 Link cliente nella scheda');return;}
+    let j;try{j=await this._onPost('/api/ricevi',{chiave,t:cl.map(c=>c.online.t)});}
+    catch(e){this.setState({onlineInfo:'⚠ controllo non riuscito ('+e.message+')'});if(!silenzio)this._toast('Non riesco a controllare i carichi online: '+e.message);return;}
+    const arr={};let nuovi=0;
+    cl.forEach(c=>{const d=j.dati&&j.dati[c.online.t];if(!d||!d.logs)return;const n=contaSerieRisposta(d);if(!n||(d.mod||0)<=(c.online.importato||0))return;arr[c.id]={d,n,ora:d.ricevuto||d.mod};nuovi++;});
+    const ora=new Date();this.setState({arriviOnline:arr,onlineInfo:'ultimo controllo alle '+String(ora.getHours()).padStart(2,'0')+':'+String(ora.getMinutes()).padStart(2,'0')});
+    if(!silenzio)this._toast(nuovi?('📲 '+nuovi+(nuovi===1?' cliente ha':' clienti hanno')+' mandato carichi nuovi'):'Nessun carico nuovo');};
+  onControllaOnline=()=>this.controllaOnline(false);
+  onImportaOnline=(e)=>{const id=e.currentTarget.dataset.id;const a=(this.state.arriviOnline||{})[id];if(!a)return;
+    const d=Object.assign({},a.d,{clienteId:id,settimana:settimaneRisposta(a.d)});
+    this.setState(st=>{const ar=Object.assign({},st.arriviOnline);delete ar[id];return {arriviOnline:ar,clienti:st.clienti.map(c=>c.id===id?Object.assign({},c,{online:Object.assign({},c.online,{importato:a.d.mod||Date.now()})}):c)};},()=>this._mergeRisposta(d));};
   // export per cliente
-  buildClientData(){const st=this.state;const cli=this.activeCli();
+  buildClientData(online){const st=this.state;const cli=this.activeCli();
     const get1RM=(e)=>e.oneRMauto?get1RMfromLogs(st.logs,e.id):(num(e.oneRM)||null);
     const schede=st.schede.map(s=>({id:s.id,nome:s.nome,nW:s.nW,
       esercizi:s.esercizi.filter(e=>e.nome).map(e=>{const rm=get1RM(e);const vid=e.video||(st.videoDB||{})[e.nome]||'';
         return {id:e.id,nome:e.nome,gruppo:e.gruppo,col:GCOL[e.gruppo]||'#1e3a5f',note:e.note||'',commento:e.commento||'',video:vid,rm:rm?Math.round(rm):null,
           settimane:e.settimane.map(w=>w.serie.map(sr=>({tipo:TIPI_L[sr.tipo]||'',rec:sr.rec||'',rpe:sr.rpe||'',plan:planLoadTxt(sr,rm)+(sr.tut?' · TUT '+sr.tut:''),rip:ripStr(sr)})))};}),
       cardio:(s.cardio||[]).map(c=>({nome:c.nome||'Cardio',settimane:c.settimane.map(w=>(w.attivita||[]).map(a=>[a.tipoAtt,(a.tempo&&attModo(a)==='tempo')?a.tempo+' min':'',attIntStr(a),(a.fcMin||a.fcMax)?('FC '+(a.fcMin||'')+'-'+(a.fcMax||'')):'',a.rpe?'RPE '+a.rpe:'',a.note].filter(Boolean).join(' · ')))}))}));
-    return {clienteId:cli.id,cliente:cliLabel(cli),coachWa:waNum(st.coachWa||''),coach:(cli.cover&&cli.cover.coach)||'JacopsPT',programma:(cli.cover&&cli.cover.programma)||'',data:new Date().toLocaleDateString('it-IT'),schede,logs:st.logs||{}};}
-  buildClientHTML(){const D=this.buildClientData();const json=JSON.stringify(D).replace(/</g,'\\u003c');const E=(t)=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    return {clienteId:cli.id,cliente:cliLabel(cli),coachWa:waNum(st.coachWa||''),coach:(cli.cover&&cli.cover.coach)||'JacopsPT',programma:(cli.cover&&cli.cover.programma)||'',data:new Date().toLocaleDateString('it-IT'),schede,logs:st.logs||{},online:online||null};}
+  buildClientHTML(online){const D=this.buildClientData(online);const json=JSON.stringify(D).replace(/</g,'\\u003c');const E=(t)=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
     const SO='<scr'+'ipt>',SC='</scr'+'ipt>';
     const css='*{box-sizing:border-box}body{font-family:Inter,sans-serif;margin:0;background:#f4f5f7;color:#1c2127;font-size:14px}'
     +'.hd{background:#1e3a5f;color:#fff;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}'
@@ -3947,7 +4046,7 @@ class Component extends DCLogic {
       +"function vScheda(){var h='';DATA.schede.forEach(function(s){h+='<h2>'+esc(s.nome)+' <span class=\"mut\" style=\"font-size:15px\">('+s.nW+' settimane)</span></h2>';s.esercizi.forEach(function(e){h+='<div class=\"card\">'+exHead(e)+'<table><tr><th>Sett.</th><th>Serie</th><th>Tipo</th><th>Carico</th><th>Rip</th><th>Rec</th><th>RPE</th></tr>';e.settimane.forEach(function(serie,wi){serie.forEach(function(sr,si){h+='<tr'+(si===0?' class=\"wtop\"':'')+'><td>'+(si===0?'W'+(wi+1):'')+'</td><td>S'+(si+1)+'</td><td>'+esc(sr.tipo)+'</td><td>'+esc(sr.plan)+'</td><td>'+esc(sr.rip)+'</td><td>'+esc(sr.rec)+'</td><td>'+esc(sr.rpe)+'</td></tr>';});});h+='</table></div>';});s.cardio.forEach(function(c){h+='<div class=\"card\"><div class=\"exh\" style=\"border-left:4px solid #16a085\"><b>'+esc(c.nome)+'</b></div><table><tr><th>Sett.</th><th>Attivit\\u00e0</th></tr>';c.settimane.forEach(function(acts,wi){h+='<tr class=\"wtop\"><td>W'+(wi+1)+'</td><td>'+(acts.length?acts.map(esc).join('<br>'):'\\u2014')+'</td></tr>';});h+='</table></div>';});});return h;}\n"
       +"function inp(sc,es,si,f,v){return '<td><input inputmode=\"decimal\" placeholder=\"'+f+'\" value=\"'+esc(v)+'\" data-sc=\"'+sc+'\" data-w=\"'+week+'\" data-e=\"'+es+'\" data-i=\"'+si+'\" data-f=\"'+f+'\"></td>';}\n"
       +"function vDiario(){var h='<div class=\"tabs noprint\">';for(var i=0;i<maxW();i++){var w=wStat(i);h+=chip('W'+(i+1)+(w.tot&&w.don===w.tot?' \\u2713':(w.don?' '+w.pct+'%':'')),'w:'+i,week===i,(w.tot&&w.don===w.tot)?'ok':'');}h+='</div>';\n"
-      +"h+='<div class=\"card noprint\" style=\"border-left:4px solid #d4a017\"><div class=\"sm\">Compila i carichi dopo ogni allenamento: si salvano da soli su questo telefono. <b>Alla fine della settimana</b> premi <b>Invia settimana</b> e mandami il codice su WhatsApp.</div></div>';\n"
+      +"h+='<div class=\"card noprint\" style=\"border-left:4px solid #d4a017\"><div class=\"sm\">'+(DATA.online?'Compila i carichi dopo ogni allenamento: <b>arrivano al coach da soli</b>, non devi mandare niente. Tieni questo link tra i preferiti (o aggiungilo alla schermata Home).':'Compila i carichi dopo ogni allenamento: si salvano da soli su questo telefono. <b>Alla fine della settimana</b> premi <b>Invia settimana</b> e mandami il codice su WhatsApp.')+'</div></div>';\n"
       +"h+=warn();\n"
       +"h+='<h2>Diario \\u2014 Settimana '+(week+1)+'</h2>';\n"
       +"DATA.schede.forEach(function(s){if(week>=s.nW)return;h+='<h3>'+esc(s.nome)+'</h3>';s.esercizi.forEach(function(e){var serie=e.settimane[week]||[];h+='<div class=\"card\">'+exHead(e)+'<table><tr><th>Serie</th><th>Piano</th><th>Rec</th><th>RPE piano</th><th>kg fatti</th><th>Rip fatte</th><th>RPE</th></tr>';serie.forEach(function(sr,si){var l=getL(s.id,week,e.id,si);h+='<tr><td>S'+(si+1)+'</td><td>'+esc(sr.plan)+(sr.rip?' \\u00d7 '+esc(sr.rip):'')+'</td><td>'+esc(sr.rec)+'</td><td>'+esc(sr.rpe)+'</td>'+inp(s.id,e.id,si,'kg',l.kg)+inp(s.id,e.id,si,'rip',l.rip)+inp(s.id,e.id,si,'rpe',l.rpe)+'</tr>';});h+='</table></div>';});\n"
@@ -3987,13 +4086,15 @@ class Component extends DCLogic {
       +"window.addEventListener('beforeunload',function(){try{saveNow();}catch(e){}});\n"
       +"document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'){try{saveNow();}catch(e){}}});\n"
       +"function render(){document.getElementById('app').innerHTML=head()+(view==='diario'?bar()+vDiario():vScheda());stamp();}\n"
-      +"probe();load();render();writeAll();\n";
+      +(D.online?JPT_CLIENTE_ONLINE_JS:'')
+      +"probe();load();render();writeAll();\n"
+      +(D.online?"onAvvio();\n":'');
     const ST=D.schede.map(s=>'<h2>'+E(s.nome)+'</h2>'+s.esercizi.map(e=>'<div class="card"><div class="exh" style="border-left:4px solid '+e.col+'"><b>'+E(e.nome)+'</b>'+(e.video?' <a class="vid" href="'+E(e.video)+'">VIDEO</a>':'')+(e.note?'<div class="mut sm">'+E(e.note)+'</div>':'')+'</div><table><tr><th>Sett.</th><th>Serie</th><th>Carico</th><th>Rip</th><th>Rec</th><th>RPE</th></tr>'+e.settimane.map((w,wi)=>w.map((r,ri)=>'<tr'+(ri===0?' class="wtop"':'')+'><td>'+(ri===0?'W'+(wi+1):'')+'</td><td>'+(ri+1)+(r.tipo?' '+E(r.tipo):'')+'</td><td>'+E(r.plan)+'</td><td>'+E(r.rip)+'</td><td>'+E(r.rec)+'</td><td>'+E(r.rpe)+'</td></tr>').join('')).join('')+'</table></div>').join('')+(s.cardio||[]).map(c=>'<div class="card"><b>'+E(c.nome)+'</b><table>'+c.settimane.map((w,wi)=>'<tr><td>W'+(wi+1)+'</td><td>'+E(w.join(' / '))+'</td></tr>').join('')+'</table></div>').join('')).join('');
     return '<!DOCTYPE html><html lang="it" translate="no" class="notranslate"><head><meta name="google" content="notranslate"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Scheda \u2014 '+E(D.cliente)+'</title>'
     +'<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Inter:wght@400;700;800&display=swap" rel="stylesheet">'
     +'<style>'+css+'</style></head><body>'
     +'<div class="hd"><div><b>JACOPSPT</b><div class="g">OVER 40 FITNESS</div></div><div style="text-align:right"><div style="font-weight:800">'+E(D.cliente)+'</div><div style="font-size:12px;color:#bcc9da">'+E(D.programma)+(D.programma?' \u00b7 ':'')+'Coach '+E(D.coach)+' \u00b7 '+E(D.data)+'</div></div></div>'
-    +'<div class="wrap"><div id="app">'+ST+'</div><div class="ft">JacopsPT \u00b7 Over 40 Fitness \u2014 i dati restano su questo telefono. Invia il codice al coach a fine settimana.</div></div>'
+    +'<div class="wrap"><div id="app">'+ST+'</div><div class="ft">JacopsPT \u00b7 Over 40 Fitness \u2014 '+(D.online?'i carichi arrivano al coach da soli.':'i dati restano su questo telefono. Invia il codice al coach a fine settimana.')+'</div></div>'
     +'<div class="ov" id="ov" data-w=""><div style="max-width:640px;margin:0 auto">'
     +'<div style="font-family:\'Barlow Condensed\';font-weight:800;font-size:23px;color:#fff">CODICE DA MANDARE AL COACH</div>'
     +'<div id="ovt" style="font-size:13px;color:#d4a017;font-weight:800;margin:3px 0 8px"></div>'
@@ -4865,7 +4966,7 @@ table{width:100%;border-collapse:collapse;font-size:9px}th{background:#1e3a5f;co
      out.cardioHas=cMin>0;out.cardioMin=Math.round(cMin)+"'";out.cardioW=Math.min(100,Math.round(cMin/150*100))+'%';
      out.cardioMeta=cSess+(cSess===1?' blocco':' blocchi')+' · '+(swv>=0?'settimana '+(swv+1):'media settimanale');}
     out.onDupScheda=this.onDupScheda;out.onBulkSerieText=this.onBulkSerieText;out.onBulkApply=this.onBulkApply;out.onAutoProg=this.onAutoProg;out.onDupSalvata=this.onDupSalvata;out.onDupCli=this.onDupCli;
-    out.onExportCliente=this.onExportCliente;out.onMailCliente=this.onMailCliente;out.onWaCliente=this.onWaCliente;out.onPdfScheda=this.onPdfScheda;out.onImportRisposta=this.onImportRisposta;
+    out.onExportCliente=this.onExportCliente;out.onLinkCliente=this.onLinkCliente;out.onMailCliente=this.onMailCliente;out.onWaCliente=this.onWaCliente;out.onPdfScheda=this.onPdfScheda;out.onImportRisposta=this.onImportRisposta;
     out.allDbNames=GRUPPI.reduce((a,g)=>a.concat((st.esDB[g]||[]).map(n=>({v:n}))),[]);
 
     out.invisoOpen=!!(st.progInviato&&!st.progInArchivio);
@@ -5293,12 +5394,19 @@ table{width:100%;border-collapse:collapse;font-size:9px}th{background:#1e3a5f;co
     // chi non manda i carichi: atleti attivi senza un JPT-CAR da almeno «soglia» giorni
     const soglia=num(st.inattivoGg)||7;
     const sil=att.map(r=>{const u=ultimoInvio(r.c);const du=u?pD(u.data):null;const da=r.lastP?pD(r.lastP.data):null;const rif=du||da;return Object.assign({},r,{u,du,da,gSil:rif?-gg(rif):null});})
-      .filter(r=>r.gSil==null||r.gSil>=soglia).sort((a,b)=>(b.gSil==null?1e9:b.gSil)-(a.gSil==null?1e9:a.gSil));
+      .filter(r=>!(st.arriviOnline||{})[r.id]).filter(r=>r.gSil==null||r.gSil>=soglia).sort((a,b)=>(b.gSil==null?1e9:b.gSil)-(a.gSil==null?1e9:a.gSil));
     out.dashSil=sil.map(r=>{const nm=r.c.anag.nome||r.nome;const mai=!r.u;const g0=r.gSil;const grave=mai||g0>=soglia*2;
       const sub=mai?('mai ricevuti'+(r.da?' · programma dal '+fmtY(r.da):'')):('ultimi carichi il '+fmtY(r.du)+(r.u.settimana?' · W'+r.u.settimana:'')+(r.u.manuale?' · segnati a mano':''));
       return {id:r.id,nome:r.nome,sub:[r.prog,sub].filter(Boolean).join(' · '),badge:g0==null?'mai':(g0+' gg'),col:grave?'#c0392b':'#8e44ad',bg:grave?'#c0392b':'rgba(142,68,173,.13)',fg:grave?'#fff':'#6c2d8a',
         hasWa:!!r.tel,wa:r.tel?'https://wa.me/'+r.tel+'?text='+encodeURIComponent('Ciao '+nm+'! Come stanno andando gli allenamenti? 💪 Quando puoi mandami i carichi della settimana con il pulsante 📲 Manda al coach in fondo alla scheda. Jacops – Over 40 Fitness'):''};});
     out.dashSilEmpty=sil.length===0;out.dashSilSoglia=soglia;
+    {const ar=st.arriviOnline||{};const conLink=(st.clienti||[]).filter(c=>c.online&&c.online.t).length;
+     const hm=(t)=>{const d=new Date(t);return d.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'})+' alle '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
+     out.onDash=(st.clienti||[]).filter(c=>ar[c.id]).map(c=>({id:c.id,nome:cliLabel(c),sub:'aggiornati il '+hm(ar[c.id].ora)+(settimaneRisposta(ar[c.id].d)?' · fino alla W'+settimaneRisposta(ar[c.id].d):''),badge:ar[c.id].n+' serie'}));
+     out.onDashEmpty=out.onDash.length===0;
+     out.onDashVuoto=!this._onUrl()?'Crea il link di un cliente con 🌐 Link cliente nella scheda: i carichi che segna dal telefono compariranno qui.':!conLink?'Nessun cliente ha ancora il link online: crealo con 🌐 Link cliente nella scheda.':'Nessun carico nuovo da mettere nel Diario. 👍';
+     out.onDashSub=conLink?(conLink+(conLink===1?' cliente usa':' clienti usano')+' il link online'+(st.onlineInfo?' · '+st.onlineInfo:'')):'I clienti segnano i carichi dal telefono e li trovi qui, senza WhatsApp';
+     out.onControllaOnline=this.onControllaOnline;out.onImpostaOnline=this.onImpostaOnline;out.onImportaOnline=this.onImportaOnline;}
     out.dashSilBtns=[5,7,10,14].map(g=>({g,lab:g+' gg',style:'border-radius:7px;padding:4px 9px;font-size:11px;font-weight:800;cursor:pointer;'+(g===soglia?'background:#8e44ad;color:#fff;border:1px solid #8e44ad':'background:#fff;color:#6a7280;border:1px solid #d9dde3')}));
     out.onSegnaRicevuti=this.onSegnaRicevuti;out.onInattivoGg=this.onInattivoGg;
     const nExp=R.filter(r=>r.sc&&r.dS<0).length,nSoon=R.filter(r=>r.sc&&r.dS>=0&&r.dS<=7).length,nComp=comp.length,nCompOggi=comp.filter(r=>r.comp.gg===0).length;
