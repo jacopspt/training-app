@@ -2,5 +2,8 @@
   "framework": null,
   "installCommand": "echo nessuna dipendenza",
   "buildCommand": "mkdir -p public && cp JacopsPT.html public/index.html && cp JacopsPT.html test-stress.html public/",
-  "outputDirectory": "public"
+  "outputDirectory": "public",
+  "rewrites": [
+    { "source": "/c/:t", "destination": "/api/pagina?t=:t" }
+  ]
 }
