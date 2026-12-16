@@ -134,7 +134,11 @@ await blocco("Squat").locator("button:has-text('Carico troppo alto')").click(); 
 await blocco("Leg press").locator("input[placeholder^='Nota']").fill("ha dormito male, molto stanco"); await p.waitForTimeout(300);
 await blocco("Lento avanti").locator("button:has-text('Dolore')").click(); await p.waitForTimeout(300);
 await blocco("Lento avanti").locator("select").selectOption("8"); await p.waitForTimeout(300);
+await blocco("Hip thrust").locator("input[placeholder^='Es. gomiti']").fill("spingi coi talloni, pausa in alto"); await p.waitForTimeout(300);
 if (FOTO) await p.screenshot({ path: FOTO + "/4-diario.png" });
+await p.click("button:has-text('W3')"); await p.waitForTimeout(500);
+esito("tips riportati in W3", (await blocco("Hip thrust").innerText()).includes("↪ W2 spingi coi talloni, pausa in alto"));
+await p.click("button:has-text('W2')"); await p.waitForTimeout(500);
 await p.click("button:has-text('🧭 Assistente Over 40')"); await p.waitForTimeout(600);
 t = await modal().innerText();
 esito("apre W2 → W3", t.includes("carichi di W2 → proposta per W3"), t.slice(0,160).replace(/\n/g," | "));
@@ -164,6 +168,7 @@ if (scar) { await scar.saveAs("/tmp/prova-cliente.html"); const cp = await ctx.n
   esito("scheda cliente con settimana saltata si apre", ce.length === 0, ce.join(" | "));
   if (txtC.includes("Riposo questa settimana")) console.log("  (vista W3: riposo mostrato)"); await cp.close(); }
 else esito("scheda cliente scaricata", false);
+esito("i tips non fanno scattare regole", !(st.segnal.A[1].hip.tags||[]).length);
 esito("segnalazioni salvate", st.segnal && st.segnal.A && st.segnal.A[1] && st.segnal.A[1].panca.tags[0] === "rpe");
 if (FOTO) { await p.click("button:has-text('Schede')"); await p.waitForTimeout(600); await p.screenshot({ path: FOTO + "/3-schede.png" }); }
 
