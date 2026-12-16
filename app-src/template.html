@@ -438,7 +438,7 @@ html.jpt-dark img,html.jpt-dark video,html.jpt-dark iframe,html.jpt-dark canvas{
       <div>
         <div style="font-family:'Barlow Condensed';font-weight:800;font-size:23px;letter-spacing:.01em;line-height:.95"><span style="color:#1e3a5f">JACOPS</span><span style="color:#d4a017">PT</span></div>
         <div style="font-size:9.5px;font-weight:800;letter-spacing:.2em;color:#6a8a7a;margin-top:2px">OVER 40 FITNESS</div>
-        <div title="Versione dell'app: se non vedi questa data stai usando una copia vecchia" style="font-size:9px;font-weight:700;color:#9aa0a8;margin-top:2px">versione 14 dic 2026</div>
+        <div title="Versione dell'app: se non vedi questa data stai usando una copia vecchia" style="font-size:9px;font-weight:700;color:#9aa0a8;margin-top:2px">versione 16 dic 2026</div>
       </div>
     </div>
     <div style="flex:1"></div>
@@ -659,6 +659,28 @@ Distensioni Smith" style="flex:1;min-width:200px;min-height:62px;resize:vertical
       </div>
     </div>
     <div style="background:#fff;border:1px solid #e6e9ee;border-radius:12px;padding:16px 18px;margin-bottom:12px">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+        <div style="flex:1;min-width:220px"><div style="font-family:'Barlow Condensed';font-weight:800;font-size:18px;color:#1e3a5f">📋 Check-in settimanale</div>
+        <div style="font-size:11.5px;color:#9aa0a8">In rosso chi peggiora (sonno, energia, peso o vita contro l'obiettivo) · in arancio chi non manda il check-in da almeno {{ dashCiSoglia }} giorni</div></div>
+        <span style="font-size:11px;color:#9aa0a8;font-weight:700">Avvisa dopo</span>
+        <sc-for list="{{ dashCiBtns }}" as="b" hint-placeholder-count="3"><button sc-camel-on-click="{{ onCiGg }}" data-g="{{ b.g }}" style="{{ b.style }}">{{ b.lab }}</button></sc-for>
+      </div>
+      <sc-if value="{{ dashCiEmpty }}" hint-placeholder-val="{{ false }}"><div style="background:#fafbfc;border:1px dashed #d9dde3;border-radius:10px;padding:14px;text-align:center;font-size:12.5px;color:#9aa0a8">Check-in di tutti i clienti attivi in regola e nessuno in peggioramento. 👍</div></sc-if>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,470px),1fr));gap:8px">
+        <sc-for list="{{ dashCi }}" as="r" hint-placeholder-count="2">
+          <div style="border:1px solid #eceef2;border-left:4px solid {{ r.col }};border-radius:10px;padding:9px 11px">
+            <div style="display:flex;align-items:center;gap:8px">
+              <div style="flex:1;min-width:0"><div style="font-size:13.5px;font-weight:800;color:#1c2127;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.nome }}</div><div style="font-size:11px;color:#6a7280;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.sub }}</div></div>
+              <sc-if value="{{ r.hasBadge }}" hint-placeholder-val="{{ false }}"><span style="background:{{ r.bg }};color:{{ r.fg }};border-radius:6px;padding:3px 8px;font-weight:800;font-size:11px;white-space:nowrap">{{ r.badge }}</span></sc-if>
+              <sc-if value="{{ r.hasWa }}" hint-placeholder-val="{{ false }}"><a href="{{ r.wa }}" target="_blank" rel="noopener" title="Manda su WhatsApp le domande del check-in" style="background:#27ae60;color:#fff;border-radius:8px;padding:6px 9px;font-weight:800;font-size:11.5px;text-decoration:none;white-space:nowrap">💬 Chiedi</a></sc-if>
+              <button sc-camel-on-click="{{ onOpenCheckin }}" data-id="{{ r.id }}" title="Apri il check-in dell'atleta per inserirlo o guardare i grafici" style="background:rgba(30,58,95,.08);border:1px solid #c3cdda;color:#1e3a5f;border-radius:8px;padding:6px 10px;font-weight:700;font-size:11.5px;cursor:pointer;white-space:nowrap">📋 Check-in</button>
+            </div>
+            <sc-if value="{{ r.hasAl }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px"><sc-for list="{{ r.al }}" as="a" hint-placeholder-count="1"><span style="background:#fdecea;color:#a12a1e;border:1px solid #f3c2bc;border-radius:6px;padding:2px 7px;font-size:11px;font-weight:700">{{ a.t }}</span></sc-for></div></sc-if>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+    <div style="background:#fff;border:1px solid #e6e9ee;border-radius:12px;padding:16px 18px;margin-bottom:12px">
       <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:10px"><div style="font-family:'Barlow Condensed';font-weight:800;font-size:18px;color:#1e3a5f">✅ Clienti attivi</div><div style="font-size:11.5px;color:#9aa0a8">programma non scaduto, oppure un programma assegnato senza data di scadenza</div></div>
       <sc-if value="{{ dashAttEmpty }}" hint-placeholder-val="{{ false }}"><div style="background:#fafbfc;border:1px dashed #d9dde3;border-radius:10px;padding:14px;text-align:center;font-size:12.5px;color:#9aa0a8">Nessun cliente attivo al momento.</div></sc-if>
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px">
@@ -855,6 +877,62 @@ Distensioni Smith" style="flex:1;min-width:200px;min-height:62px;resize:vertical
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:11px">
         <sc-for list="{{ fCover }}" as="f" hint-placeholder-count="4"><label style="display:block"><span style="font-size:10px;font-weight:800;letter-spacing:.05em;color:#6a7280;text-transform:uppercase;display:block;margin-bottom:4px">{{ f.lab }}</span><div style="display:flex;gap:6px;align-items:stretch"><input value="{{ f.v }}" sc-camel-on-input="{{ onCli }}" data-k="{{ f.k }}" style="width:100%;background:#fff;border:1px solid #d9dde3;border-radius:8px;padding:9px 10px;font-size:13px;color:#1c2127"><sc-if value="{{ f.isDate }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ onQdOpen }}" data-qt="cli" data-qi="{{ f.k }}" data-qv="{{ f.v }}" data-ql="{{ f.lab }}" title="Inserimento rapido" style="flex:0 0 auto;background:#f4f6f9;border:1px solid #d9dde3;color:#1e3a5f;border-radius:8px;padding:0 10px;font-size:14px;cursor:pointer;line-height:1">📅</button></sc-if></div></label></sc-for>
       </div>
+    </div>
+
+    <!-- CHECK-IN SETTIMANALE -->
+    <div id="jpt-checkin" style="background:#fff;border:1px solid #e0e3e8;border-left:4px solid #e67e22;border-radius:12px;padding:15px;margin-bottom:13px;scroll-margin-top:80px">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;flex-wrap:wrap">
+        <span style="font-size:11px;font-weight:800;letter-spacing:.1em;color:#6a7280">📋 CHECK-IN SETTIMANALE</span>
+        <div style="flex:1"></div>
+        <sc-if value="{{ ciHasWa }}" hint-placeholder-val="{{ false }}"><a href="{{ ciWa }}" target="_blank" rel="noopener" title="Manda al cliente le domande del check-in su WhatsApp" style="background:#27ae60;color:#fff;border-radius:8px;padding:7px 12px;font-weight:800;font-size:12px;text-decoration:none">💬 Chiedi su WhatsApp</a></sc-if>
+        <button sc-camel-on-click="{{ onCiPaste }}" title="Copia la risposta del cliente da WhatsApp e premi qui: i valori si compilano da soli" style="background:#fff;border:1px solid #1e3a5f;color:#1e3a5f;border-radius:8px;padding:7px 12px;font-weight:800;font-size:12px;cursor:pointer">📋 Incolla risposta</button>
+      </div>
+      <div style="font-size:11.5px;color:{{ ciStatoCol }};font-weight:600;margin-bottom:10px">{{ ciStato }}</div>
+      <sc-if value="{{ ciPasteOpen }}" hint-placeholder-val="{{ false }}">
+      <div style="background:#f4f6f9;border:1px solid #d9dde3;border-radius:10px;padding:10px;margin-bottom:10px">
+        <div style="font-size:11.5px;color:#3a414c;margin-bottom:6px">Incolla qui la risposta del cliente (righe tipo <b>Peso: 82,4</b> · <b>Sonno (1-5): 4</b>)</div>
+        <textarea value="{{ ciPaste }}" sc-camel-on-input="{{ onCiPasteTxt }}" rows="5" placeholder="Peso: 82,4&#10;Vita: 91&#10;Sonno (1-5): 3&#10;Energia (1-5): 4" style="width:100%;box-sizing:border-box;background:#fff;border:1px solid #d9dde3;border-radius:8px;padding:8px;font-size:12.5px;font-family:inherit;color:#1c2127"></textarea>
+        <div style="display:flex;gap:7px;margin-top:6px"><button sc-camel-on-click="{{ onCiPasteRead }}" style="background:#1e3a5f;color:#fff;border:none;border-radius:8px;padding:7px 13px;font-weight:800;font-size:12px;cursor:pointer">Leggi valori</button><button sc-camel-on-click="{{ onCiPasteClose }}" style="background:#fff;border:1px solid #d9dde3;color:#6a7280;border-radius:8px;padding:7px 12px;font-weight:700;font-size:12px;cursor:pointer">Chiudi</button></div>
+      </div>
+      </sc-if>
+      <div style="background:#fafbfc;border:1px solid #e6e9ee;border-radius:10px;padding:11px">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px;margin-bottom:10px">
+          <label style="display:block"><span style="font-size:10px;font-weight:800;letter-spacing:.05em;color:#6a7280;text-transform:uppercase;display:block;margin-bottom:4px">Data</span><input type="date" value="{{ ciDraft.data }}" sc-camel-on-input="{{ onCiField }}" data-k="data" style="width:100%;box-sizing:border-box;background:#fff;border:1px solid #d9dde3;border-radius:7px;padding:7px 6px;font-size:12.5px;color:#1c2127"></label>
+          <sc-for list="{{ ciFields }}" as="f" hint-placeholder-count="5"><label style="display:block"><span style="font-size:10px;font-weight:800;letter-spacing:.05em;color:#6a7280;text-transform:uppercase;display:block;margin-bottom:4px">{{ f.lab }}</span><input value="{{ f.v }}" sc-camel-on-input="{{ onCiField }}" sc-camel-on-key-down="{{ onCiKey }}" data-k="{{ f.k }}" inputmode="decimal" placeholder="{{ f.ph }}" style="width:100%;box-sizing:border-box;background:#fff;border:1px solid #d9dde3;border-radius:7px;padding:7px 8px;font-size:13px;font-weight:700;color:#1c2127"></label></sc-for>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:14px;margin-bottom:10px">
+          <sc-for list="{{ ciScales }}" as="s" hint-placeholder-count="3"><div><div style="font-size:10px;font-weight:800;letter-spacing:.05em;color:#6a7280;text-transform:uppercase;margin-bottom:4px">{{ s.lab }}</div><div style="display:flex;gap:4px"><sc-for list="{{ s.btns }}" as="b" hint-placeholder-count="5"><button sc-camel-on-click="{{ onCiScale }}" data-k="{{ b.k }}" data-n="{{ b.n }}" style="{{ b.style }}">{{ b.n }}</button></sc-for></div></div></sc-for>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+          <input value="{{ ciDraft.note }}" sc-camel-on-input="{{ onCiField }}" sc-camel-on-key-down="{{ onCiKey }}" data-k="note" placeholder="Note (dolori, stress, settimana difficile…)" style="flex:1;min-width:200px;background:#fff;border:1px solid #d9dde3;border-radius:7px;padding:8px 9px;font-size:12.5px;color:#1c2127">
+          <label style="background:#fff;border:1px dashed #9aa6b5;color:#1f6aa0;border-radius:8px;padding:7px 12px;font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap">📷 Foto<input type="file" accept="image/*" multiple sc-camel-on-change="{{ onCiFoto }}" style="display:none"></label>
+          <sc-if value="{{ ciUploading }}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;color:#9aa0a8">salvo la foto…</span></sc-if>
+          <sc-for list="{{ ciDraftFoto }}" as="p" hint-placeholder-count="0"><span style="position:relative;display:inline-block"><a href="{{ p.url }}" target="_blank" rel="noopener" style="display:block;width:44px;height:44px;border-radius:6px;background-color:#e9ecf0;background-image:url({{ p.url }});background-size:cover;background-position:center top"></a><button sc-camel-on-click="{{ onCiFotoDel }}" data-key="{{ p.key }}" title="Togli la foto" style="position:absolute;top:-6px;right:-6px;width:18px;height:18px;border-radius:50%;border:none;background:#c0392b;color:#fff;font-size:10px;line-height:18px;padding:0;cursor:pointer">✕</button></span></sc-for>
+          <sc-if value="{{ ciDirty }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ onCiAnnulla }}" style="background:#fff;border:1px solid #d9dde3;color:#6a7280;border-radius:8px;padding:8px 12px;font-weight:700;font-size:12px;cursor:pointer">Annulla</button></sc-if>
+          <button sc-camel-on-click="{{ onCiSave }}" style="background:#e67e22;color:#fff;border:none;border-radius:8px;padding:8px 16px;font-weight:800;font-size:12.5px;cursor:pointer;white-space:nowrap">{{ ciSaveLab }}</button>
+        </div>
+        <div style="font-size:10.5px;color:#9aa0a8;margin-top:7px">Basta compilare quello che hai: Invio salva. Il peso diventa anche il «peso attuale» dell'atleta. Le foto restano salvate su questo dispositivo.</div>
+      </div>
+      <sc-if value="{{ ciHasAlerts }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#fdecea;border:1px solid #f3c2bc;border-radius:10px;padding:8px 10px;margin-top:10px"><span style="font-size:11.5px;font-weight:800;color:#a12a1e">📉 Da guardare:</span><sc-for list="{{ ciAlerts }}" as="a" hint-placeholder-count="1"><span style="background:#fff;color:#a12a1e;border:1px solid #f3c2bc;border-radius:6px;padding:2px 7px;font-size:11.5px;font-weight:700">{{ a.t }}</span></sc-for></div></sc-if>
+      <sc-if value="{{ ciHasCharts }}" hint-placeholder-val="{{ false }}"><div style="margin-top:12px">{{ ciChartsEl }}</div></sc-if>
+      <sc-if value="{{ ciHasRows }}" hint-placeholder-val="{{ false }}">
+      <div style="overflow-x:auto;margin-top:12px">
+        <div style="min-width:760px">
+          <div style="display:grid;grid-template-columns:82px 78px 66px 56px 56px 56px 34px 34px 34px 1fr 54px;gap:6px;padding:5px 8px;font-size:9.5px;font-weight:800;letter-spacing:.05em;color:#6a7280;text-transform:uppercase;border-bottom:1px solid #e6e9ee"><span>Data</span><span>Peso</span><span>Vita</span><span>Fianchi</span><span>Braccio</span><span>Coscia</span><span title="Sonno">😴</span><span title="Energia">⚡</span><span title="Piano rispettato">🎯</span><span>Note / foto</span><span></span></div>
+          <sc-for list="{{ ciRows }}" as="r" hint-placeholder-count="0">
+          <div style="display:grid;grid-template-columns:82px 78px 66px 56px 56px 56px 34px 34px 34px 1fr 54px;gap:6px;padding:6px 8px;font-size:12px;color:#1c2127;align-items:center;background:{{ r.rowBg }};border-bottom:1px solid #f0f1f4">
+            <span style="font-weight:700">{{ r.data }}</span>
+            <span><b>{{ r.peso }}</b> <span style="font-size:10px;color:#6a7280">{{ r.dPeso }}</span></span>
+            <span>{{ r.vita }} <span style="font-size:10px;color:#6a7280">{{ r.dVita }}</span></span>
+            <span>{{ r.fianchi }}</span><span>{{ r.braccio }}</span><span>{{ r.coscia }}</span>
+            <span>{{ r.sonno }}</span><span>{{ r.energia }}</span><span>{{ r.piano }}</span>
+            <span style="display:flex;gap:5px;align-items:center;min-width:0"><sc-for list="{{ r.foto }}" as="p" hint-placeholder-count="0"><a href="{{ p.url }}" target="_blank" rel="noopener" style="flex-shrink:0;display:block;width:28px;height:28px;border-radius:5px;background-color:#e9ecf0;background-image:url({{ p.url }});background-size:cover;background-position:center top"></a></sc-for><span style="font-size:11.5px;color:#3a414c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="{{ r.note }}">{{ r.note }}</span><span style="font-size:10px;color:#9aa0a8">{{ r.fonte }}</span></span>
+            <span style="display:flex;gap:3px;justify-content:flex-end"><button sc-camel-on-click="{{ onCiEdit }}" data-id="{{ r.id }}" title="Modifica" style="background:none;border:1px solid #d9dde3;border-radius:6px;color:#1e3a5f;font-size:11px;cursor:pointer;padding:3px 6px">✎</button><button sc-camel-on-click="{{ onCiDel }}" data-id="{{ r.id }}" title="Elimina" style="background:none;border:none;color:#c1c6cd;font-size:13px;cursor:pointer">✕</button></span>
+          </div>
+          </sc-for>
+        </div>
+      </div>
+      </sc-if>
     </div>
 
     <!-- 01 QUADRO CLINICO -->
@@ -2880,7 +2958,7 @@ function makeCliente(){return {id:uid(),
   somato:'',problemi:'',plicoFormula:'jp7',plicoEta:'',
   stile:{fumo:'',alcol:'',caffe:'',qualitaSonno:'',oreSonno:'',regolaritaPasti:''},
   pasti:{colazione:'',spuntinoMattina:'',pranzo:'',spuntinoPomeriggio:'',cena:'',primaCoricarsi:''},
-  farmaci:'',obiettivi:{breve:'',lungo:''},storico:[],
+  farmaci:'',obiettivi:{breve:'',lungo:''},storico:[],checkin:[],
   fase:{micro:'',meso:'',macro:''},frequenza:'',
   divisione:{a:'',b:'',c:'',d:'',full:''},
   puls:{riposo:fill8(),d15:fill8(),d120:fill8()},pesoMattino:fill8(),
@@ -3091,6 +3169,56 @@ function isoOggi(){const d=new Date();return d.getFullYear()+'-'+String(d.getMon
 function trovaCliente(clienti,d){if(!d)return null;const L=clienti||[];let c=d.clienteId?L.find(x=>x.id===d.clienteId):null;if(!c&&d.cliente){const k=String(d.cliente).trim().toLowerCase();c=L.find(x=>cliLabel(x).toLowerCase()===k)||null;}return c;}
 function registraInvio(clienti,d,n,manuale){const c=trovaCliente(clienti,d);if(!c)return null;const riga={data:isoOggi(),settimana:d.settimana||'',serie:n||0,inviatoIl:d.data||'',manuale:!!manuale};return clienti.map(x=>x.id===c.id?Object.assign({},x,{invii:(x.invii||[]).concat([riga]).slice(-60)}):x);}
 function ultimoInvio(c){const v=(c&&c.invii)||[];return v.length?v[v.length-1]:null;}
+// ---- CHECK-IN SETTIMANALE ----
+// una riga a settimana in c.checkin: {id,data:'aaaa-mm-gg',peso,vita,fianchi,braccio,coscia,sonno,energia,piano,note,foto:[chiavi IndexedDB],fonte}
+// formato volutamente semplice e separato: in futuro la stessa riga potra' arrivare dall'app del cliente (fonte:'cliente')
+const CI_MISURE=[{k:'peso',lab:'Peso',u:'kg'},{k:'vita',lab:'Vita',u:'cm'},{k:'fianchi',lab:'Fianchi',u:'cm'},{k:'braccio',lab:'Braccio',u:'cm'},{k:'coscia',lab:'Coscia',u:'cm'}];
+const CI_SCALE=[{k:'sonno',lab:'Sonno',ico:'😴',basso:'sonno scarso',calo:'sonno in calo'},{k:'energia',lab:'Energia',ico:'⚡',basso:'energia bassa',calo:'energia in calo'},{k:'piano',lab:'Piano rispettato',ico:'🎯',basso:'piano poco rispettato',calo:'piano rispettato meno'}];
+const CI_CAMPI=CI_MISURE.map(m=>m.k).concat(CI_SCALE.map(s=>s.k)).concat(['note']);
+function ciIso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function ciDate(s){s=String(s||'');const m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return new Date(+m[1],+m[2]-1,+m[3]);return parseIT(s);}
+function ciFmt(s,anno){const d=ciDate(s);if(!d)return String(s||'');return d.toLocaleDateString('it-IT',anno?{day:'2-digit',month:'2-digit',year:'numeric'}:{day:'2-digit',month:'2-digit'});}
+function ciNum(v){const n=num(v);return isNaN(n)?null:n;}
+function ciTxt(v){const n=ciNum(v);return n==null?'':String(Math.round(n*10)/10).replace('.',',');}
+function checkinOf(c){return ((c&&c.checkin)||[]).filter(r=>r&&ciDate(r.data)).slice().sort((a,b)=>ciDate(a.data)-ciDate(b.data));}
+// legge la risposta del cliente («Peso: 82,4», «Sonno (1-5): 4» ...), anche con righe in disordine o senza i due punti
+function ciParse(txt){const o={};const map=[[/^(peso|kg)/i,'peso'],[/^(girovita|vita)/i,'vita'],[/^fianch/i,'fianchi'],[/^bracc/i,'braccio'],[/^cosc/i,'coscia'],[/^(sonno|dormit|dormo)/i,'sonno'],[/^energ/i,'energia'],[/^(piano|dieta|aderenz|rispett|alimentaz)/i,'piano'],[/^(note|commenti?|altro)/i,'note']];
+  String(txt||'').split(/\r?\n/).forEach(line=>{const l=line.replace(/^[^A-Za-zÀ-ÿ]+/,'').trim();if(!l)return;const hit=map.find(m=>m[0].test(l));if(!hit)return;const k=hit[1];
+    const i=l.indexOf(':');let v=(i>=0?l.slice(i+1):l.replace(/^[A-Za-zÀ-ÿ'’ ]+/,'')).trim();if(i<0&&k!=='note')v=v.replace(/^\([^)]*\)/,'').trim();
+    if(k==='note'){if(v)o.note=o.note?o.note+' · '+v:v;return;}
+    const m=v.match(/\d+(?:[.,]\d+)?/);if(!m)return;let n=parseFloat(m[0].replace(',','.'));
+    if(CI_SCALE.some(s=>s.k===k)){if(/\/\s*10/.test(v)||(n>5&&n<=10))n=Math.round(n/2);n=Math.max(1,Math.min(5,Math.round(n)));o[k]=String(n);}
+    else o[k]=String(n).replace('.',',');});
+  return o;}
+// cosa e' peggiorato nell'ultimo check-in, tenendo conto dell'obiettivo del piano alimentare
+function ciAnalisi(c){const L=checkinOf(c);const last=L[L.length-1]||null,prev=L[L.length-2]||null;const ob=(c&&c.nutri&&c.nutri.obiettivo)||'';const al=[];
+  if(last){CI_SCALE.forEach(s=>{const v=ciNum(last[s.k]),p=prev?ciNum(prev[s.k]):null;if(v==null)return;
+      if(v<=2)al.push({k:s.k,t:s.ico+' '+s.basso+' ('+v+'/5)'});else if(p!=null&&p-v>=2)al.push({k:s.k,t:s.ico+' '+s.calo+' ('+p+'→'+v+')'});});
+    // per peso e vita il confronto e' con il check-in precedente che ha quel valore
+    const prevCon=(k)=>{for(let i=L.length-2;i>=0;i--){if(ciNum(L[i][k])!=null)return L[i];}return null;};
+    const d=(k)=>{const a=ciNum(last[k]),pr=prevCon(k);const b=pr?ciNum(pr[k]):null;return (a==null||b==null)?null:Math.round((a-b)*10)/10;};
+    const dp=d('peso'),dv=d('vita');const kg=(x)=>(x>0?'+':'')+String(x).replace('.',',')+' kg';
+    if(dp!=null){if(ob==='definizione'&&dp>=0.5)al.push({k:'peso',t:'⚖️ peso in salita ('+kg(dp)+') in definizione'});
+      else if(ob==='massa'&&dp<=-0.5)al.push({k:'peso',t:'⚖️ peso in calo ('+kg(dp)+') in massa'});
+      else if(ob!=='definizione'&&ob!=='massa'&&Math.abs(dp)>=1.5)al.push({k:'peso',t:'⚖️ peso '+kg(dp)+' in una settimana'});}
+    if(dv!=null&&dv>=1.5&&ob!=='massa')al.push({k:'vita',t:'📏 vita +'+String(dv).replace('.',',')+' cm'});}
+  return {L,last,prev,al};}
+function ciWaText(nome){return 'Ciao '+(nome||'')+'! 📋 È il momento del check-in settimanale. Rispondimi copiando e completando:\n\nPeso: \nVita: \nFianchi: \nSonno (1-5): \nEnergia (1-5): \nPiano rispettato (1-5): \nNote: \n\n📷 Se puoi aggiungi una foto frontale, sempre con la stessa luce. Grazie! Jacops – Over 40 Fitness';}
+// piccolo grafico a linee (SVG) per i check-in
+function ciChart(R,titolo,serie,opz){opz=opz||{};const W=320,H=128,pl=30,pr=10,pt=10,pb=20;const n=Math.max.apply(null,serie.map(s=>s.v.length));if(n<2)return null;
+  if(serie.every(s=>s.v.filter(x=>x!=null).length<2))return null;const vals=[].concat.apply([],serie.map(s=>s.v.filter(x=>x!=null)));if(!vals.length)return null;
+  let lo=opz.min!=null?opz.min:Math.min.apply(null,vals),hi=opz.max!=null?opz.max:Math.max.apply(null,vals);if(hi-lo<1){const m=(hi+lo)/2;lo=m-0.5;hi=m+0.5;}const pad=opz.min!=null?0:(hi-lo)*0.12;lo-=pad;hi+=pad;
+  const X=(i)=>pl+(n===1?0:i*(W-pl-pr)/(n-1)),Y=(v)=>pt+(hi-v)*(H-pt-pb)/(hi-lo);const fmt=(v)=>String(Math.round(v*10)/10).replace('.',',');const kids=[];
+  [hi-pad,lo+pad].forEach((v,i)=>{kids.push(R('line',{key:'g'+i,x1:pl,x2:W-pr,y1:Y(v),y2:Y(v),stroke:'#e6e9ee',strokeDasharray:'3 3'}));kids.push(R('text',{key:'t'+i,x:pl-4,y:Y(v)+3,textAnchor:'end',fontSize:9,fill:'#9aa0a8'},fmt(v)));});
+  (opz.labels||[]).forEach((l,i)=>{if(n<=6||i===0||i===n-1||i%Math.ceil(n/5)===0)kids.push(R('text',{key:'x'+i,x:X(i),y:H-5,textAnchor:'middle',fontSize:9,fill:'#9aa0a8'},l));});
+  serie.forEach((s,si)=>{const pts=s.v.map((v,i)=>v==null?null:[X(i),Y(v)]).filter(Boolean);if(!pts.length)return;
+    if(pts.length>1)kids.push(R('polyline',{key:'l'+si,points:pts.map(p=>p.join(',')).join(' '),fill:'none',stroke:s.col,strokeWidth:2.2,strokeLinejoin:'round',strokeLinecap:'round'}));
+    pts.forEach((p,i)=>kids.push(R('circle',{key:'c'+si+'_'+i,cx:p[0],cy:p[1],r:i===pts.length-1?3.6:2.4,fill:i===pts.length-1?s.col:'#fff',stroke:s.col,strokeWidth:1.6})));});
+  const leg=serie.map((s,si)=>{const ult=s.v.filter(x=>x!=null);const u=ult.length?ult[ult.length-1]:null;return R('span',{key:'lg'+si,style:{display:'inline-flex',alignItems:'center',gap:4,marginRight:10,fontSize:11,color:'#3a414c'}},R('span',{style:{width:9,height:9,borderRadius:2,background:s.col,display:'inline-block'}}),s.lab+(u!=null?': '+fmt(u)+(s.u?' '+s.u:''):''));});
+  return R('div',{key:titolo,style:{border:'1px solid #e6e9ee',borderRadius:10,padding:'9px 10px 4px',background:'#fff'}},
+    R('div',{style:{fontSize:10.5,fontWeight:800,letterSpacing:'.08em',color:'#6a7280',textTransform:'uppercase',marginBottom:3}},titolo),
+    R('div',{style:{marginBottom:2}},leg),
+    R('svg',{viewBox:'0 0 '+W+' '+H,style:{width:'100%',height:'auto',display:'block'}},kids));}
 function dwCoef(F,age){const band=age<20?0:age<30?1:age<40?2:age<50?3:4;const M=[[1.1620,0.0630],[1.1631,0.0632],[1.1422,0.0544],[1.1620,0.0700],[1.1715,0.0779]];const W=[[1.1549,0.0678],[1.1599,0.0717],[1.1423,0.0632],[1.1333,0.0612],[1.1339,0.0645]];const a=(F?W:M)[band];return {c:a[0],m:a[1]};}
 function bodyDensity(formula,sesso,age,sum){if((sesso!=='M'&&sesso!=='F')||!age||!sum||sum<=0)return null;const F=sesso==='F';
   if(formula==='jp7')return F?(1.097-0.00046971*sum+0.00000056*sum*sum-0.00012828*age):(1.112-0.00043499*sum+0.00000055*sum*sum-0.00028826*age);
@@ -3319,7 +3447,7 @@ class Component extends DCLogic {
     try{const R=window.__resources||{};if(R.silhouetteUomo)document.querySelectorAll('img[data-body-img]').forEach(im=>{im.src=R.silhouetteUomo;});if(R.silhouetteDonna)document.querySelectorAll('img[data-body-img-f]').forEach(im=>{im.src=R.silhouetteDonna;});}catch(e){}
     this._flush=()=>{this.persist();};
     window.addEventListener('beforeunload',this._flush);window.addEventListener('pagehide',this._flush);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')this._flush();});}
-  persist(){try{const{cardioProgEditor,pdc,saveModal,progEditor,pd,panel,saveSel,saveClienteId,dbDraft,storageOK,picker,pickerPos,bulkText,splitModal,cliSearch,bulkSerie,gw,cf,progFilter,_pt,genLoading,genErr,genProgress,promptOpen,genPromptCopy,monitPaste,monitPrev,qd,respPaste,vidPlay,tplOpen,tplDismissId,exQ,tplNome,saveMode,gs,...rest}=this.state;
+  persist(){try{const{cardioProgEditor,pdc,saveModal,progEditor,pd,panel,saveSel,saveClienteId,dbDraft,storageOK,picker,pickerPos,bulkText,splitModal,cliSearch,bulkSerie,gw,cf,progFilter,_pt,genLoading,genErr,genProgress,promptOpen,genPromptCopy,monitPaste,monitPrev,qd,ciPaste,ciPasteOpen,respPaste,vidPlay,tplOpen,tplDismissId,exQ,tplNome,saveMode,gs,...rest}=this.state;
     // Guardia multi-finestra: non sovrascrivere dati salvati da un'istanza più recente
     let curSeq=0;try{const ex=JSON.parse(localStorage.getItem('jpt_dc_v1'));curSeq=(ex&&ex._seq)||0;}catch(e){}
     if(curSeq>(this._seq||0)&&!this._dirty)return false;
@@ -4461,6 +4589,52 @@ body{font-family:'Inter',Arial,sans-serif;color:#1c2127;-webkit-print-color-adju
   onSegnaRicevuti=(e)=>{const id=e.currentTarget.dataset.id;const prima=this.state.clienti;const cl=registraInvio(prima,{clienteId:id},0,true);if(!cl)return;
     this.setState({clienti:cl},()=>this._toast('✓ Carichi segnati come ricevuti oggi',()=>this.setState({clienti:prima})));};
   onInattivoGg=(e)=>this.setState({inattivoGg:+e.currentTarget.dataset.g});
+  // ---- CHECK-IN SETTIMANALE ----
+  ciDraftOf(cid){const d=(this.state.ciDraft||{})[cid]||{};return Object.assign({id:'',data:isoOggi(),peso:'',vita:'',fianchi:'',braccio:'',coscia:'',sonno:'',energia:'',piano:'',note:'',foto:[]},d);}
+  mutCiDraft(fn,cb){const cid=this.state.clienteId;this.setState(st=>{const all=Object.assign({},st.ciDraft||{});all[cid]=fn(this.ciDraftOf(cid));return{ciDraft:all};},cb);}
+  onCiField=(e)=>{const k=e.currentTarget.dataset.k,v=e.target.value;this.mutCiDraft(d=>Object.assign(d,{[k]:v}));};
+  onCiScale=(e)=>{const k=e.currentTarget.dataset.k,n=e.currentTarget.dataset.n;this.mutCiDraft(d=>Object.assign(d,{[k]:d[k]===n?'':n}));};
+  onCiKey=(e)=>{if(e.key==='Enter'){e.preventDefault();this.onCiSave();}};
+  onCiFoto=(e)=>{const files=Array.from(e.target.files||[]).filter(f=>f.type.startsWith('image'));e.target.value='';if(!files.length){this._toast('Seleziona una foto');return;}
+    const cid=this.state.clienteId;const d0=this.ciDraftOf(cid);const did=d0.id||uid();const base=d0.foto.length;
+    this._ciUp=(this._ciUp||0)+files.length;this.forceUpdate();
+    Promise.all(files.map((f,i)=>{const key='ci|'+cid+'|'+did+'|'+Date.now().toString(36)+i;return shrinkImage(f).then(b=>idbPut(key,b).then(()=>{this._mURL=this._mURL||{};this._mURL[key]=URL.createObjectURL(b);return key;})).catch(()=>null);}))
+    .then(keys=>{keys=keys.filter(Boolean);this._ciUp=Math.max(0,(this._ciUp||0)-files.length);if(!keys.length){this.forceUpdate();this._toast('Errore nel salvataggio della foto — spazio insufficiente?');return;}
+      this.setState(st=>{const m=Object.assign({},st.checkMedia);keys.forEach(k=>{m[k]={t:'img'};});const all=Object.assign({},st.ciDraft||{});const d=this.ciDraftOf(cid);all[cid]=Object.assign(d,{id:d.id||did,foto:d.foto.concat(keys)});return{checkMedia:m,ciDraft:all};});
+      this._toast('📷 '+keys.length+(keys.length===1?' foto aggiunta':' foto aggiunte'));});};
+  onCiFotoDel=(e)=>{const key=e.currentTarget.dataset.key;this.mutCiDraft(d=>Object.assign(d,{foto:d.foto.filter(k=>k!==key)}));};
+  onCiSave=()=>{const cid=this.state.clienteId;const d=this.ciDraftOf(cid);const vuoto=CI_CAMPI.every(k=>!String(d[k]||'').trim())&&!d.foto.length;
+    if(vuoto){this._toast('Scrivi almeno un valore (peso, misure, sonno…)');return;}
+    if(!ciDate(d.data)){this._toast('Data non valida');return;}
+    const prima=this.state.clienti;let msg='✓ Check-in salvato';
+    this.setState(st=>{const i=st.clienti.findIndex(c=>c.id===cid);if(i<0)return{};const arr=st.clienti.slice();const c=clone(arr[i]);let L=(c.checkin||[]).slice();
+      const riga={id:d.id||uid(),data:ciIso(ciDate(d.data)),fonte:'coach',foto:d.foto.slice()};CI_CAMPI.forEach(k=>{riga[k]=String(d[k]==null?'':d[k]).trim();});
+      const iId=L.findIndex(r=>r.id===riga.id);const iData=L.findIndex(r=>r.data===riga.data&&r.id!==riga.id);
+      if(iId>=0){L[iId]=Object.assign({},L[iId],riga);msg='✓ Check-in aggiornato';}
+      else if(iData>=0){const o=L[iData];const m=Object.assign({},o);CI_CAMPI.forEach(k=>{if(riga[k])m[k]=riga[k];});m.foto=(o.foto||[]).concat(riga.foto);L[iData]=m;msg='✓ Aggiunto al check-in dello stesso giorno';}
+      else L.push(riga);
+      L=L.sort((a,b)=>ciDate(a.data)-ciDate(b.data)).slice(-160);c.checkin=L;
+      // il peso dell'ultimo check-in diventa il peso attuale (usato dal piano alimentare)
+      const ult=L[L.length-1];if(ult&&ciNum(ult.peso)!=null){c.antro=Object.assign({},c.antro,{pesoAttuale:String(ult.peso)});}
+      arr[i]=c;const all=Object.assign({},st.ciDraft||{});delete all[cid];return{clienti:arr,ciDraft:all};},
+      ()=>this._toast(msg,()=>this.setState({clienti:prima})));};
+  onCiEdit=(e)=>{const id=e.currentTarget.dataset.id;const c=this.activeCli();const r=((c&&c.checkin)||[]).find(x=>x.id===id);if(!r)return;
+    this.mutCiDraft(()=>Object.assign(this.ciDraftOf('-'),clone(r),{foto:(r.foto||[]).slice()}),()=>{try{const el=document.getElementById('jpt-checkin');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}catch(err){}});
+    this._toast('✎ Modifica il check-in del '+ciFmt(r.data,true)+' e premi Salva');};
+  onCiAnnulla=()=>{const cid=this.state.clienteId;this.setState(st=>{const all=Object.assign({},st.ciDraft||{});delete all[cid];return{ciDraft:all,ciPasteOpen:false};});};
+  onCiDel=(e)=>{const id=e.currentTarget.dataset.id;const cid=this.state.clienteId;const prima=this.state.clienti;
+    this.setState(st=>({clienti:st.clienti.map(c=>c.id===cid?Object.assign({},c,{checkin:(c.checkin||[]).filter(r=>r.id!==id)}):c)}),()=>this._toast('Check-in eliminato',()=>this.setState({clienti:prima})));};
+  onCiPaste=()=>{const prova=(t)=>{const o=ciParse(t);const k=Object.keys(o);if(!k.length)return false;this.mutCiDraft(d=>Object.assign(d,o));
+      const nomi={peso:'peso',vita:'vita',fianchi:'fianchi',braccio:'braccio',coscia:'coscia',sonno:'sonno',energia:'energia',piano:'piano',note:'note'};
+      this.setState({ciPasteOpen:false,ciPaste:''});this._toast('✓ Letti: '+k.map(x=>nomi[x]).join(', ')+' — controlla e premi Salva');return true;};
+    try{if(navigator.clipboard&&navigator.clipboard.readText){navigator.clipboard.readText().then(t=>{if(!prova(t))this.setState({ciPasteOpen:true});}).catch(()=>this.setState({ciPasteOpen:true}));return;}}catch(err){}
+    this.setState({ciPasteOpen:true});};
+  onCiPasteTxt=(e)=>this.setState({ciPaste:e.target.value});
+  onCiPasteRead=()=>{const o=ciParse(this.state.ciPaste||'');const k=Object.keys(o);if(!k.length){this._toast('Non trovo valori: servono righe tipo «Peso: 82,4»');return;}
+    this.mutCiDraft(d=>Object.assign(d,o));this.setState({ciPasteOpen:false,ciPaste:''});this._toast('✓ Letti '+k.length+' valori — controlla e premi Salva');};
+  onCiPasteClose=()=>this.setState({ciPasteOpen:false,ciPaste:''});
+  onCiGg=(e)=>this.setState({ciGg:+e.currentTarget.dataset.g});
+  onOpenCheckin=(e)=>{this.setState({clienteId:e.currentTarget.dataset.id,tab:'atleta'},()=>setTimeout(()=>{try{const el=document.getElementById('jpt-checkin');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}catch(err){}},60));};
   onOpenCliente=(e)=>this.setState({clienteId:e.currentTarget.dataset.id,tab:'atleta'});
   onGoClienti=()=>this.setState({tab:'clienti'});
   onAddCliGo=()=>{const c=makeCliente();this.setState(st=>({clienti:st.clienti.concat([c]),clienteId:c.id,tab:'atleta'}));};
@@ -5301,10 +5475,24 @@ table{width:100%;border-collapse:collapse;font-size:9px}th{background:#1e3a5f;co
     out.dashSilEmpty=sil.length===0;out.dashSilSoglia=soglia;
     out.dashSilBtns=[5,7,10,14].map(g=>({g,lab:g+' gg',style:'border-radius:7px;padding:4px 9px;font-size:11px;font-weight:800;cursor:pointer;'+(g===soglia?'background:#8e44ad;color:#fff;border:1px solid #8e44ad':'background:#fff;color:#6a7280;border:1px solid #d9dde3')}));
     out.onSegnaRicevuti=this.onSegnaRicevuti;out.onInattivoGg=this.onInattivoGg;
+    // check-in settimanale: chi non lo manda da «ciSoglia» giorni e chi peggiora
+    const ciSoglia=num(st.ciGg)||7;
+    const ciR=att.map(r=>{const A=ciAnalisi(r.c);const dl=A.last?ciDate(A.last.data):null;return Object.assign({},r,{A,gL:dl?-gg(dl):null});})
+      .map(r=>Object.assign(r,{tardi:r.gL==null||r.gL>=ciSoglia,male:r.A.al.length>0})).filter(r=>r.tardi||r.male)
+      .sort((a,b)=>(b.male-a.male)||((a.gL==null)-(b.gL==null))||((b.gL||0)-(a.gL||0))||a.nome.localeCompare(b.nome));
+    out.dashCi=ciR.map(r=>{const nm=r.c.anag.nome||r.nome;const L=r.A.L;const last=r.A.last;
+      const sub=!last?'nessun check-in ancora':('ultimo il '+ciFmt(last.data,true)+(ciNum(last.peso)!=null?' · '+ciTxt(last.peso)+' kg':'')+(last.energia?' · energia '+last.energia+'/5':''));
+      return {id:r.id,nome:r.nome,sub,badge:r.gL==null?'mai':r.tardi?(r.gL+' gg'):'',hasBadge:r.tardi,col:r.male?'#c0392b':r.gL==null?'#9aa0a8':'#e67e22',
+        bg:r.gL==null?'#f4f5f7':'rgba(230,126,34,.14)',fg:r.gL==null?'#6a7280':'#a04f0d',al:r.A.al.map(a=>({t:a.t})),hasAl:r.male,
+        hasWa:!!r.tel,wa:r.tel?'https://wa.me/'+r.tel+'?text='+encodeURIComponent(ciWaText(nm)):''};});
+    out.dashCiEmpty=ciR.length===0;out.dashCiSoglia=ciSoglia;
+    out.dashCiBtns=[7,10,14].map(g=>({g,lab:g+' gg',style:'border-radius:7px;padding:4px 9px;font-size:11px;font-weight:800;cursor:pointer;'+(g===ciSoglia?'background:#e67e22;color:#fff;border:1px solid #e67e22':'background:#fff;color:#6a7280;border:1px solid #d9dde3')}));
+    out.onCiGg=this.onCiGg;out.onOpenCheckin=this.onOpenCheckin;
+    const nCiMale=ciR.filter(r=>r.male).length,nCiTardi=ciR.filter(r=>r.tardi).length;
     const nExp=R.filter(r=>r.sc&&r.dS<0).length,nSoon=R.filter(r=>r.sc&&r.dS>=0&&r.dS<=7).length,nComp=comp.length,nCompOggi=comp.filter(r=>r.comp.gg===0).length;
-    out.dashKpi=[{lab:'Clienti attivi',val:String(att.length),sub:'su '+R.length+(R.length===1?' atleta':' atleti'),col:'#27ae60'},{lab:'Scadono in 7 gg',val:String(nSoon),sub:'programmi da rinnovare',col:'#e0900a'},{lab:'Scaduti',val:String(nExp),sub:'programma terminato',col:'#c0392b'},{lab:'Senza carichi',val:String(sil.length),sub:'da '+soglia+'+ giorni',col:'#8e44ad'},{lab:'Compleanni',val:String(nComp),sub:'prossimi 30 giorni',col:'#d4a017'},{lab:'Programmi',val:String(st.schedeSalvate.length),sub:'in archivio',col:'#1e3a5f'}];
+    out.dashKpi=[{lab:'Clienti attivi',val:String(att.length),sub:'su '+R.length+(R.length===1?' atleta':' atleti'),col:'#27ae60'},{lab:'Scadono in 7 gg',val:String(nSoon),sub:'programmi da rinnovare',col:'#e0900a'},{lab:'Scaduti',val:String(nExp),sub:'programma terminato',col:'#c0392b'},{lab:'Senza carichi',val:String(sil.length),sub:'da '+soglia+'+ giorni',col:'#8e44ad'},{lab:'Check-in',val:String(ciR.length),sub:nCiMale?(nCiMale+(nCiMale===1?' peggiora':' peggiorano')+' · '+nCiTardi+' da fare'):'da fare da '+ciSoglia+'+ gg',col:'#e67e22'},{lab:'Compleanni',val:String(nComp),sub:'prossimi 30 giorni',col:'#d4a017'},{lab:'Programmi',val:String(st.schedeSalvate.length),sub:'in archivio',col:'#1e3a5f'}];
     const h=new Date().getHours();out.dashSaluto=(h<13?'Buongiorno':h<18?'Buon pomeriggio':'Buonasera')+', Jacops';out.dashOggi=new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).replace(/^./,x=>x.toUpperCase());
-    const al=[];if(nCompOggi)al.push('🎂 '+nCompOggi+(nCompOggi===1?' compleanno oggi':' compleanni oggi'));if(nExp)al.push('⚠ '+nExp+(nExp===1?' programma scaduto':' programmi scaduti'));if(nSoon)al.push('⏰ '+nSoon+' in scadenza');if(sil.length)al.push('📭 '+sil.length+' senza carichi');out.dashAlert=al.join(' · ');out.dashHasAlert=al.length>0;
+    const al=[];if(nCompOggi)al.push('🎂 '+nCompOggi+(nCompOggi===1?' compleanno oggi':' compleanni oggi'));if(nExp)al.push('⚠ '+nExp+(nExp===1?' programma scaduto':' programmi scaduti'));if(nSoon)al.push('⏰ '+nSoon+' in scadenza');if(sil.length)al.push('📭 '+sil.length+' senza carichi');if(nCiMale)al.push('📉 '+nCiMale+(nCiMale===1?' cliente peggiora':' clienti peggiorano'));out.dashAlert=al.join(' · ');out.dashHasAlert=al.length>0;
     const noNas=R.filter(r=>!r.nas).length,noSc=R.filter(r=>!r.sc).length;const ms=[];if(noNas)ms.push(noNas+(noNas===1?' atleta senza data di nascita':' atleti senza data di nascita'));if(noSc)ms.push(noSc+(noSc===1?' atleta senza scadenza programma':' atleti senza scadenza programma'));out.dashMiss=ms.length?ms.join(' · ')+': completali nella scheda Atleta per vederli qui.':'';out.dashHasMiss=ms.length>0;}
     // ---- CLIENTI DASHBOARD ----
     out.onCliSearch=this.onCliSearch;out.onOpenCliente=this.onOpenCliente;out.onAddCliGo=this.onAddCliGo;
@@ -5344,6 +5532,36 @@ table{width:100%;border-collapse:collapse;font-size:9px}th{background:#1e3a5f;co
     out.storicoHasChart=stoP.length>=2;
     out.storicoChart=out.storicoHasChart?this.chart(stoP.map(m=>({label:String(m.data||'').slice(0,5),val:num(m.peso),color:'#1e3a5f'})),{line:stoP.map(m=>num(m.bf)||0),h:190}):null;
 
+    // ---- CHECK-IN SETTIMANALE ----
+    {const A=ciAnalisi(cli);const L=A.L;const D=this.ciDraftOf(st.clienteId);const last=A.last;const oggi0=new Date();oggi0.setHours(0,0,0,0);
+      const ggDa=(s)=>{const d=ciDate(s);return d?Math.round((oggi0-d)/86400000):null;};
+      out.ciDraft=D;out.ciEditing=!!(D.id&&L.some(r=>r.id===D.id));out.ciSaveLab=out.ciEditing?'✓ Aggiorna check-in':'✓ Salva check-in';
+      out.ciDirty=CI_CAMPI.some(k=>String(D[k]||'').trim())||D.foto.length>0||out.ciEditing;
+      const gl=last?ggDa(last.data):null;
+      out.ciStato=!last?'Nessun check-in ancora: il primo fa da punto di partenza.':('Ultimo check-in il '+ciFmt(last.data,true)+' · '+(gl===0?'oggi':gl===1?'ieri':gl+' giorni fa')+' · '+L.length+(L.length===1?' check-in':' check-in in tutto'));
+      out.ciStatoCol=last&&gl!=null&&gl<7?'#27ae60':'#9aa0a8';
+      out.ciFields=CI_MISURE.map(m=>({k:m.k,lab:m.lab+' ('+m.u+')',v:D[m.k],ph:last&&last[m.k]?('ultimo '+ciTxt(last[m.k])):(m.k==='peso'&&cli.antro.pesoAttuale?('attuale '+cli.antro.pesoAttuale):'')}));
+      out.ciScales=CI_SCALE.map(s=>({lab:s.ico+' '+s.lab,btns:[1,2,3,4,5].map(n=>{const on=String(D[s.k])===String(n);const col=n<=2?'#c0392b':n===3?'#e0900a':'#27ae60';
+        return{k:s.k,n:String(n),style:'width:32px;height:32px;border-radius:8px;font-weight:800;font-size:13px;cursor:pointer;'+(on?('background:'+col+';color:#fff;border:1px solid '+col):'background:#fff;color:#3a414c;border:1px solid #d9dde3')};})}));
+      this._mURL=this._mURL||{};
+      const thumb=(k)=>{if((st.checkMedia||{})[k]&&tab==='atleta')this._ensureMedia(k);return this._mURL[k]||'';};
+      out.ciDraftFoto=D.foto.map(k=>({key:k,url:thumb(k)})).filter(f=>f.url);out.ciUploading=(this._ciUp||0)>0;
+      const nm=cli.anag.nome||cliLabel(cli);const tel=waNum(cli.anag.telefono);out.ciHasWa=!!tel;out.ciWa=tel?'https://wa.me/'+tel+'?text='+encodeURIComponent(ciWaText(nm)):'';
+      out.ciPasteOpen=!!st.ciPasteOpen;out.ciPaste=st.ciPaste||'';
+      out.ciAlerts=A.al.map(a=>({t:a.t}));out.ciHasAlerts=A.al.length>0;
+      out.ciEmpty=L.length===0;out.ciHasRows=L.length>0;
+      const delta=(r,i,k,u)=>{const v=ciNum(r[k]);if(v==null)return '';let p=null;for(let j=i-1;j>=0;j--){const x=ciNum(L[j][k]);if(x!=null){p=x;break;}}if(p==null)return '';const dd=Math.round((v-p)*10)/10;return dd===0?'=':(dd>0?'+':'')+String(dd).replace('.',',');};
+      out.ciRows=L.map((r,i)=>({id:r.id,data:ciFmt(r.data,true),peso:ciTxt(r.peso)||'—',dPeso:delta(r,i,'peso'),vita:ciTxt(r.vita)||'—',dVita:delta(r,i,'vita'),fianchi:ciTxt(r.fianchi)||'—',braccio:ciTxt(r.braccio)||'—',coscia:ciTxt(r.coscia)||'—',
+        sonno:r.sonno||'—',energia:r.energia||'—',piano:r.piano||'—',note:r.note||'',fonte:r.fonte==='cliente'?'dal cliente':'',
+        foto:(r.foto||[]).map(k=>({url:thumb(k)})).filter(f=>f.url),
+        rowBg:out.ciEditing&&D.id===r.id?'#fff8e6':(i%2?'#fafbfc':'#fff')})).reverse();
+      const S=L.slice(-16);const lab=S.map(r=>ciFmt(r.data));const ser=(k)=>S.map(r=>ciNum(r[k]));const R0=React.createElement;
+      out.ciCharts=[ciChart(R0,'Peso',[{lab:'Peso',u:'kg',col:'#1e3a5f',v:ser('peso')}],{labels:lab}),
+        ciChart(R0,'Circonferenze',[{lab:'Vita',u:'cm',col:'#d4a017',v:ser('vita')},{lab:'Fianchi',u:'cm',col:'#8e44ad',v:ser('fianchi')}],{labels:lab}),
+        ciChart(R0,'Come sta (1-5)',[{lab:'Sonno',col:'#2980b9',v:ser('sonno')},{lab:'Energia',col:'#27ae60',v:ser('energia')},{lab:'Piano',col:'#e67e22',v:ser('piano')}],{labels:lab,min:1,max:5})].filter(Boolean);
+      out.ciHasCharts=out.ciCharts.length>0;out.ciChartsEl=out.ciHasCharts?React.createElement('div',{style:{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(250px,1fr))',gap:10}},out.ciCharts):null;
+      out.onCiField=this.onCiField;out.onCiScale=this.onCiScale;out.onCiKey=this.onCiKey;out.onCiFoto=this.onCiFoto;out.onCiFotoDel=this.onCiFotoDel;out.onCiSave=this.onCiSave;out.onCiEdit=this.onCiEdit;out.onCiAnnulla=this.onCiAnnulla;out.onCiDel=this.onCiDel;
+      out.onCiPaste=this.onCiPaste;out.onCiPasteTxt=this.onCiPasteTxt;out.onCiPasteRead=this.onCiPasteRead;out.onCiPasteClose=this.onCiPasteClose;}
     // ---- GENERATORE PROSSIMA SCHEDA ----
     out.onGwOpen=this.onGwOpen;out.onGwClose=this.onGwClose;out.onGwManual=this.onGwManual;out.onGwStep=this.onGwStep;out.onGwSub=this.onGwSub;out.onGwSubName=this.onGwSubName;out.onGwConfirm=this.onGwConfirm;
     out.onGwPrin=this.onGwPrin;out.onGwFreqAdd=this.onGwFreqAdd;out.onGwFreqDel=this.onGwFreqDel;out.onGwRepVal=this.onGwRepVal;out.onGwRepCopy=this.onGwRepCopy;out.onGwAccDef=this.onGwAccDef;out.onGwGrpVal=this.onGwGrpVal;
