@@ -94,7 +94,7 @@ esito("Curl W2 invariato", ex("curl").settimane[1].serie[0].kg === "12");
 esito("W1 non toccata", ex("panca").settimane[0].serie[0].kg === "60" && ex("lento").settimane[0].serie[0].kg === "30");
 esito("fastidi salvati sull'atleta", st.clienti[0].fastidi && st.clienti[0].fastidi.spalla === "forte");
 // undo dal toast
-await p.locator("div[style*='position:fixed'] button:has-text('Annulla'), div[style*='position:fixed'] button:has-text('↩')").first().click().catch(() => {});
+await p.locator("button:has-text('↩ Ripristina')").first().click();
 await p.waitForTimeout(800);
 st = await p.evaluate(() => JSON.parse(localStorage.getItem("jpt_dc_v1"))); A = st.schede[0];
 esito("annulla rimette tutto", ex("lento").nome === "Lento avanti");
