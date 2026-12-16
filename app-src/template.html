@@ -1733,6 +1733,7 @@ Distensioni Smith" style="flex:1;min-width:200px;min-height:62px;resize:vertical
                 </sc-raw-tbody>
               </sc-raw-table>
             </div>
+            <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;padding:7px 10px;border-top:1px solid #eceef2;background:#fbfbfc"><span style="font-size:10px;font-weight:800;color:#9aa0a8;letter-spacing:.05em;margin-right:2px">COM’È ANDATA</span><sc-for list="{{ ex.segTags }}" as="t" hint-placeholder-count="4"><button sc-camel-on-click="{{ onSegnTag }}" data-sc="{{ ex.segSc }}" data-w="{{ ex.segW }}" data-e="{{ ex.segE }}" data-k="{{ t.k }}" style="{{ t.style }}">{{ t.l }}</button></sc-for><sc-if value="{{ ex.segHasDol }}" hint-placeholder-val="{{ false }}"><label style="display:flex;align-items:center;gap:4px;font-size:11px;font-weight:800;color:#c0392b">Dolore<sc-raw-select value="{{ ex.segDol }}" sc-camel-on-change="{{ onSegnDol }}" data-sc="{{ ex.segSc }}" data-w="{{ ex.segW }}" data-e="{{ ex.segE }}" style="background:#fff;border:1px solid #e6b0aa;border-radius:6px;padding:3px 5px;font-size:12px;font-weight:800;color:#c0392b;cursor:pointer"><option value="">–</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></sc-raw-select>/10</label></sc-if><input value="{{ ex.segTxt }}" sc-camel-on-input="{{ onSegnTxt }}" data-sc="{{ ex.segSc }}" data-w="{{ ex.segW }}" data-e="{{ ex.segE }}" placeholder="Nota (es. dolore spalla destra, RPE 9…)" style="flex:1;min-width:180px;background:#fff;border:1px solid #e0e3e8;border-radius:7px;padding:5px 8px;font-size:12px"></div>
           </div>
         </sc-for>
       </div>
@@ -2704,7 +2705,7 @@ Distensioni Smith" style="flex:1;min-width:200px;min-height:62px;resize:vertical
     <div sc-camel-on-click="{{ onStop }}" style="width:100%;max-width:760px;max-height:92vh;overflow-y:auto;background:#fff;border-radius:14px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.3)">
       <div style="display:flex;align-items:flex-start;gap:10px"><div style="flex:1"><div style="font-family:'Barlow Condensed';font-weight:800;font-size:21px;color:#1e3a5f;letter-spacing:.02em">🧭 ASSISTENTE PROGRESSIONE <span style="color:#d4a017">OVER 40</span></div>
       <div style="font-size:12.5px;color:#3a414c;font-weight:700;margin-top:2px">{{ asTitolo }}</div>
-      <div style="font-size:11.5px;color:#9aa0a8;margin-top:2px">Legge i carichi del cliente e propone la settimana dopo. Non cambia niente finché non premi Applica.</div></div>
+      <div style="font-size:11.5px;color:#9aa0a8;margin-top:2px">Parte dalla progressione che hai scritto tu e la adatta a come è andata (rep, RPE, dolori, recupero). Non cambia niente finché non premi Applica.</div></div>
       <button sc-camel-on-click="{{ onAsClose }}" style="background:#f4f5f7;border:none;border-radius:8px;width:30px;height:30px;font-size:16px;cursor:pointer;color:#6a7280">✕</button></div>
 
       <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin:12px 0 10px"><span style="font-size:11px;font-weight:800;color:#6a7280;margin-right:3px">Settimana fatta</span><sc-for list="{{ asWeeks }}" as="w" hint-placeholder-count="4"><button sc-camel-on-click="{{ onAsWeek }}" data-w="{{ w.w }}" style="{{ w.style }}">{{ w.label }}</button></sc-for></div>
@@ -2734,9 +2735,13 @@ Distensioni Smith" style="flex:1;min-width:200px;min-height:62px;resize:vertical
               </div>
               <div style="font-size:11.5px;color:#6a7280;margin-top:4px">{{ it.piano }}</div>
               <sc-if value="{{ it.hasFatto }}" hint-placeholder-val="{{ false }}"><div style="font-size:11.5px;color:#1e3a5f;font-weight:700;margin-top:1px">{{ it.fatto }}</div></sc-if>
+              <sc-if value="{{ it.hasSegn }}" hint-placeholder-val="{{ false }}"><div style="font-size:11px;font-weight:800;color:#8e44ad;margin-top:3px">Segnalato: {{ it.segnTxt }}</div></sc-if>
               <div style="font-size:12px;color:#3a414c;margin-top:5px;line-height:1.45">{{ it.motivi }}</div>
+              <sc-if value="{{ it.isAuto }}" hint-placeholder-val="{{ false }}"><div style="font-size:11px;color:#9a6a08;margin-top:3px">💡 Nessuna tua segnalazione: è solo un suggerimento dai numeri, spuntalo se sei d’accordo.</div></sc-if>
+              <sc-if value="{{ it.puoSaltare }}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:5px;align-items:center;margin-top:6px"><span style="font-size:11px;font-weight:800;color:#c0392b">Scegli tu</span><sc-for list="{{ it.sceltaBtn }}" as="b" hint-placeholder-count="2"><button sc-camel-on-click="{{ onAsScelta }}" data-k="{{ it.key }}" data-v="{{ b.v }}" style="{{ b.style }}">{{ b.l }}</button></sc-for></div></sc-if>
+              <sc-if value="{{ it.isAbbassa }}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:5px;align-items:center;margin-top:6px"><span style="font-size:11px;font-weight:800;color:#8e44ad">Quanto abbassare</span><sc-for list="{{ it.pctBtn }}" as="b" hint-placeholder-count="3"><button sc-camel-on-click="{{ onAsPct }}" data-k="{{ it.key }}" data-v="{{ b.v }}" style="{{ b.style }}">{{ b.l }}</button></sc-for></div></sc-if>
               <sc-if value="{{ it.hasProp }}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;font-size:11.5px"><span style="color:#9aa0a8">{{ it.ora }}</span><span style="color:#1c7a45;font-weight:800">{{ it.prop }}</span></div></sc-if>
-              <sc-if value="{{ it.gia }}" hint-placeholder-val="{{ false }}"><div style="font-size:11px;color:#27ae60;font-weight:700;margin-top:4px">✓ W successiva è già così: niente da cambiare.</div></sc-if>
+              <sc-if value="{{ it.gia }}" hint-placeholder-val="{{ false }}"><div style="font-size:11px;color:#27ae60;font-weight:700;margin-top:4px">{{ it.giaTxt }}</div></sc-if>
               <sc-if value="{{ it.hasAlt }}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:7px;align-items:center;margin-top:6px"><span style="font-size:11px;font-weight:800;color:#c0392b">Al suo posto</span><sc-raw-select value="{{ it.altSel }}" sc-camel-on-change="{{ onAsAlt }}" data-k="{{ it.key }}" style="background:#fff;border:1px solid #d9dde3;border-radius:7px;padding:5px 8px;font-size:12.5px;font-weight:700;color:#1c2127;cursor:pointer"><sc-for list="{{ it.alts }}" as="o" hint-placeholder-count="3"><option value="{{ o.n }}">{{ o.n }}</option></sc-for></sc-raw-select></div></sc-if>
             </div>
           </sc-for>
@@ -2744,7 +2749,7 @@ Distensioni Smith" style="flex:1;min-width:200px;min-height:62px;resize:vertical
       </sc-for>
       <sc-if value="{{ asVuoto }}" hint-placeholder-val="{{ false }}"><div style="font-size:12.5px;color:#9aa0a8;padding:14px 0">Nessun esercizio con nome nelle schede aperte.</div></sc-if>
 
-      <label style="display:flex;gap:7px;align-items:center;font-size:12px;color:#3a414c;margin:6px 0 12px;cursor:pointer"><input type="checkbox" checked="{{ asProp }}" sc-camel-on-change="{{ onAsProp }}">Sposta della stessa differenza anche le settimane dopo (se le avevi già generate)</label>
+      <label style="display:flex;gap:7px;align-items:center;font-size:12px;color:#3a414c;margin:6px 0 12px;cursor:pointer"><input type="checkbox" checked="{{ asProp }}" sc-camel-on-change="{{ onAsProp }}">Quando una settimana si ripete, la tua progressione slitta di una settimana; negli altri casi le settimane dopo si spostano della stessa differenza</label>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button sc-camel-on-click="{{ onAsMsg }}" title="Copia un messaggio semplice per il cliente con le novità della settimana" style="background:#e8f7ef;border:1px solid #27ae60;color:#1c7a45;border-radius:9px;padding:10px 14px;font-weight:800;font-size:12.5px;cursor:pointer;margin-right:auto">💬 Copia messaggio per il cliente</button><button sc-camel-on-click="{{ onAsClose }}" style="background:#fff;border:1px solid #d9dde3;color:#6a7280;border-radius:9px;padding:10px 16px;font-weight:700;font-size:13px;cursor:pointer">Chiudi</button><button sc-camel-on-click="{{ onAsApply }}" style="background:#1e3a5f;color:#fff;border:none;border-radius:9px;padding:10px 20px;font-weight:800;font-size:13.5px;cursor:pointer">{{ asApplyLabel }}</button></div>
     </div>
   </div>
@@ -3188,6 +3193,11 @@ function gsGenera(settimane,r){const base=settimane[0];if(!base)return settimane
   k++;return {serie:base.serie.map(sr=>gsProgSerie(sr,k,r))};});}
 function gsSintesi(w){const s=w.serie[0];if(!s)return '—';const m=serieMode(s);const car=m==='kg'?(s.kg?s.kg+'kg':''):m==='pct'?(s.pct?s.pct+'%':''):(s.rm?s.rm+'RM':'');const rip=s.tipo==='range'?((s.ripMin||'')+'-'+(s.ripMax||'')):(s.rip||'');return w.serie.length+'×'+(rip||'—')+(car?' @ '+car:'')+(s.rpe?' RPE'+s.rpe:'');}
 // ---- 🧭 Assistente progressione Over 40: regole interne, gratis e offline. Propone, il coach decide ----
+// segnalazioni del coach (o del cliente) su un esercizio in una settimana: guidano l'assistente
+const AS_SEGN=[{k:'rpe',l:'RPE alto',ico:'🔥',c:'#dd6b1f'},{k:'dolore',l:'Dolore',ico:'🩹',c:'#c0392b'},{k:'carico',l:'Carico troppo alto',ico:'🏋',c:'#8e44ad'},{k:'recupero',l:'Recupero non ottimale',ico:'😴',c:'#2980b9'}];
+function asTagDaTesto(t){const x=asLow(t);const o=[];if(/rpe|fatic|dur[oa]|pesant|al limite|cedimento/.test(x))o.push('rpe');if(/dolor|male a|male al|fastid|fitta/.test(x))o.push('dolore');if(/troppo (alto|pesante)|carico alto|non ce l.?ha fatta|abbass/.test(x))o.push('carico');if(/recuper|stanc|dormit|sonno|esaust|stress/.test(x))o.push('recupero');return o;}
+function asSegn(segnal,scId,w,esId){const o=(((segnal||{})[scId]||{})[w]||{})[esId];return o&&typeof o==='object'?{tags:Array.isArray(o.tags)?o.tags:[],testo:o.testo||'',dolore:o.dolore||''}:{tags:[],testo:'',dolore:''};}
+function asDoloreDaTesto(t){const m=asLow(t).match(/dolor\D{0,25}?(\d{1,2})(?:\s*\/\s*10)?/);const v=m?parseInt(m[1],10):NaN;return v>=1&&v<=10?v:NaN;}
 const AS_DISTRETTI=[{k:'spalla',l:'Spalla'},{k:'gomito',l:'Gomito'},{k:'polso',l:'Polso'},{k:'cervicale',l:'Cervicale'},{k:'lombare',l:'Schiena bassa'},{k:'anca',l:'Anca'},{k:'ginocchio',l:'Ginocchio'},{k:'caviglia',l:'Caviglia'}];
 // parole del testo libero (anamnesi, note della settimana) che fanno pensare a un distretto
 const AS_PAROLE={spalla:/spall|cuffia|sovraspinat|impingement/,gomito:/gomit|epicondil|epitrocle/,polso:/\bpols[oi]\b|tunnel carpale/,cervicale:/cervical|\bcollo\b/,lombare:/lomba|schiena|ernia|discal|sciatic|protrusion/,anca:/\banc[ah]e?\b|coxartros|pubalgi/,ginocchio:/ginocch|menisc|rotul|crociat|condropat/,caviglia:/cavigli|achille|tallon|fascite/};
@@ -3211,7 +3221,7 @@ const AS_ALT={
   anca:{Gambe:['Leg extension','Leg curl','Leg press ROM ridotto'],Glutei:['Ponte glutei','Cable kickback','Abduzioni ai cavi'],_:['Leg curl']},
   ginocchio:{Gambe:['Box squat alto','Leg press ROM ridotto','Leg curl','Stacco rumeno'],Glutei:['Hip thrust','Ponte glutei','Stacco rumeno'],Polpacci:['Calf seduto'],_:['Leg curl','Hip thrust']},
   caviglia:{Polpacci:['Calf seduto ROM ridotto'],Gambe:['Leg press','Leg extension','Leg curl'],Glutei:['Hip thrust'],_:['Leg press']}};
-const AS_VERD={sali:{l:'⬆ Aumenta',c:'#27ae60'},reps:{l:'＝ Stesso carico, più rep',c:'#2980b9'},mantieni:{l:'＝ Mantieni',c:'#2980b9'},scendi:{l:'⬇ Alleggerisci',c:'#dd6b1f'},proteggi:{l:'🛡 Proteggi',c:'#8e44ad'},sostituisci:{l:'↔ Sostituisci',c:'#c0392b'},scarico:{l:'↓ Scarico già previsto',c:'#7f8c8d'},nodati:{l:'… Nessun dato',c:'#9aa0a8'},manuale:{l:'✋ Decidi tu',c:'#9aa0a8'},fine:{l:'🏁 Ultima settimana',c:'#9aa0a8'}};
+const AS_VERD={salta:{l:'😴 Salta la settimana',c:'#c0392b'},ripeti:{l:'🔁 Ripeti la settimana',c:'#2980b9'},abbassa:{l:'⬇ Abbassa il peso',c:'#8e44ad'},segui:{l:'✓ Segui il tuo piano',c:'#27ae60'},sali:{l:'⬆ Più del piano',c:'#1c7a45'},reps:{l:'＝ Prima le rep',c:'#2980b9'},mantieni:{l:'⏸ Rimanda l’aumento',c:'#2980b9'},scendi:{l:'⬇ Alleggerisci',c:'#dd6b1f'},proteggi:{l:'🛡 Proteggi',c:'#8e44ad'},sostituisci:{l:'↔ Sostituisci',c:'#c0392b'},scarico:{l:'↓ Scarico: segui il piano',c:'#7f8c8d'},nodati:{l:'… Nessun dato',c:'#9aa0a8'},manuale:{l:'✋ Decidi tu',c:'#9aa0a8'},fine:{l:'🏁 Ultima settimana',c:'#9aa0a8'}};
 function asLow(s){return String(s||'').toLowerCase();}
 function asDistretti(e){const n=asLow(e.nome);const out=Object.keys(AS_STRESS).filter(k=>AS_STRESS[k].test(n));return out.length?out:(AS_STRESS_GRUPPO[e.gruppo]||[]);}
 function asDaTesto(t){const s=asLow(t);return Object.keys(AS_PAROLE).filter(k=>AS_PAROLE[k].test(s));}
@@ -3247,58 +3257,76 @@ function asAnalizza(e,w,ctx){
   const dist=asDistretti(e);const fastidi=ctx.fastidi||{};
   const forte=dist.find(k=>fastidi[k]==='forte'),lieve=dist.find(k=>fastidi[k]==='lieve');
   const nomeD=k=>(AS_DISTRETTI.find(d=>d.k===k)||{l:k}).l.toLowerCase();
-  const base=()=>plan.serie.map(s=>Object.assign({},clone(s),{id:uid()}));
+  const base=()=>((prossima&&prossima.serie&&prossima.serie.length)?prossima:plan).serie.map(s=>Object.assign({},clone(s),{id:uid()}));
   // 1) dolore forte: si cambia esercizio
   if(forte){R.verd='sostituisci';R.distretto=forte;R.alt=asAlternative(e,forte,fastidi);
     R.motivi.push('Fastidio forte a '+nomeD(forte)+': questo esercizio la carica. Meglio cambiarlo finché non passa.');
     R.motivi.push('Il carico del nuovo esercizio si trova in seduta: RPE 6, movimento lento e senza dolore.');
     R.nuove=base().map(s=>Object.assign(s,{caricoMode:'kg',usePct:false,kg:'',pct:'',rm:'',rpe:'6',tut:s.tut||'3-1-1-0'}));return R;}
-  // 2) settimana di scarico gia' programmata: non la tocco
-  const kgN=asKgPrima(prossima,oneRM),kgW=asKgPrima(plan,oneRM);
-  if(asSerieTot(prossima)<asSerieTot(plan)||(kgN&&kgW&&kgN<=kgW*0.9)){R.verd='scarico';R.motivi.push('W'+(w+2)+' è già più leggera (scarico): la lascio com’è.');return R;}
+  // segnalazioni (bottoni o nota nel Diario): sono le tue regole e vengono prima dei numeri
+  const sg=ctx.segn||{tags:[],testo:''};const tags=Array.from(new Set(sg.tags.concat(asTagDaTesto(sg.testo))));R.segn=tags;
+  const etich=tags.map(k=>{const l=(AS_SEGN.find(t=>t.k===k)||{l:k}).l;return k==='rpe'?l:l.toLowerCase();});
+  if(tags.indexOf('carico')>=0){R.verd='abbassa';const pct=ctx.pct||10;R.pct=pct;
+    const ref=(function(){const m=serieMode(plan.serie[0]||{});return m==='kg'?num(plan.serie[0].kg):m==='pct'?num(plan.serie[0].pct):NaN;})();
+    R.motivi.push('Segnalato «carico troppo alto»: ripeti la settimana con il peso giù del '+pct+'% (scegli tu quanto).'+(sg.testo?' Nota: “'+sg.testo+'”.':''));
+    const md=serieMode(plan.serie[0]||{});
+    R.nuove=plan.serie.map(s=>{const o=Object.assign({},clone(s),{id:uid()});if(md==='kg'){const v=num(s.kg);if(!isNaN(v))o.kg=String(Math.max(0,Math.round(v*(1-pct/100)*2)/2));}else if(md==='pct'){const v=num(s.pct);if(!isNaN(v))o.pct=String(Math.max(30,Math.round(v*(1-pct/100))));}return o;});
+    R.ripeti=true;if(isNaN(ref))R.motivi.push('Nel piano non c’è un carico in kg: abbassalo tu in seduta.');return R;}
+  const dol=num(sg.dolore)||asDoloreDaTesto(sg.testo);R.dolore=isNaN(dol)?'':dol;
+  if(tags.indexOf('dolore')>=0&&dol>7){R.puoSaltare=true;const sc=ctx.scelta||'salta';
+    if(sc==='salta'){R.verd='salta';R.salta=true;R.motivi.push('Dolore '+dol+'/10: l’esercizio riposa in W'+(w+2)+' e in W'+(w+3)+' riparte da quanto fatto in W'+(w+1)+'.'+(sg.testo?' Nota: “'+sg.testo+'”.':''));R.nuove=[];return R;}}
+  if(tags.length){R.verd='ripeti';R.ripeti=true;
+    R.motivi.push('Segnalato '+etich.join(', ')+': la progressione si ferma e W'+(w+2)+' ripete W'+(w+1)+' (stesso carico, stesse serie).'+(sg.testo?' Nota: “'+sg.testo+'”.':''));
+    R.nuove=plan.serie.map(s=>Object.assign({},clone(s),{id:uid()}));if(asStessaSett({serie:R.nuove},prossima))R.gia=true;return R;}
+  // da qui si parte SEMPRE dalla progressione che il coach ha scritto in W+1: l'assistente la conferma o la corregge
+  const P=(prossima&&prossima.serie&&prossima.serie.length)?prossima:plan;
+  const daPiano=()=>P.serie.map(s=>Object.assign({},clone(s),{id:uid()}));
+  const caricoDi=(s)=>{if(!s)return NaN;const m=serieMode(s);return m==='kg'?num(s.kg):m==='pct'?num(s.pct):NaN;};
+  const lW=caricoDi(plan.serie[0]),lN=caricoDi(P.serie[0]);const unita=mode==='pct'?'%':' kg';
+  const fmtL=v=>mode==='pct'?String(Math.round(v*10)/10).replace('.',',')+'%':asFmtKg(v)+' kg';
+  // porta il carico della prima serie di W+1 a «target», spostando tutte le serie della stessa differenza
+  const conCarico=(arr,target)=>{if(isNaN(target)||mode==='rm')return arr;const d=isNaN(lN)?0:target-lN;
+    return arr.map(s=>{const o=Object.assign({},s);const k=mode==='kg'?'kg':'pct';const v=num(s[k]);const nv=isNaN(v)?target:v+d;
+      o[k]=String(mode==='kg'?asR(Math.max(0,nv)):Math.max(30,Math.min(100,Math.round(nv*10)/10)));return o;});};
+  const pianoSale=!isNaN(lW)&&!isNaN(lN)&&lN>lW;const pianoTxt=isNaN(lN)?'':(' ('+fmtL(lN)+(pianoSale?', +'+fmtL(lN-lW).replace(' kg','')+(mode==='pct'?'':' kg'):'')+')');
+  // 2) settimana di scarico gia' programmata da te: la seguo
+  const isScarico=asSerieTot(P)<asSerieTot(plan)||(!isNaN(lN)&&!isNaN(lW)&&lN<=lW*0.9);
   const tipiOk=plan.serie.every(s=>s.tipo==='fisso'||s.tipo==='range');
-  if(!fatte.length&&!lieve){R.verd='nodati';R.motivi.push('Il cliente non ha segnato questo esercizio in W'+(w+1)+'.');return R;}
-  if(!tipiOk&&!lieve){R.verd='manuale';R.motivi.push('Serie '+plan.serie.map(s=>TIPI_L[s.tipo]||s.tipo).filter((v,i,a)=>a.indexOf(v)===i).join('/')+': la progressione la decidi tu.');return R;}
   // carico di riferimento: quello che ha usato davvero, se diverso dal piano
-  const kgPiano=kgW;const kgF=fatte.map(x=>x.kgF).filter(x=>!isNaN(x));
-  let kgBase=kgPiano;
-  if(kgF.length){const k=Math.max.apply(null,kgF);if(!kgPiano||Math.abs(k-kgPiano)>kgPiano*0.025){kgBase=k;if(kgPiano)R.motivi.push('Ha usato '+asFmtKg(k)+' kg invece di '+asFmtKg(kgPiano)+': parto da quello che ha fatto davvero.');}}
-  const step=asStep(e,kgBase||0);
-  // 3) fastidio lieve: stesso esercizio ma protetto
-  if(lieve){R.verd='proteggi';R.distretto=lieve;const giu=kgBase?Math.max(step,asR(kgBase*0.1)):0;
-    R.motivi.unshift('Fastidio lieve a '+nomeD(lieve)+': −10% di carico, RPE massimo 7 e discesa lenta. Se in seduta fa male, va sostituito.');
-    R.nuove=base().map(s=>{const o=Object.assign({},s,{rpe:(num(s.rpe)>7||!s.rpe)?'7':s.rpe,tut:s.tut||'3-1-1-0'});
-      if(mode==='kg'&&kgBase){const b=num(s.kg);const kb=isNaN(b)?kgBase:b+(kgBase-(kgPiano||kgBase));o.kg=String(asR(Math.max(0,kb-giu)));}
-      if(mode==='pct'&&s.pct)o.pct=String(Math.max(30,num(s.pct)-10));return o;});
-    return R;}
-  // 4) progressione normale
+  const kgF=fatte.map(x=>x.kgF).filter(x=>!isNaN(x));let lBase=lW;
+  if(mode==='kg'&&kgF.length){const k=Math.max.apply(null,kgF);if(isNaN(lW)||Math.abs(k-lW)>lW*0.025){lBase=k;if(!isNaN(lW))R.motivi.push('Ha usato '+asFmtKg(k)+' kg invece di '+asFmtKg(lW)+': parto da quello che ha fatto davvero.');}}
+  const step=mode==='pct'?2.5:asStep(e,lBase||0);
+  // 3) fastidio lieve: stesso esercizio, niente aumenti, piu' leggero e lento
+  if(lieve){R.verd='proteggi';R.distretto=lieve;
+    const ref=isNaN(lBase)?lN:(isNaN(lN)?lBase:Math.min(lBase,lN));const giu=isNaN(ref)?NaN:(mode==='pct'?ref-10:ref-Math.max(step,asR(ref*0.1)));
+    R.motivi.unshift('Fastidio lieve a '+nomeD(lieve)+': salto l’aumento, −10% di carico, RPE massimo 7 e discesa lenta. Se in seduta fa male, va sostituito.');
+    R.nuove=conCarico(daPiano(),giu).map(s=>Object.assign(s,{rpe:(num(s.rpe)>7||!s.rpe)?'7':s.rpe,tut:s.tut||'3-1-1-0'}));return R;}
+  if(isScarico){R.verd='scarico';R.motivi.push('Nella tua progressione W'+(w+2)+' è uno scarico: la seguo così com’è.');return R;}
+  if(!fatte.length){R.verd='nodati';R.motivi.push('Il cliente non ha segnato questo esercizio in W'+(w+1)+': resta la tua progressione.');return R;}
+  if(!tipiOk){R.verd='manuale';R.motivi.push('Serie '+plan.serie.map(s=>TIPI_L[s.tipo]||s.tipo).filter((v,i,a)=>a.indexOf(v)===i).join('/')+': resta la tua progressione, valuta tu.');return R;}
+  // 4) com'e' andata rispetto a quanto avevi chiesto
   const miss=fatte.filter(x=>x.t&&!isNaN(x.ripF)).map(x=>x.t.min-x.ripF);const missMax=miss.length?Math.max.apply(null,miss):0;
-  const allTop=fatte.length>0&&fatte.every(x=>x.t&&!isNaN(x.ripF)&&x.ripF>=x.t.max);
-  const isRange=plan.serie.some(s=>s.tipo==='range');
+  const allTop=fatte.every(x=>x.t&&!isNaN(x.ripF)&&x.ripF>=x.t.max);const isRange=plan.serie.some(s=>s.tipo==='range');
   const rpeF=fatte.map(x=>x.rpeF).filter(x=>!isNaN(x));const rpeM=asMedia(rpeF);
   const rpeP=plan.serie.map(s=>num(s.rpe)).filter(x=>!isNaN(x));const rpeT=rpeP.length?asMedia(rpeP):8;
-  // andamento: RPE della settimana prima sullo stesso esercizio
+  const f1=v=>String(Math.round(v*10)/10).replace('.',',');
   let rpePrima=NaN;if(w>0){const rp=asRigheFatte(e,w-1,ctx.arrPrima||[],oneRM).filter(x=>x.ha).map(x=>x.rpeF).filter(x=>!isNaN(x));rpePrima=asMedia(rp);}
-  let delta=0;
-  if(missMax>=2||rpeM>=9.5||(!isNaN(rpeM)&&rpeM>=rpeT+1.5)){R.verd='scendi';delta=-(kgBase?Math.max(step,asR(kgBase*0.05)):0);
-    R.motivi.push(missMax>=2?('Ha mancato fino a '+missMax+' rep rispetto al piano.'):('RPE medio '+String(Math.round(rpeM*10)/10).replace('.',',')+': troppo vicino al limite.'));
-    R.motivi.push('Over 40: un passo indietro adesso evita lo stop dopo.');}
-  else if(missMax>=1||(!isNaN(rpeM)&&rpeM>rpeT+0.5)){R.verd='mantieni';R.motivi.push(missMax>=1?'Gli è mancata 1 rep: stesso carico per consolidare.':'Fatica sopra il previsto (RPE '+String(Math.round(rpeM*10)/10).replace('.',',')+' su '+String(Math.round(rpeT*10)/10).replace('.',',')+'): stesso carico.');}
-  else if(isRange&&!allTop){R.verd='reps';R.motivi.push('Progressione doppia: stesso carico finché non chiude il massimo delle rep su tutte le serie.');}
-  else{R.verd='sali';delta=step;
-    if(!isNaN(rpeM)&&rpeM<=rpeT-2){delta=step*2;R.motivi.push('Rep chiuse con margine (RPE '+String(Math.round(rpeM*10)/10).replace('.',',')+'): doppio salto.');}
-    else R.motivi.push(rpeF.length?'Rep chiuse con l’RPE previsto: si sale.':'Rep chiuse (senza RPE segnato): aumento minimo.');
-    if(!isNaN(rpeM)&&!isNaN(rpePrima)&&rpeM-rpePrima>=1){R.verd='mantieni';delta=0;R.motivi=['RPE in salita rispetto a W'+w+' ('+String(Math.round(rpePrima*10)/10).replace('.',',')+' → '+String(Math.round(rpeM*10)/10).replace('.',',')+'): segnale di fatica, stesso carico.'];}}
+  let target=lN;// di base: la tua progressione
+  if(missMax>=2||rpeM>=9.5||(!isNaN(rpeM)&&rpeM>=rpeT+1.5)){R.verd='scendi';target=isNaN(lBase)?NaN:(mode==='pct'?lBase-5:lBase-Math.max(step,asR(lBase*0.05)));
+    R.motivi.push((missMax>=2?('Ha mancato fino a '+missMax+' rep'):('RPE medio '+f1(rpeM)+' su '+f1(rpeT)+' previsto'))+': invece di salire come da piano'+pianoTxt+', un passo indietro. Over 40: meglio adesso che fermarsi dopo.');}
+  else if(missMax>=1||(!isNaN(rpeM)&&rpeM>rpeT+0.5)){R.verd='mantieni';target=lBase;
+    R.motivi.push((missMax>=1?'Gli è mancata 1 rep':'Più faticoso del previsto (RPE '+f1(rpeM)+' su '+f1(rpeT)+')')+': rimando l’aumento del piano'+pianoTxt+' e resta su '+(isNaN(lBase)?'questo carico':fmtL(lBase))+'.');}
+  else if(isRange&&!allTop&&pianoSale){R.verd='reps';target=lBase;R.motivi.push('Non ha ancora chiuso il massimo delle rep su tutte le serie: prima le rep, poi il carico del piano'+pianoTxt+'.');}
+  else if(!isNaN(rpeM)&&!isNaN(rpePrima)&&rpeM-rpePrima>=1&&pianoSale){R.verd='mantieni';target=lBase;R.motivi.push('RPE in salita rispetto a W'+w+' ('+f1(rpePrima)+' → '+f1(rpeM)+'): segnale di fatica, rimando l’aumento del piano'+pianoTxt+'.');}
+  else if(!isNaN(rpeM)&&rpeM<=rpeT-2&&(!isRange||allTop)){R.verd='sali';target=(isNaN(lN)?lBase:Math.max(lN,lBase))+step;R.motivi.push('Rep chiuse con molto margine (RPE '+f1(rpeM)+' su '+f1(rpeT)+'): un piccolo extra sopra la tua progressione.');}
+  else{R.verd='segui';target=isNaN(lN)?lBase:Math.max(lN,mode==='kg'&&!isNaN(lBase)&&lBase>lW?lBase+(lN-lW):lN);R.motivi.push((rpeF.length?'Rep chiuse con l’RPE previsto':'Rep chiuse (RPE non segnato)')+': va bene la tua progressione'+pianoTxt+'.');}
   // recupero generale della settimana
   const rec=ctx.recupero||'buono';let togliSerie=false;
-  if(rec==='scarso'){if(R.verd==='sali'||R.verd==='reps'){R.verd='mantieni';delta=0;}if(plan.serie.length>=3)togliSerie=true;R.motivi.push('Recupero scarso questa settimana: niente aumenti'+(togliSerie?' e una serie in meno':'')+'.');}
-  else if(rec==='medio'&&R.verd==='sali'&&delta>step){delta=step;R.motivi.push('Recupero così così: salto minimo.');}
-  if(mode==='rm'&&delta){R.motivi.push('Serie in RM: il carico si adatta da solo, cambio solo il resto.');delta=0;}
-  const shift=(kgBase&&kgPiano)?kgBase-kgPiano:0;
-  R.nuove=base().map(s=>{const o=Object.assign({},s);
-    if(mode==='kg'){const b=num(s.kg);const kb=isNaN(b)?kgBase:b+shift;if(kb)o.kg=String(asR(Math.max(0,kb+delta)));}
-    else if(mode==='pct'&&s.pct&&delta){o.pct=String(Math.max(30,Math.min(100,num(s.pct)+(delta>0?2.5:-5))));}
-    return o;});
+  if(rec==='scarso'){if(R.verd==='sali'||R.verd==='segui'){if(pianoSale||R.verd==='sali'){R.verd='mantieni';target=lBase;}}if(P.serie.length>=3)togliSerie=true;R.motivi.push('Recupero scarso: niente aumenti'+(togliSerie?' e una serie in meno':'')+'.');}
+  else if(rec==='medio'&&R.verd==='sali'){R.verd='segui';target=lN;R.motivi.push('Recupero così così: niente extra, solo la tua progressione.');}
+  if(mode==='rm'&&(R.verd!=='segui'))R.motivi.push('Serie in RM: il carico si adatta da solo, cambio solo il resto.');
+  if(R.verd!=='segui')R.auto=true;
+  R.nuove=conCarico(daPiano(),target);
   if(togliSerie)R.nuove=R.nuove.slice(0,R.nuove.length-1);
   if(asStessaSett({serie:R.nuove},prossima))R.gia=true;
   return R;}
@@ -3408,7 +3436,7 @@ function jptStatoVuoto(){
       volView:'confronto',cmpSel:{},cmpGroup:'all',
       nutriDay:0,nutriView:'piano',nutriTpls:[],promptOpen:false,genLoading:false,genErr:'',genProgress:null,genPromptCopy:'',
       tests:{},testTab:'extra',monit:{},monitPaste:'',
-      maxTests:{},mxForm:{data:'',es:'',gruppo:'Petto',tipo:'indiretto',kg:'',rip:'5'},mxFilter:'',rm1Sel:null,coachWa:'',progInviato:null,progInArchivio:false,theme:'light',trackOpen:true,trackScope:'tutte',regolaGen:Object.assign({},REGOLA_GEN),gs:null};
+      maxTests:{},mxForm:{data:'',es:'',gruppo:'Petto',tipo:'indiretto',kg:'',rip:'5'},mxFilter:'',rm1Sel:null,coachWa:'',progInviato:null,progInArchivio:false,theme:'light',trackOpen:true,trackScope:'tutte',regolaGen:Object.assign({},REGOLA_GEN),gs:null,segnal:{}};
     def.activeId=def.schede[0].id;def.clienteId=def.clienti[0].id;
     // Persistenza completa: clienti, schede di lavoro, log, note, storico programmi salvati, progressioni, modelli e DB esercizi restano in memoria.
   return def;
@@ -3442,6 +3470,7 @@ function jptApplica(p,def){
       if(p.monit&&typeof p.monit==='object')m.monit=p.monit;
       if(p.genDefaults&&typeof p.genDefaults==='object')m.genDefaults=Object.assign({accPct:'10'},p.genDefaults);
       if(p.regolaGen&&typeof p.regolaGen==='object')m.regolaGen=Object.assign({},REGOLA_GEN,p.regolaGen);
+      if(p.segnal&&typeof p.segnal==='object')m.segnal=p.segnal;
   return m;
 }
 
@@ -3634,11 +3663,18 @@ class Component extends DCLogic {
   onGsApply=()=>{const st=this.state;if(!st.gs)return;const id=st.gs.esId,r=st.regolaGen;const sc=this.active();if(!sc)return;const snap=clone(sc);
     this.mutAct(s=>Object.assign({},s,{esercizi:s.esercizi.map(x=>(!id||x.id===id)?Object.assign({},x,{settimane:gsGenera(x.settimane,r)}):x)}));
     this.setState({gs:null});this._toast(id?'⚡ Settimane generate':'⚡ Settimane generate per tutta la scheda',()=>this.setState(st2=>({schede:st2.schede.map(s=>s.id===snap.id?snap:s)})));};
+  // segnalazioni per esercizio e settimana (Diario)
+  _mutSegn(sc,w,es,fn){this.setState(st=>{const sg=clone(st.segnal||{});const b=sg[sc]=sg[sc]||{};const ww=b[w]=b[w]||{};const cur=asSegn(st.segnal,sc,w,es);const nx=fn(cur);if(!nx.tags.length&&!nx.testo&&!nx.dolore)delete ww[es];else ww[es]=nx;return {segnal:sg};});}
+  onSegnTag=(e)=>{const d=e.currentTarget.dataset;this._mutSegn(d.sc,+d.w,d.e,c=>{const off=c.tags.indexOf(d.k)>=0;return {tags:off?c.tags.filter(x=>x!==d.k):c.tags.concat([d.k]),testo:c.testo,dolore:(d.k==='dolore'&&off)?'':c.dolore};});};
+  onSegnTxt=(e)=>{const d=e.currentTarget.dataset,v=e.target.value;this._mutSegn(d.sc,+d.w,d.e,c=>({tags:c.tags,testo:v,dolore:c.dolore}));};
+  onSegnDol=(e)=>{const d=e.currentTarget.dataset,v=e.target.value;this._mutSegn(d.sc,+d.w,d.e,c=>({tags:c.tags,testo:c.testo,dolore:v}));};
   // 🧭 Assistente progressione Over 40
-  onAsOpen=()=>{const st=this.state;const ha=(w)=>st.schede.some(s=>asWeekLog(st.logs,s.id,w).some(l=>l&&(l.kg||l.rip||l.rpe)));let w=st.settimana||0;
+  onAsOpen=()=>{const st=this.state;const ha=(w)=>st.schede.some(s=>asWeekLog(st.logs,s.id,w).some(l=>l&&(l.kg||l.rip||l.rpe))||Object.keys((((st.segnal||{})[s.id]||{})[w])||{}).length>0);let w=st.settimana||0;
     if(!ha(w)){let best=-1;st.schede.forEach(s=>Object.keys(st.logs[s.id]||{}).forEach(k=>{if(ha(+k)&&+k>best)best=+k;}));if(best>=0)w=best;}
-    const nota=asLow(st.noteSessione[w]||'');const rec=/stanc|dormit[oa] male|poco sonno|stress|esaust|influenz|malat|febbre/.test(nota)?'medio':'buono';
-    this.setState({as:{w,sel:{},alt:{},recupero:rec,recAuto:rec!=='buono',prop:true}});};
+    const nota=asLow(st.noteSessione[w]||'');let rec=/stanc|dormit[oa] male|poco sonno|stress|esaust|influenz|malat|febbre/.test(nota)?'medio':'buono';let fonte=rec!=='buono'?'note':'';
+    const cli=this.activeCli();const ci=((cli&&cli.checkin)||[]).filter(r=>r&&r.data).slice().sort((a,b)=>String(a.data)<String(b.data)?-1:1);const ult=ci[ci.length-1];
+    if(ult){const v=[num(ult.sonno),num(ult.energia)].filter(x=>!isNaN(x));if(v.length){const m=Math.min.apply(null,v);const r2=m<=2?'scarso':m<=3?'medio':'buono';if(r2!=='buono'&&(rec==='buono'||r2==='scarso')){rec=r2;fonte='checkin';}}}
+    this.setState({as:{w,sel:{},alt:{},recupero:rec,recAuto:rec!=='buono',recFonte:fonte,prop:true}});};
   onAsClose=()=>this.setState({as:null});
   onAsWeek=(e)=>{const w=+e.currentTarget.dataset.w;this.setState(st=>({as:Object.assign({},st.as,{w,sel:{},alt:{}})}));};
   onAsRec=(e)=>{const v=e.currentTarget.dataset.v;this.setState(st=>({as:Object.assign({},st.as,{recupero:v,recAuto:false,sel:{}})}));};
@@ -3647,19 +3683,25 @@ class Component extends DCLogic {
     f[k]=!f[k]?'lieve':f[k]==='lieve'?'forte':'';if(!f[k])delete f[k];
     this.setState(st=>({clienti:st.clienti.map(c=>c.id===cli.id?Object.assign({},c,{fastidi:f}):c),as:Object.assign({},st.as,{sel:{}})}));};
   onAsSel=(e)=>{const k=e.currentTarget.dataset.k,v=e.target.checked;this.setState(st=>({as:Object.assign({},st.as,{sel:Object.assign({},st.as.sel,{[k]:v})})}));};
+  onAsScelta=(e)=>{const k=e.currentTarget.dataset.k,v=e.currentTarget.dataset.v;this.setState(st=>({as:Object.assign({},st.as,{scelta:Object.assign({},st.as.scelta||{},{[k]:v})})}));};
+  onAsPct=(e)=>{const k=e.currentTarget.dataset.k,v=+e.currentTarget.dataset.v;this.setState(st=>({as:Object.assign({},st.as,{pct:Object.assign({},st.as.pct||{},{[k]:v})})}));};
   onAsAlt=(e)=>{const k=e.currentTarget.dataset.k,v=e.target.value;this.setState(st=>({as:Object.assign({},st.as,{alt:Object.assign({},st.as.alt,{[k]:v})})}));};
   _asCalcola(){const st=this.state;const a=st.as;if(!a)return [];const w=a.w;const cli=this.activeCli();const fastidi=(cli&&cli.fastidi)||{};const out=[];
     st.schede.forEach(s=>{const arr=asWeekLog(st.logs,s.id,w),arrPrima=w>0?asWeekLog(st.logs,s.id,w-1):[];
       (s.esercizi||[]).forEach(e=>{if(!e||!e.nome||!Array.isArray(e.settimane))return;const oneRM=e.oneRMauto?get1RMfromLogs(st.logs,e.id):(num(e.oneRM)||null);
-        const R=asAnalizza(e,w,{oneRM,arr,arrPrima,fastidi,recupero:a.recupero});const key=s.id+'|'+e.id;const ok=!!R.nuove&&!R.gia;
-        const on=ok&&(a.sel[key]===undefined?true:!!a.sel[key]);const altNome=R.alt.length?((a.alt[key]&&R.alt.indexOf(a.alt[key])>=0)?a.alt[key]:R.alt[0]):'';
+        const key=s.id+'|'+e.id;const R=asAnalizza(e,w,{oneRM,arr,arrPrima,fastidi,recupero:a.recupero,segn:asSegn(st.segnal,s.id,w,e.id),pct:(a.pct||{})[key],scelta:(a.scelta||{})[key]});const ok=!!R.nuove&&!R.gia;
+        const on=ok&&(a.sel[key]===undefined?!R.auto:!!a.sel[key]);const altNome=R.alt.length?((a.alt[key]&&R.alt.indexOf(a.alt[key])>=0)?a.alt[key]:R.alt[0]):'';
         out.push({key,scId:s.id,scNome:s.nome,esId:e.id,e,R,ok,on,altNome,oneRM});});});
     return out;}
   _asRiga(it,w){const R=it.R,e=it.e;const s0=(R.nuove&&R.nuove[0])||{};const vecchio=asKgPrima(e.settimane[w+1],it.oneRM);const nuovo=serieMode(s0)==='kg'?num(s0.kg):NaN;
     if(R.verd==='sostituisci')return e.nome+' → '+it.altNome+' (per '+(AS_DISTRETTI.find(d=>d.k===R.distretto)||{l:''}).l.toLowerCase()+'): parti leggero, deve essere comodo';
     if(R.verd==='proteggi')return e.nome+': più leggero'+(isNaN(nuovo)?'':' ('+asFmtKg(nuovo)+' kg)')+', scendi lento, niente dolore';
     const rip=ripStr(s0);const kgT=isNaN(nuovo)?planLoadTxt(s0,it.oneRM):asFmtKg(nuovo)+' kg';
-    if(R.verd==='sali')return e.nome+': '+kgT+(rip?' × '+rip:'')+' ⬆';
+    if(R.verd==='salta')return e.nome+': questa settimana lo saltiamo, fai riposare la zona. Se il dolore non passa scrivimi';
+    if(R.verd==='ripeti')return e.nome+': rifacciamo la stessa settimana ('+kgT+(rip?' × '+rip:'')+'), con calma';
+    if(R.verd==='abbassa')return e.nome+': scendiamo a '+kgT+(rip?' × '+rip:'')+', così le fai tutte bene';
+    if(R.verd==='sali')return e.nome+': '+kgT+(rip?' × '+rip:'')+' ⬆ (stai andando forte!)';
+    if(R.verd==='segui'||R.verd==='scarico'){const p0=(e.settimane[w+1]&&e.settimane[w+1].serie[0])||s0;const r2=ripStr(p0);return e.nome+': '+planLoadTxt(p0,it.oneRM).replace('.',',')+(r2?' × '+r2:'')+(R.verd==='scarico'?' (settimana più leggera)':'');}
     if(R.verd==='scendi')return e.nome+': '+kgT+(rip?' × '+rip:'')+' (un passo indietro per farle tutte bene)';
     if(R.verd==='reps')return e.nome+': stesso carico, prova a chiudere '+(s0.ripMax||rip)+' rep su ogni serie';
     return e.nome+': stesso carico'+(vecchio&&!isNaN(nuovo)&&nuovo!==vecchio?' ('+kgT+')':'')+', puntiamo a farle tutte pulite';}
@@ -3670,14 +3712,19 @@ class Component extends DCLogic {
       return Object.assign({},s,{esercizi:s.esercizi.map(x=>{const it=mine.find(m=>m.esId===x.id);if(!it)return x;const R=it.R;
         const vecchio=asKgPrima(x.settimane[w+1],it.oneRM);const s0=R.nuove[0]||{};const nuovo=serieMode(s0)==='kg'?num(s0.kg):NaN;const d=(vecchio&&!isNaN(nuovo))?nuovo-vecchio:0;
         const sost=R.verd==='sostituisci';
-        const settimane=x.settimane.map((wk,i)=>{if(i===w+1||(sost&&i>w+1))return {serie:R.nuove.map(sr=>Object.assign({},clone(sr),{id:uid()}))};
+        const l0=num((x.settimane[w]&&x.settimane[w].serie[0]||{}).kg);const dR=(R.ripeti&&!isNaN(l0)&&!isNaN(nuovo))?nuovo-l0:0;
+        const old=x.settimane;
+        if(R.salta){const rif=old[w];const settimane=old.map((wk,i)=>{if(i===w+1)return {serie:[],salta:true};if(i===w+2)return {serie:rif.serie.map(sr=>Object.assign({},clone(sr),{id:uid()}))};if(prop&&i>w+2)return clone(old[i-2]);return wk;});
+          return Object.assign({},x,{settimane});}
+        const settimane=x.settimane.map((wk,i)=>{if(R.ripeti&&prop&&i>w+1){const src=old[i-1];return {serie:src.serie.map(sr=>{const o=Object.assign({},clone(sr),{id:uid()});if(dR&&serieMode(sr)==='kg'){const k=num(sr.kg);if(!isNaN(k))o.kg=String(asR(Math.max(0,k+dR)));}return o;})};}
+          if(i===w+1||(sost&&i>w+1))return {serie:R.nuove.map(sr=>Object.assign({},clone(sr),{id:uid()}))};
           if(i>w+1&&prop&&d&&R.verd!=='proteggi')return Object.assign({},wk,{serie:wk.serie.map(sr=>{if(serieMode(sr)!=='kg')return sr;const k=num(sr.kg);return isNaN(k)?sr:Object.assign({},sr,{kg:String(asR(Math.max(0,k+d)))});})});
           return wk;});
         const o=Object.assign({},x,{settimane});
         if(sost&&it.altNome){o.note=((x.note||'')+(x.note?' · ':'')+'Da W'+(w+2)+' al posto di '+x.nome+' (fastidio '+((AS_DISTRETTI.find(dd=>dd.k===R.distretto)||{l:''}).l.toLowerCase())+')');o.nome=it.altNome;o.oneRM='';o.oneRMauto=false;o.video=(st2.videoDB||{})[it.altNome]||'';}
         return o;})});}),as:null}),
       ()=>this._toast('🧭 '+items.length+(items.length===1?' proposta applicata':' proposte applicate')+' a W'+(w+2),()=>this.setState({schede:snap})));};
-  onAsMsg=()=>{const st=this.state;if(!st.as)return;const w=st.as.w;const items=this._asCalcola().filter(it=>it.on);if(!items.length){this._toast('Seleziona almeno una proposta');return;}
+  onAsMsg=()=>{const st=this.state;if(!st.as)return;const w=st.as.w;const items=this._asCalcola().filter(it=>it.on||it.R.verd==='segui'||it.R.verd==='scarico');if(!items.length){this._toast('Seleziona almeno una proposta');return;}
     const cli=this.activeCli();const nome=cli?((cli.anag&&cli.anag.nome)||cliLabel(cli)):'';const txt=asMsgCliente(nome,w,items.map(it=>this._asRiga(it,w)));
     const fatto=()=>this._toast('💬 Messaggio copiato: incollalo su WhatsApp');
     try{navigator.clipboard.writeText(txt).then(fatto,()=>{prompt('Copia il messaggio:',txt);});}catch(err){prompt('Copia il messaggio:',txt);}};
@@ -4169,7 +4216,7 @@ class Component extends DCLogic {
       +"h+='<div class=\"card noprint\" style=\"border-left:4px solid #d4a017\"><div class=\"sm\">Compila i carichi dopo ogni allenamento: si salvano da soli su questo telefono. <b>Alla fine della settimana</b> premi <b>Invia settimana</b> e mandami il codice su WhatsApp.</div></div>';\n"
       +"h+=warn();\n"
       +"h+='<h2>Diario \\u2014 Settimana '+(week+1)+'</h2>';\n"
-      +"DATA.schede.forEach(function(s){if(week>=s.nW)return;h+='<h3>'+esc(s.nome)+'</h3>';s.esercizi.forEach(function(e){var serie=e.settimane[week]||[];h+='<div class=\"card\">'+exHead(e)+'<table><tr><th>Serie</th><th>Piano</th><th>Rec</th><th>RPE piano</th><th>kg fatti</th><th>Rip fatte</th><th>RPE</th></tr>';serie.forEach(function(sr,si){var l=getL(s.id,week,e.id,si);h+='<tr><td>S'+(si+1)+'</td><td>'+esc(sr.plan)+(sr.rip?' \\u00d7 '+esc(sr.rip):'')+'</td><td>'+esc(sr.rec)+'</td><td>'+esc(sr.rpe)+'</td>'+inp(s.id,e.id,si,'kg',l.kg)+inp(s.id,e.id,si,'rip',l.rip)+inp(s.id,e.id,si,'rpe',l.rpe)+'</tr>';});h+='</table></div>';});\n"
+      +"DATA.schede.forEach(function(s){if(week>=s.nW)return;h+='<h3>'+esc(s.nome)+'</h3>';s.esercizi.forEach(function(e){var serie=e.settimane[week]||[];h+='<div class=\"card\">'+exHead(e)+'<table><tr><th>Serie</th><th>Piano</th><th>Rec</th><th>RPE piano</th><th>kg fatti</th><th>Rip fatte</th><th>RPE</th></tr>';if(!serie.length)h+='<tr><td colspan=\"7\" style=\"text-align:center;color:#888\">\\u{1F634} Riposo questa settimana: salta questo esercizio</td></tr>';serie.forEach(function(sr,si){var l=getL(s.id,week,e.id,si);h+='<tr><td>S'+(si+1)+'</td><td>'+esc(sr.plan)+(sr.rip?' \\u00d7 '+esc(sr.rip):'')+'</td><td>'+esc(sr.rec)+'</td><td>'+esc(sr.rpe)+'</td>'+inp(s.id,e.id,si,'kg',l.kg)+inp(s.id,e.id,si,'rip',l.rip)+inp(s.id,e.id,si,'rpe',l.rpe)+'</tr>';});h+='</table></div>';});\n"
       +"s.cardio.forEach(function(c){var acts=c.settimane[week]||[];if(acts.length)h+='<div class=\"card\"><div class=\"exh\" style=\"border-left:4px solid #16a085\"><b>'+esc(c.nome)+'</b><div class=\"mut sm\">'+acts.map(esc).join(' \\u00b7 ')+'</div></div></div>';});});\n"
       +"return h;}\n"
       +"function payload(w){var logs={};DATA.schede.forEach(function(s){var b=S.logs[s.id];if(!b)return;var keys=(w==null)?Object.keys(b):[String(w)];keys.forEach(function(k){var arr=(b[k]||[]).filter(function(l){return l&&(l.kg||l.rip||l.rpe);});if(arr.length){logs[s.id]=logs[s.id]||{};logs[s.id][k]=arr;}});});\n"
@@ -5256,11 +5303,11 @@ table{width:100%;border-collapse:collapse;font-size:9px}th{background:#1e3a5f;co
       out.cfImgsA=uA?[{url:uA}]:[];out.cfNoA=!uA;out.cfImgsB=uB?[{url:uB}]:[];out.cfNoB=!uB;
     }
     out.respPaste=st.respPaste||'';out.onRespPaste=this.onRespPaste;out.coachWa=st.coachWa||'';out.onCoachWa=this.onCoachWa;out.onIncollaCarichi=this.onIncollaCarichi;out.onImportCodice=this.onImportCodice;out.onImportRisposta=this.onImportRisposta;
-    out.onPickWeek=this.onPickWeek;out.weekLabel='W'+(wi+1);out.weekNote=st.noteSessione[wi]||'';out.onWeekNote=this.onWeekNote;out.onPrintDiario=this.onPrintDiario;out.onLog=this.onLog;
+    out.onSegnTag=this.onSegnTag;out.onSegnDol=this.onSegnDol;out.onSegnTxt=this.onSegnTxt;out.onPickWeek=this.onPickWeek;out.weekLabel='W'+(wi+1);out.weekNote=st.noteSessione[wi]||'';out.onWeekNote=this.onWeekNote;out.onPrintDiario=this.onPrintDiario;out.onLog=this.onLog;
     out.diarioSchede=st.schede.map(s=>{const c=completion(s,wi);const pcol=c.pct===100?'#27ae60':c.pct>50?'#e0900a':'#2980b9';
       return {title:s.nome+' — W'+(wi+1),fraction:c.comp+'/'+c.tot,pct:c.pct,pctLabel:c.pct+'%',pctColor:pcol,
         esercizi:s.esercizi.map(e=>{const col=GCOL[e.gruppo]||'#1e3a5f';const rm=get1RM(e);const stt=e.settimane[wi];const ss=ssLabelOf(e,s.esercizi);const vid=e.video||(st.videoDB||{})[e.nome]||'';
-          return {col,colHead:col+'14',colBar:col+'55',colBorder:col+'40',hasSS:ss.has,ssLabel:ss.label,gruppo:e.gruppo,nome:e.nome||'—',vid,hasVideo:!!vid,hasLoc:!!(st.exVideo||{})[e.nome],noteTxt:e.note?'— '+e.note:'',rmLabel:rm?'1RM '+Math.round(rm)+'kg':'',
+          return {col,colHead:col+'14',colBar:col+'55',colBorder:col+'40',hasSS:ss.has,ssLabel:ss.label,gruppo:e.gruppo,nome:e.nome||'—',vid,hasVideo:!!vid,hasLoc:!!(st.exVideo||{})[e.nome],noteTxt:e.note?'— '+e.note:'',segSc:s.id,segW:wi,segE:e.id,segTxt:asSegn(st.segnal,s.id,wi,e.id).testo,segDol:asSegn(st.segnal,s.id,wi,e.id).dolore,segHasDol:asSegn(st.segnal,s.id,wi,e.id).tags.indexOf('dolore')>=0,segTags:AS_SEGN.map(t=>{const on=asSegn(st.segnal,s.id,wi,e.id).tags.indexOf(t.k)>=0;return {k:t.k,l:t.ico+' '+t.l,style:'padding:4px 9px;font-size:11px;border-radius:14px;cursor:pointer;font-weight:700;font-family:inherit;'+(on?'background:'+t.c+';color:#fff;border:1px solid '+t.c:'background:#fff;color:#6a7280;border:1px solid #d9dde3')};}),rmLabel:rm?'1RM '+Math.round(rm)+'kg':'',
             rows:(stt?stt.serie:[]).map((s2,si)=>{const cTxt=planLoadTxt(s2,rm);const log=this.getLog(s.id,wi,e.id,si);const eq=serieKg(s2,rm);const dlt=(log.kg&&eq)?Math.round((num(log.kg)-eq)*10)/10:null;
               return {sc:s.id,w:wi,e:e.id,i:si,label:'S'+(si+1),tipo:TIPI_L[s2.tipo]||'—',rec:s2.rec,planRpe:s2.rpe||'—',planRpeColor:rpeCol(s2.rpe),planned:cTxt+(ripStr(s2)?' '+ripStr(s2):'')+(s2.tut?' · TUT '+s2.tut:''),
                 kg:log.kg||'',rip:log.rip||'',rpe:log.rpe||'',effRpeColor:rpeCol(log.rpe),zebra:si%2?'#fafbfc':'#fff',delta:dlt==null?'—':(dlt>=0?'+'+dlt:''+dlt),deltaColor:dlt==null?'#9aa0a8':dlt>=0?'#27ae60':'#c0392b'};
@@ -5781,7 +5828,7 @@ table{width:100%;border-collapse:collapse;font-size:9px}th{background:#1e3a5f;co
       }
     }
     // 🧭 Assistente progressione Over 40
-    out.onAsOpen=this.onAsOpen;out.onAsClose=this.onAsClose;out.onAsWeek=this.onAsWeek;out.onAsRec=this.onAsRec;out.onAsProp=this.onAsProp;out.onAsFastidio=this.onAsFastidio;out.onAsSel=this.onAsSel;out.onAsAlt=this.onAsAlt;out.onAsApply=this.onAsApply;out.onAsMsg=this.onAsMsg;
+    out.onAsOpen=this.onAsOpen;out.onAsClose=this.onAsClose;out.onAsWeek=this.onAsWeek;out.onAsRec=this.onAsRec;out.onAsProp=this.onAsProp;out.onAsFastidio=this.onAsFastidio;out.onAsSel=this.onAsSel;out.onAsAlt=this.onAsAlt;out.onAsPct=this.onAsPct;out.onAsScelta=this.onAsScelta;out.onAsApply=this.onAsApply;out.onAsMsg=this.onAsMsg;
     out.asOpen=!!st.as;
     if(st.as){const a=st.as,w=a.w;const cli=this.activeCli();const fastidi=(cli&&cli.fastidi)||{};
       const chip=(on,col)=>'padding:6px 10px;font-size:12px;border-radius:7px;cursor:pointer;font-weight:700;font-family:inherit;'+(on?'background:'+(col||'#1e3a5f')+';color:#fff;border:1px solid '+(col||'#1e3a5f'):'background:#fff;color:#6a7280;border:1px solid #d9dde3');
@@ -5789,8 +5836,8 @@ table{width:100%;border-collapse:collapse;font-size:9px}th{background:#1e3a5f;co
       out.asWeeks=Array.from({length:Math.max(0,maxW-1)},(_,i)=>{const n=st.schede.reduce((c,s)=>c+asWeekLog(st.logs,s.id,i).filter(l=>l&&(l.kg||l.rip||l.rpe)).length,0);return {w:i,label:'W'+(i+1)+(n?' ✓':''),style:chip(i===w)};});
       out.asTitolo=(cli?cliLabel(cli):'Atleta')+' · carichi di W'+(w+1)+' → proposta per W'+(w+2);
       out.asRecOpts=[{v:'buono',l:'😀 Buono'},{v:'medio',l:'😐 Così così'},{v:'scarso',l:'😩 Scarso'}].map(o=>({v:o.v,l:o.l,style:chip(a.recupero===o.v,o.v==='scarso'?'#c0392b':o.v==='medio'?'#e0900a':'#27ae60')}));
-      out.asRecHint=a.recAuto?'Le note di W'+(w+1)+' parlano di stanchezza o sonno: ho messo «così così». Cambialo se serve.':'';
-      const sugg=asDaTesto([cli&&cli.problemi,cli&&cli.farmaci,st.noteSessione[w]].join(' ')).filter(k=>!fastidi[k]);
+      out.asRecHint=a.recAuto?(a.recFonte==='checkin'?'Dall’ultimo check-in (sonno/energia bassi) ho messo «'+(a.recupero==='scarso'?'scarso':'così così')+'». Cambialo se serve.':'Le note di W'+(w+1)+' parlano di stanchezza o sonno: ho messo «così così». Cambialo se serve.'):'';
+      const ciN=((cli&&cli.checkin)||[]).filter(r=>r&&r.data).slice().sort((x,y)=>String(x.data)<String(y.data)?-1:1);const sugg=asDaTesto([cli&&cli.problemi,cli&&cli.farmaci,st.noteSessione[w],ciN.length?ciN[ciN.length-1].note:''].join(' ')).filter(k=>!fastidi[k]);
       out.asFast=AS_DISTRETTI.map(d=>{const v=fastidi[d.k]||'';const s=sugg.indexOf(d.k)>=0&&!v;
         return {k:d.k,label:d.l+(v==='lieve'?' · lieve':v==='forte'?' · forte':'')+(s?' ?':''),style:v==='forte'?chip(true,'#c0392b'):v==='lieve'?chip(true,'#8e44ad'):(s?'padding:6px 10px;font-size:12px;border-radius:7px;cursor:pointer;font-weight:700;font-family:inherit;background:#fff8e6;color:#9a6a08;border:1px dashed #d4a017':chip(false))};});
       out.asFastHint=sugg.length?('Trovato nell’anamnesi o nelle note: '+sugg.map(k=>(AS_DISTRETTI.find(d=>d.k===k)||{l:k}).l.toLowerCase()).join(', ')+'. Tocca per attivarli se servono.'):'';
@@ -5799,10 +5846,10 @@ table{width:100%;border-collapse:collapse;font-size:9px}th{background:#1e3a5f;co
         const R=it.R,V=AS_VERD[R.verd]||AS_VERD.manuale;const righe=asRigheFatte(it.e,w,asWeekLog(st.logs,it.scId,w),it.oneRM);
         g.items.push({key:it.key,nome:it.e.nome,gruppo:it.e.gruppo,col:GCOL[it.e.gruppo]||'#1e3a5f',verdL:V.l,verdStyle:'font-size:11px;font-weight:800;color:#fff;background:'+V.c+';border-radius:6px;padding:3px 8px;white-space:nowrap',
           piano:'Piano W'+(w+1)+': '+asPianoTxt(it.e.settimane[w],it.oneRM),fatto:asFattoTxt(righe),hasFatto:!!asFattoTxt(righe),motivi:R.motivi.join(' '),
-          hasProp:it.ok,gia:!!R.gia,ora:'Ora W'+(w+2)+': '+asPianoTxt(it.e.settimane[w+1],it.oneRM),prop:R.nuove?('Proposta: '+asPianoTxt({serie:R.nuove},it.oneRM)):'',
-          on:it.on,hasAlt:R.alt.length>0,alts:R.alt.map(n=>({n})),altSel:it.altNome,card:'background:#fff;border:1px solid #e6e9ee;border-left:4px solid '+V.c+';border-radius:10px;padding:10px 12px;'+(it.ok?'':'opacity:.72')});});
+          hasProp:it.ok,gia:!!R.gia,giaTxt:'✓ '+asPianoTxt(it.e.settimane[w+1],it.oneRM)+' — niente da cambiare.',ora:'Ora W'+(w+2)+': '+asPianoTxt(it.e.settimane[w+1],it.oneRM),prop:R.salta?'Proposta: riposo in W'+(w+2)+', poi riparte':(R.nuove?('Proposta: '+asPianoTxt({serie:R.nuove},it.oneRM)):''),
+          on:it.on,isAuto:!!R.auto&&it.ok,hasSegn:!!(R.segn&&R.segn.length),segnTxt:(R.segn||[]).map(k=>{const t=AS_SEGN.find(x=>x.k===k)||{ico:'',l:k};return t.ico+' '+t.l+(k==='dolore'&&R.dolore?' '+R.dolore+'/10':'');}).join(' · '),isAbbassa:R.verd==='abbassa',puoSaltare:!!R.puoSaltare,sceltaBtn:[{v:'salta',l:'😴 Salta W'+(w+2)},{v:'ripeti',l:'🔁 Ripeti W'+(w+1)}].map(o=>({v:o.v,l:o.l,style:'padding:3px 9px;font-size:11.5px;border-radius:6px;cursor:pointer;font-weight:800;font-family:inherit;'+((R.verd===o.v)?'background:#c0392b;color:#fff;border:1px solid #c0392b':'background:#fff;color:#c0392b;border:1px solid #e6b0aa')})),pctBtn:[10,15,20].map(v=>({v,l:'−'+v+'%',style:'padding:3px 9px;font-size:11.5px;border-radius:6px;cursor:pointer;font-weight:800;font-family:inherit;'+(R.pct===v?'background:#8e44ad;color:#fff;border:1px solid #8e44ad':'background:#fff;color:#8e44ad;border:1px solid #cda8e0')})),hasAlt:R.alt.length>0,alts:R.alt.map(n=>({n})),altSel:it.altNome,card:'background:#fff;border:1px solid #e6e9ee;border-left:4px solid '+V.c+';border-radius:10px;padding:10px 12px;'+((it.ok||it.R.verd==='segui')?'':'opacity:.72')});});
       out.asGruppi=gruppi;out.asVuoto=!items.length;
-      const valutati=items.filter(it=>['sali','reps','mantieni','scendi'].indexOf(it.R.verd)>=0);const giu=valutati.filter(it=>it.R.verd==='scendi').length;
+      const valutati=items.filter(it=>['sali','reps','mantieni','scendi','segui','ripeti','abbassa'].indexOf(it.R.verd)>=0);const giu=valutati.filter(it=>it.R.verd==='scendi'||it.R.verd==='abbassa').length;
       out.asBanner=(valutati.length>=3&&giu/valutati.length>=0.4)?('⚠ '+giu+' esercizi su '+valutati.length+' sono in calo: più che alleggerire uno per uno, valuta una settimana di scarico per tutta la scheda (⚡ Genera settimane).'):'';
       out.asNSel=items.filter(it=>it.on).length;out.asApplyLabel='✓ Applica '+out.asNSel+' a W'+(w+2);out.asProp=a.prop!==false;
       out.asHasRecHint=!!out.asRecHint;out.asHasFastHint=!!out.asFastHint;out.asHasBanner=!!out.asBanner;out.asNoDati=!items.some(it=>asRigheFatte(it.e,w,asWeekLog(st.logs,it.scId,w),it.oneRM).some(r=>r.ha));}
