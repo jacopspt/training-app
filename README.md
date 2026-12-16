@@ -8,6 +8,7 @@ Un unico file autonomo: **si apre con doppio click nel browser** (Chrome, Edge, 
 
 - **🏠 Dashboard** — scadenze dei programmi, compleanni, clienti attivi a colpo d'occhio
 - **📭 Non mandano i carichi** — in Dashboard, i clienti attivi da cui non arriva un codice JPT-CAR da 5/7/10/14 giorni (soglia a scelta): 💬 *Sollecita* apre WhatsApp col messaggio già scritto, ✓ *Ricevuti* li segna a mano se sono arrivati su carta. Ogni import nel Diario viene registrato sull'atleta, e la card in Clienti mostra «carichi: N gg fa»
+- **📋 Check-in settimanale** — nella scheda Atleta, in cima: peso, vita, fianchi, braccio, coscia, sonno/energia/piano rispettato (1-5 in un tocco), note e foto. Invio salva; il peso diventa il «peso attuale». *💬 Chiedi su WhatsApp* manda al cliente le domande già pronte; *📋 Incolla risposta* legge la sua risposta («Peso: 82,4», «Sonno (1-5): 4»…) e compila i campi da sola. Grafici di peso, circonferenze e benessere, storico con ✎ modifica. In Dashboard la card **Check-in settimanale** mette in rosso chi peggiora (sonno o energia ≤2 o in calo di 2 punti, peso contro l'obiettivo del piano alimentare, vita +1,5 cm) e in arancio chi non lo manda da 7/10/14 giorni. Dati in `cliente.checkin` (una riga a settimana, campo `fonte` per quelli che arriveranno dal cliente), foto in IndexedDB come i check fotografici
 - **⚡ Costruttore Split** — composizione rapida della suddivisione settimanale
 - **📄 Schede** — programmazione per settimana, serie con tipo (Fisso, Range, Max Rep, EMOM, Tempo, Test), TUT, recuperi, RPE, % 1RM, supersets, link YouTube, cardio
 - **📓 Diario** — registrazione di kg/ripetizioni/RPE effettivi con confronto sul pianificato
@@ -42,6 +43,7 @@ I dati vivono nel browser in cui si usa l'app: fare Export del backup periodicam
 - `strumenti/prova-rapido.mjs` — prova del piano rapido a template (crea, sostituisci, template, stampa, ricarica)
 - `strumenti/prova-clienti.mjs` — 12 controlli sulla card «Non mandano i carichi» (soglia, sollecito, segna ricevuti, import JPT-CAR)
 - `strumenti/prova-dati-vecchi.mjs` — apre i dati di una versione vecchia (stesso browser e backup esportato) nella nuova e controlla che ci siano tutti
+- `strumenti/prova-checkin.mjs` — 27 controlli sul check-in settimanale (card Dashboard, inserimento con Invio, incolla risposta, modifica, foto, backup senza check-in)
 - `strumenti/prova-funzioni.mjs` — 42 controlli sulle funzioni aggiunte (traduzione, date, tema, tracker volume, storico 1RM, scheda nuova dopo l'invio)
 - `pacchetto/` — materiale per l'installazione sul computer (LEGGIMI, script che creano l'icona sul Desktop per Windows e Mac, icone). Per ricostruire lo zip: copiare `JacopsPT.html` in `pacchetto/app/`
 - `test-stress.html` — versione autonoma del questionario stress, usabile a parte

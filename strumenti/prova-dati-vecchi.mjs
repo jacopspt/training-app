@@ -28,7 +28,7 @@ base.schedeSalvate = [{ id: "p1", nome: "Forza A vecchia", data: "01/10/2026", c
 base.logs = base.logs || {};
 base.clienteId = "c1";
 await p.close();
-const bl = await ctx.newPage(); await bl.goto("file:///tmp/old/blank.html");
+const bl = await ctx.newPage(); await bl.goto("file:///tmp/jpt-blank.html");
 await bl.evaluate(d => { localStorage.setItem("jpt_dc_v1", JSON.stringify(d)); localStorage.setItem("jpt_dc_v1_bak", JSON.stringify(d)); }, base); await bl.close();
 p = await apri(OLD);
 await p.click("button:has-text('Clienti')"); await p.waitForTimeout(800);
