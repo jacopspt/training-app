@@ -166,7 +166,8 @@ if (scar) { await scar.saveAs("/tmp/prova-cliente.html"); const cp = await ctx.n
   for (const lab of ["W3", "Sett. 3", "3"]) { const bt = cp.locator(`button:text-is('${lab}')`).first(); if (await bt.count()) { await bt.click(); await cp.waitForTimeout(400); break; } }
   const txtC = await cp.locator("body").innerText();
   esito("scheda cliente con settimana saltata si apre", ce.length === 0, ce.join(" | "));
-  if (txtC.includes("Riposo questa settimana")) console.log("  (vista W3: riposo mostrato)"); await cp.close(); }
+  if (txtC.includes("Riposo questa settimana")) console.log("  (vista W3: riposo mostrato)");
+  esito("tips nella scheda del cliente (W3)", txtC.includes("Tip W2: spingi coi talloni, pausa in alto")); await cp.close(); }
 else esito("scheda cliente scaricata", false);
 esito("i tips non fanno scattare regole", !(st.segnal.A[1].hip.tags||[]).length);
 esito("segnalazioni salvate", st.segnal && st.segnal.A && st.segnal.A[1] && st.segnal.A[1].panca.tags[0] === "rpe");
