@@ -32,6 +32,8 @@ const sc = { id: "A", nome: "Scheda A", nW: 4, cardio: [], esercizi: [
   es("squat", "Squat", "Gambe", [sett(3, { kg: "80", rip: "6" }), sett(3, { kg: "82.5", rip: "6" }), sett(3, { kg: "85", rip: "6" }), sett(3, { kg: "87.5", rip: "6" })]),
   es("curl", "Curl manubri", "Bicipiti", [sett(3, { kg: "12", tipo: "range", ripMin: "10", ripMax: "12" }), sett(3, { kg: "14", tipo: "range", ripMin: "10", ripMax: "12" }), sett(3, { kg: "14", tipo: "range", ripMin: "10", ripMax: "12" }), sett(3, { kg: "16", tipo: "range", ripMin: "10", ripMax: "12" })]),
   es("lento", "Lento avanti", "Spalle", [sett(3, { kg: "30", rip: "8" }), sett(3, { kg: "30", rip: "8" }), sett(3, { kg: "30", rip: "8" }), sett(3, { kg: "30", rip: "8" })]),
+  es("hip", "Hip thrust", "Glutei", [sett(3, { kg: "60", rip: "10" }), sett(3, { kg: "65", rip: "10" }), sett(3, { kg: "70", rip: "10" }), sett(3, { kg: "75", rip: "10" })]),
+  es("pulley", "Pulley", "Schiena", [sett(3, { kg: "40", rip: "10" }), sett(3, { kg: "42.5", rip: "10" }), sett(3, { kg: "45", rip: "10" }), sett(3, { kg: "47.5", rip: "10" })]),
   es("legcurl", "Leg curl", "Gambe", [sett(3, { kg: "35", rip: "10" }), sett(3, { kg: "35", rip: "10" }), sett(3, { kg: "35", rip: "10" }), sett(3, { kg: "35", rip: "10" })]),
 ] };
 const L = (esId, i, kg, rip, rpe) => ({ esId, serieIdx: i, kg, rip, rpe });
@@ -40,7 +42,9 @@ base.logs = { A: { 0: [
   L("panca", 0, "60", "8", "7"), L("panca", 1, "60", "8", "7"), L("panca", 2, "60", "8", "7.5"),
   L("rema", 0, "24", "10", "8"), L("rema", 1, "24", "10", "8.5"), L("rema", 2, "24", "9", "9"),
   L("press", 0, "100", "10", "5"), L("press", 1, "100", "10", "5.5"), L("press", 2, "100", "10", "6"),
-  L("squat", 0, "80", "6", "9"), L("squat", 1, "80", "5", "9.5"), L("squat", 2, "80", "4", "10"),
+  L("squat", 0, "80", "6", "8"), L("squat", 1, "80", "5", "8.5"), L("squat", 2, "80", "4", "8.5"),
+  L("hip", 0, "60", "10", "8.5"), L("hip", 1, "60", "10", "9"), L("hip", 2, "60", "10", "9.5"),
+  L("pulley", 0, "40", "10", "7"), L("pulley", 1, "40", "10", "7"), L("pulley", 2, "40", "10", "10"),
   L("curl", 0, "12", "12", "8"), L("curl", 1, "12", "11", "8"), L("curl", 2, "12", "10", "8.5"),
   L("lento", 0, "30", "8", "8"), L("lento", 1, "30", "8", "8"), L("lento", 2, "30", "8", "8"),
 ] } };
@@ -62,6 +66,9 @@ esito("Rematore: rimanda l'aumento (24)", (await card("Rematore manubrio").inner
 esito("Leg press: più del piano (110)", (await card("Leg press").innerText()).includes("Più del piano") && (await card("Leg press").innerText()).includes("Proposta: 3×10 @ 110kg"));
 esito("Squat: alleggerisci a 76", (await card("Squat").innerText()).includes("Alleggerisci") && (await card("Squat").innerText()).includes("@ 76kg"));
 esito("Curl: prima le rep (12)", (await card("Curl manubri").innerText()).includes("Prima le rep") && (await card("Curl manubri").innerText()).includes("@ 12kg"));
+esito("Hip thrust: RPE medio 9 → ripeti, spuntato", (await card("Hip thrust").innerText()).includes("Ripeti la settimana") && (await card("Hip thrust").innerText()).includes("RPE medio delle 3 serie 9 su 8") && await card("Hip thrust").locator("input[type=checkbox]").isChecked());
+esito("Pulley: una serie a 10 ma media 8 → segue il piano", (await card("Pulley").innerText()).includes("Segui il tuo piano"));
+esito("Diario: RPE medio accanto all'esercizio", (await p.locator("body").innerText()).includes("RPE medio 9 🔥"));
 esito("Leg curl: nessun dato", (await card("Leg curl").innerText()).includes("Nessun dato"));
 esito("spalla suggerita dall'anamnesi", t.includes("Trovato nell’anamnesi") && t.includes("spalla"));
 if (FOTO) await p.screenshot({ path: FOTO + "/1-proposte.png" });
@@ -94,6 +101,7 @@ await modal().locator("button:has-text('Applica')").click(); await p.waitForTime
 let st = await p.evaluate(() => JSON.parse(localStorage.getItem("jpt_dc_v1")));
 let A = st.schede[0];
 const ex = (id) => A.esercizi.find(e => e.id === id);
+esito("Hip thrust W2 = 60, W3 slitta a 65", ex("hip").settimane[1].serie[0].kg === "60" && ex("hip").settimane[2].serie[0].kg === "65");
 esito("Squat non toccato", ex("squat").settimane[1].serie[0].kg === "82.5");
 esito("Rematore W2 = 24", ex("rema").settimane[1].serie.every(s => s.kg === "24"));
 esito("Lento → Facepull, nota", ex("lento").nome === "Facepull" && ex("lento").note.includes("al posto di Lento avanti"));

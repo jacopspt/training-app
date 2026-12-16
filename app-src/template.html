@@ -3194,6 +3194,9 @@ function gsGenera(settimane,r){const base=settimane[0];if(!base)return settimane
 function gsSintesi(w){const s=w.serie[0];if(!s)return '—';const m=serieMode(s);const car=m==='kg'?(s.kg?s.kg+'kg':''):m==='pct'?(s.pct?s.pct+'%':''):(s.rm?s.rm+'RM':'');const rip=s.tipo==='range'?((s.ripMin||'')+'-'+(s.ripMax||'')):(s.rip||'');return w.serie.length+'×'+(rip||'—')+(car?' @ '+car:'')+(s.rpe?' RPE'+s.rpe:'');}
 // ---- 🧭 Assistente progressione Over 40: regole interne, gratis e offline. Propone, il coach decide ----
 // segnalazioni del coach (o del cliente) su un esercizio in una settimana: guidano l'assistente
+// RPE dell'esercizio = media delle serie fatte; «alto» se supera di almeno AS_RPE_SOGLIA la media dell'RPE previsto (8 se non scritto)
+const AS_RPE_SOGLIA=1;
+function asRpeMedie(righe){const f=righe.filter(x=>x.ha);const fa=f.map(x=>x.rpeF).filter(x=>!isNaN(x));const pr=righe.map(x=>x.rpeP).filter(x=>!isNaN(x));return {fatto:fa.length?fa.reduce((a,b)=>a+b,0)/fa.length:NaN,previsto:pr.length?pr.reduce((a,b)=>a+b,0)/pr.length:8,n:fa.length};}
 const AS_SEGN=[{k:'rpe',l:'RPE alto',ico:'🔥',c:'#dd6b1f'},{k:'dolore',l:'Dolore',ico:'🩹',c:'#c0392b'},{k:'carico',l:'Carico troppo alto',ico:'🏋',c:'#8e44ad'},{k:'recupero',l:'Recupero non ottimale',ico:'😴',c:'#2980b9'}];
 function asTagDaTesto(t){const x=asLow(t);const o=[];if(/rpe|fatic|dur[oa]|pesant|al limite|cedimento/.test(x))o.push('rpe');if(/dolor|male a|male al|fastid|fitta/.test(x))o.push('dolore');if(/troppo (alto|pesante)|carico alto|non ce l.?ha fatta|abbass/.test(x))o.push('carico');if(/recuper|stanc|dormit|sonno|esaust|stress/.test(x))o.push('recupero');return o;}
 function asSegn(segnal,scId,w,esId){const o=(((segnal||{})[scId]||{})[w]||{})[esId];return o&&typeof o==='object'?{tags:Array.isArray(o.tags)?o.tags:[],testo:o.testo||'',dolore:o.dolore||''}:{tags:[],testo:'',dolore:''};}
@@ -3264,7 +3267,10 @@ function asAnalizza(e,w,ctx){
     R.motivi.push('Il carico del nuovo esercizio si trova in seduta: RPE 6, movimento lento e senza dolore.');
     R.nuove=base().map(s=>Object.assign(s,{caricoMode:'kg',usePct:false,kg:'',pct:'',rm:'',rpe:'6',tut:s.tut||'3-1-1-0'}));return R;}
   // segnalazioni (bottoni o nota nel Diario): sono le tue regole e vengono prima dei numeri
-  const sg=ctx.segn||{tags:[],testo:''};const tags=Array.from(new Set(sg.tags.concat(asTagDaTesto(sg.testo))));R.segn=tags;
+  const sg=ctx.segn||{tags:[],testo:''};const tags=Array.from(new Set(sg.tags.concat(asTagDaTesto(sg.testo))));
+  const RM=asRpeMedie(righe);const f1r=v=>String(Math.round(v*10)/10).replace('.',',');R.rpeMedia=RM.fatto;
+  if(tags.indexOf('rpe')<0&&!isNaN(RM.fatto)&&RM.fatto>=RM.previsto+AS_RPE_SOGLIA){tags.push('rpe');R.rpeAuto=true;R.motivi.push('RPE medio delle '+RM.n+' serie '+f1r(RM.fatto)+' su '+f1r(RM.previsto)+' previsto: conta come «RPE alto».');}
+  R.segn=tags;
   const etich=tags.map(k=>{const l=(AS_SEGN.find(t=>t.k===k)||{l:k}).l;return k==='rpe'?l:l.toLowerCase();});
   if(tags.indexOf('carico')>=0){R.verd='abbassa';const pct=ctx.pct||10;R.pct=pct;
     const ref=(function(){const m=serieMode(plan.serie[0]||{});return m==='kg'?num(plan.serie[0].kg):m==='pct'?num(plan.serie[0].pct):NaN;})();
@@ -3312,9 +3318,9 @@ function asAnalizza(e,w,ctx){
   const f1=v=>String(Math.round(v*10)/10).replace('.',',');
   let rpePrima=NaN;if(w>0){const rp=asRigheFatte(e,w-1,ctx.arrPrima||[],oneRM).filter(x=>x.ha).map(x=>x.rpeF).filter(x=>!isNaN(x));rpePrima=asMedia(rp);}
   let target=lN;// di base: la tua progressione
-  if(missMax>=2||rpeM>=9.5||(!isNaN(rpeM)&&rpeM>=rpeT+1.5)){R.verd='scendi';target=isNaN(lBase)?NaN:(mode==='pct'?lBase-5:lBase-Math.max(step,asR(lBase*0.05)));
+  if(missMax>=2){R.verd='scendi';target=isNaN(lBase)?NaN:(mode==='pct'?lBase-5:lBase-Math.max(step,asR(lBase*0.05)));
     R.motivi.push((missMax>=2?('Ha mancato fino a '+missMax+' rep'):('RPE medio '+f1(rpeM)+' su '+f1(rpeT)+' previsto'))+': invece di salire come da piano'+pianoTxt+', un passo indietro. Over 40: meglio adesso che fermarsi dopo.');}
-  else if(missMax>=1||(!isNaN(rpeM)&&rpeM>rpeT+0.5)){R.verd='mantieni';target=lBase;
+  else if(missMax>=1){R.verd='mantieni';target=lBase;
     R.motivi.push((missMax>=1?'Gli è mancata 1 rep':'Più faticoso del previsto (RPE '+f1(rpeM)+' su '+f1(rpeT)+')')+': rimando l’aumento del piano'+pianoTxt+' e resta su '+(isNaN(lBase)?'questo carico':fmtL(lBase))+'.');}
   else if(isRange&&!allTop&&pianoSale){R.verd='reps';target=lBase;R.motivi.push('Non ha ancora chiuso il massimo delle rep su tutte le serie: prima le rep, poi il carico del piano'+pianoTxt+'.');}
   else if(!isNaN(rpeM)&&!isNaN(rpePrima)&&rpeM-rpePrima>=1&&pianoSale){R.verd='mantieni';target=lBase;R.motivi.push('RPE in salita rispetto a W'+w+' ('+f1(rpePrima)+' → '+f1(rpeM)+'): segnale di fatica, rimando l’aumento del piano'+pianoTxt+'.');}
@@ -5307,7 +5313,7 @@ table{width:100%;border-collapse:collapse;font-size:9px}th{background:#1e3a5f;co
     out.diarioSchede=st.schede.map(s=>{const c=completion(s,wi);const pcol=c.pct===100?'#27ae60':c.pct>50?'#e0900a':'#2980b9';
       return {title:s.nome+' — W'+(wi+1),fraction:c.comp+'/'+c.tot,pct:c.pct,pctLabel:c.pct+'%',pctColor:pcol,
         esercizi:s.esercizi.map(e=>{const col=GCOL[e.gruppo]||'#1e3a5f';const rm=get1RM(e);const stt=e.settimane[wi];const ss=ssLabelOf(e,s.esercizi);const vid=e.video||(st.videoDB||{})[e.nome]||'';
-          return {col,colHead:col+'14',colBar:col+'55',colBorder:col+'40',hasSS:ss.has,ssLabel:ss.label,gruppo:e.gruppo,nome:e.nome||'—',vid,hasVideo:!!vid,hasLoc:!!(st.exVideo||{})[e.nome],noteTxt:e.note?'— '+e.note:'',segSc:s.id,segW:wi,segE:e.id,segTxt:asSegn(st.segnal,s.id,wi,e.id).testo,segDol:asSegn(st.segnal,s.id,wi,e.id).dolore,segHasDol:asSegn(st.segnal,s.id,wi,e.id).tags.indexOf('dolore')>=0,segTags:AS_SEGN.map(t=>{const on=asSegn(st.segnal,s.id,wi,e.id).tags.indexOf(t.k)>=0;return {k:t.k,l:t.ico+' '+t.l,style:'padding:4px 9px;font-size:11px;border-radius:14px;cursor:pointer;font-weight:700;font-family:inherit;'+(on?'background:'+t.c+';color:#fff;border:1px solid '+t.c:'background:#fff;color:#6a7280;border:1px solid #d9dde3')};}),rmLabel:rm?'1RM '+Math.round(rm)+'kg':'',
+          return {col,colHead:col+'14',colBar:col+'55',colBorder:col+'40',hasSS:ss.has,ssLabel:ss.label,gruppo:e.gruppo,nome:e.nome||'—',vid,hasVideo:!!vid,hasLoc:!!(st.exVideo||{})[e.nome],noteTxt:e.note?'— '+e.note:'',segSc:s.id,segW:wi,segE:e.id,segTxt:asSegn(st.segnal,s.id,wi,e.id).testo,segDol:asSegn(st.segnal,s.id,wi,e.id).dolore,segHasDol:asSegn(st.segnal,s.id,wi,e.id).tags.indexOf('dolore')>=0,segTags:AS_SEGN.map(t=>{const on=asSegn(st.segnal,s.id,wi,e.id).tags.indexOf(t.k)>=0;return {k:t.k,l:t.ico+' '+t.l,style:'padding:4px 9px;font-size:11px;border-radius:14px;cursor:pointer;font-weight:700;font-family:inherit;'+(on?'background:'+t.c+';color:#fff;border:1px solid '+t.c:'background:#fff;color:#6a7280;border:1px solid #d9dde3')};}),rmLabel:(function(){const RM=asRpeMedie(asRigheFatte(e,wi,asWeekLog(st.logs,s.id,wi),rm));return (isNaN(RM.fatto)?'':'RPE medio '+String(Math.round(RM.fatto*10)/10).replace('.',',')+(RM.fatto>=RM.previsto+AS_RPE_SOGLIA?' 🔥':'')+(rm?'  ·  ':''));})()+(rm?'1RM '+Math.round(rm)+'kg':''),
             rows:(stt?stt.serie:[]).map((s2,si)=>{const cTxt=planLoadTxt(s2,rm);const log=this.getLog(s.id,wi,e.id,si);const eq=serieKg(s2,rm);const dlt=(log.kg&&eq)?Math.round((num(log.kg)-eq)*10)/10:null;
               return {sc:s.id,w:wi,e:e.id,i:si,label:'S'+(si+1),tipo:TIPI_L[s2.tipo]||'—',rec:s2.rec,planRpe:s2.rpe||'—',planRpeColor:rpeCol(s2.rpe),planned:cTxt+(ripStr(s2)?' '+ripStr(s2):'')+(s2.tut?' · TUT '+s2.tut:''),
                 kg:log.kg||'',rip:log.rip||'',rpe:log.rpe||'',effRpeColor:rpeCol(log.rpe),zebra:si%2?'#fafbfc':'#fff',delta:dlt==null?'—':(dlt>=0?'+'+dlt:''+dlt),deltaColor:dlt==null?'#9aa0a8':dlt>=0?'#27ae60':'#c0392b'};
