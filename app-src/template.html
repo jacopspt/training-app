@@ -438,7 +438,7 @@ html.jpt-dark img,html.jpt-dark video,html.jpt-dark iframe,html.jpt-dark canvas{
       <div>
         <div style="font-family:'Barlow Condensed';font-weight:800;font-size:23px;letter-spacing:.01em;line-height:.95"><span style="color:#1e3a5f">JACOPS</span><span style="color:#d4a017">PT</span></div>
         <div style="font-size:9.5px;font-weight:800;letter-spacing:.2em;color:#6a8a7a;margin-top:2px">OVER 40 FITNESS</div>
-        <div title="Versione dell'app: se non vedi questa data stai usando una copia vecchia" style="font-size:9px;font-weight:700;color:#9aa0a8;margin-top:2px">versione 16 dic 2026</div>
+        <div title="Versione dell'app: se non vedi questa data stai usando una copia vecchia" style="font-size:9px;font-weight:700;color:#9aa0a8;margin-top:2px">versione 17 dic 2026</div>
       </div>
     </div>
     <div style="flex:1"></div>
@@ -636,6 +636,36 @@ Distensioni Smith" style="flex:1;min-width:200px;min-height:62px;resize:vertical
             </div>
           </sc-for>
         </div>
+      </div>
+    </div>
+    <div style="background:#fff;border:1px solid #e6e9ee;border-left:4px solid #229ed9;border-radius:12px;padding:16px 18px;margin-bottom:12px">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+        <div style="flex:1;min-width:220px"><div style="font-family:'Barlow Condensed';font-weight:800;font-size:18px;color:#1e3a5f">🤖 Da Telegram</div>
+        <div style="font-size:11.5px;color:#9aa0a8">{{ tgSub }}</div></div>
+        <sc-if value="{{ tgAttivo }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ onTgControlla }}" style="background:#229ed9;border:1px solid #229ed9;color:#fff;border-radius:8px;padding:6px 11px;font-weight:800;font-size:11.5px;cursor:pointer">🔄 Controlla ora</button></sc-if>
+        <button sc-camel-on-click="{{ onTgCollega }}" title="Collega (o ricollega) il tuo bot Telegram: si apre Telegram, premi AVVIA" style="background:#fff;border:1px solid #d9dde3;color:#1e3a5f;border-radius:8px;padding:6px 9px;font-weight:700;font-size:11.5px;cursor:pointer">🤖 Collega Telegram</button>
+      </div>
+      <sc-if value="{{ tgEmpty }}" hint-placeholder-val="{{ false }}"><div style="background:#fafbfc;border:1px dashed #d9dde3;border-radius:10px;padding:12px;text-align:center;font-size:12.5px;color:#9aa0a8">{{ tgVuoto }}</div></sc-if>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,470px),1fr));gap:8px">
+        <sc-for list="{{ tgDash }}" as="m" hint-placeholder-count="1">
+          <div class="jpt-tg" style="border:1px solid #eceef2;border-left:4px solid #229ed9;border-radius:10px;padding:9px 11px;background:#f5fafd">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <div style="flex:1;min-width:0"><div style="font-size:13.5px;font-weight:800;color:#1c2127">{{ m.titolo }}</div><div style="font-size:11px;color:#6a7280">{{ m.ora }}</div></div>
+              <sc-if value="{{ m.needCli }}" hint-placeholder-val="{{ false }}"><sc-raw-select value="{{ m.cliVal }}" sc-camel-on-change="{{ onTgCli }}" data-id="{{ m.id }}" style="font-size:11.5px;font-weight:700;color:#1e3a5f;background:#fff;border:1px solid #dfe3e9;border-radius:7px;padding:4px 7px;cursor:pointer"><sc-for list="{{ m.cliOpts }}" as="o" hint-placeholder-count="1"><option value="{{ o.k }}">{{ o.label }}</option></sc-for></sc-raw-select></sc-if>
+              <sc-if value="{{ m.hasSett }}" hint-placeholder-val="{{ false }}"><sc-raw-select value="{{ m.settVal }}" sc-camel-on-change="{{ onTgSett }}" data-id="{{ m.id }}" title="Settimana del Diario dove vanno le sensazioni" style="font-size:11.5px;font-weight:800;color:#1e3a5f;background:#fff;border:1px solid #dfe3e9;border-radius:7px;padding:4px 7px;cursor:pointer"><sc-for list="{{ m.settOpts }}" as="o" hint-placeholder-count="1"><option value="{{ o.k }}">{{ o.label }}</option></sc-for></sc-raw-select></sc-if>
+              <button sc-camel-on-click="{{ onTgApplica }}" data-id="{{ m.id }}" style="background:#1e3a5f;border:1px solid #1e3a5f;color:#fff;border-radius:8px;padding:6px 11px;font-weight:800;font-size:11.5px;cursor:pointer">✓ Applica</button>
+              <button sc-camel-on-click="{{ onTgScarta }}" data-id="{{ m.id }}" title="Scarta il messaggio" style="background:#fff;border:1px solid #d9dde3;color:#6a7280;border-radius:8px;padding:6px 9px;font-weight:700;font-size:11.5px;cursor:pointer">✕</button>
+            </div>
+            <div style="font-size:11.5px;color:#6a7280;font-style:italic;margin-top:4px">{{ m.testo }}</div>
+            <div style="display:flex;flex-direction:column;gap:3px;margin-top:6px">
+              <sc-for list="{{ m.righe }}" as="r" hint-placeholder-count="2">
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px"><span style="font-weight:800;color:{{ r.col }}">{{ r.t }}</span><span style="color:#9aa0a8;font-size:11px">{{ r.dove }}</span>
+                <sc-if value="{{ r.hasSel }}" hint-placeholder-val="{{ false }}"><sc-raw-select value="{{ r.val }}" sc-camel-on-change="{{ onTgEs }}" data-id="{{ m.id }}" data-i="{{ r.i }}" style="font-size:11px;font-weight:700;color:#9a6a08;background:#fff8e6;border:1px solid #f0d58a;border-radius:7px;padding:3px 6px;cursor:pointer"><sc-for list="{{ r.opts }}" as="o" hint-placeholder-count="1"><option value="{{ o.k }}">{{ o.label }}</option></sc-for></sc-raw-select></sc-if></div>
+              </sc-for>
+            </div>
+            <sc-if value="{{ m.hasAvviso }}" hint-placeholder-val="{{ false }}"><div style="font-size:11px;color:#9a6a08;margin-top:5px">⚠ {{ m.avviso }}</div></sc-if>
+          </div>
+        </sc-for>
       </div>
     </div>
     <div style="background:#fff;border:1px solid #e6e9ee;border-left:4px solid #27ae60;border-radius:12px;padding:16px 18px;margin-bottom:12px">
@@ -3382,6 +3412,10 @@ function gsGenera(settimane,r){const base=settimane[0];if(!base)return settimane
   k++;return {serie:base.serie.map(sr=>gsProgSerie(sr,k,r))};});}
 function gsSintesi(w){const s=w.serie[0];if(!s)return '—';const m=serieMode(s);const car=m==='kg'?(s.kg?s.kg+'kg':''):m==='pct'?(s.pct?s.pct+'%':''):(s.rm?s.rm+'RM':'');const rip=s.tipo==='range'?((s.ripMin||'')+'-'+(s.ripMax||'')):(s.rip||'');return w.serie.length+'×'+(rip||'—')+(car?' @ '+car:'')+(s.rpe?' RPE'+s.rpe:'');}
 // ---- 🧭 Assistente progressione Over 40: regole interne, gratis e offline. Propone, il coach decide ----
+// bot Telegram: confronto nomi senza accenti e descrizione breve di una voce
+function tgLow(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();}
+function tgDesc(v){const b=[];const vg=n=>String(n).replace('.',',');if(v.rpe!=null)b.push('RPE '+vg(v.rpe));if(v.rpeAlto)b.push('RPE alto');if(v.dolore!=null)b.push('dolore'+(v.dolore!==''?' '+v.dolore+'/10':''));if(v.carico)b.push('carico troppo alto');if(!b.length&&!v.soloNome)b.push(v.testo);return b.join(', ');}
+const TG_CAMPI={peso:['⚖️ Peso',' kg'],vita:['📏 Vita',' cm'],fianchi:['📏 Fianchi',' cm'],braccio:['📏 Braccio',' cm'],coscia:['📏 Coscia',' cm'],sonno:['😴 Sonno','/5'],energia:['⚡ Energia','/5'],piano:['🎯 Piano','/5']};
 // segnalazioni del coach (o del cliente) su un esercizio in una settimana: guidano l'assistente
 // RPE dell'esercizio = media delle serie fatte; «alto» se supera di almeno AS_RPE_SOGLIA la media dell'RPE previsto (8 se non scritto)
 const AS_RPE_SOGLIA=1;
@@ -3633,7 +3667,7 @@ function jptStatoVuoto(){
       volView:'confronto',cmpSel:{},cmpGroup:'all',
       nutriDay:0,nutriView:'piano',nutriTpls:[],promptOpen:false,genLoading:false,genErr:'',genProgress:null,genPromptCopy:'',
       tests:{},testTab:'extra',monit:{},monitPaste:'',
-      maxTests:{},mxForm:{data:'',es:'',gruppo:'Petto',tipo:'indiretto',kg:'',rip:'5'},mxFilter:'',rm1Sel:null,coachWa:'',online:{url:'',chiave:''},arriviOnline:{},onlineInfo:'',progInviato:null,progInArchivio:false,theme:'light',trackOpen:true,trackScope:'tutte',regolaGen:Object.assign({},REGOLA_GEN),gs:null,segnal:{}};
+      maxTests:{},mxForm:{data:'',es:'',gruppo:'Petto',tipo:'indiretto',kg:'',rip:'5'},mxFilter:'',rm1Sel:null,coachWa:'',online:{url:'',chiave:''},arriviOnline:{},onlineInfo:'',progInviato:null,progInArchivio:false,theme:'light',trackOpen:true,trackScope:'tutte',regolaGen:Object.assign({},REGOLA_GEN),gs:null,segnal:{},tgCoda:[],tgInfo:{attivo:false,ultimo:0,bot:'',collegato:false}};
     def.activeId=def.schede[0].id;def.clienteId=def.clienti[0].id;
     // Persistenza completa: clienti, schede di lavoro, log, note, storico programmi salvati, progressioni, modelli e DB esercizi restano in memoria.
   return def;
@@ -3669,6 +3703,8 @@ function jptApplica(p,def){
       if(p.genDefaults&&typeof p.genDefaults==='object')m.genDefaults=Object.assign({accPct:'10'},p.genDefaults);
       if(p.regolaGen&&typeof p.regolaGen==='object')m.regolaGen=Object.assign({},REGOLA_GEN,p.regolaGen);
       if(p.segnal&&typeof p.segnal==='object')m.segnal=p.segnal;
+      if(Array.isArray(p.tgCoda))m.tgCoda=p.tgCoda.filter(x=>x&&x.id&&Array.isArray(x.voci));
+      if(p.tgInfo&&typeof p.tgInfo==='object')m.tgInfo={attivo:!!p.tgInfo.attivo,ultimo:Number(p.tgInfo.ultimo)||0,bot:String(p.tgInfo.bot||''),collegato:!!p.tgInfo.collegato};
   return m;
 }
 
@@ -3872,7 +3908,7 @@ class Component extends DCLogic {
   // 🧭 Assistente progressione Over 40
   onAsOpen=()=>{const st=this.state;const ha=(w)=>st.schede.some(s=>asWeekLog(st.logs,s.id,w).some(l=>l&&(l.kg||l.rip||l.rpe))||Object.keys((((st.segnal||{})[s.id]||{})[w])||{}).length>0);let w=st.settimana||0;
     if(!ha(w)){let best=-1;st.schede.forEach(s=>Object.keys(st.logs[s.id]||{}).forEach(k=>{if(ha(+k)&&+k>best)best=+k;}));if(best>=0)w=best;}
-    const nota=asLow(st.noteSessione[w]||'');let rec=/stanc|dormit[oa] male|poco sonno|stress|esaust|influenz|malat|febbre/.test(nota)?'medio':'buono';let fonte=rec!=='buono'?'note':'';
+    const nota=asLow(st.noteSessione[w]||'');let rec=/recupero (scarso|pessimo|basso|insufficiente|non ottimale)/.test(nota)?'scarso':/stanc|dormit[oa] male|poco sonno|stress|esaust|influenz|malat|febbre|recupero (cos[iì] cos[iì]|medio)/.test(nota)?'medio':'buono';let fonte=rec!=='buono'?'note':'';
     const cli=this.activeCli();const ci=((cli&&cli.checkin)||[]).filter(r=>r&&r.data).slice().sort((a,b)=>String(a.data)<String(b.data)?-1:1);const ult=ci[ci.length-1];
     if(ult){const v=[num(ult.sonno),num(ult.energia)].filter(x=>!isNaN(x));if(v.length){const m=Math.min.apply(null,v);const r2=m<=2?'scarso':m<=3?'medio':'buono';if(r2!=='buono'&&(rec==='buono'||r2==='scarso')){rec=r2;fonte='checkin';}}}
     this.setState({as:{w,sel:{},alt:{},recupero:rec,recAuto:rec!=='buono',recFonte:fonte,prop:true}});};
@@ -4316,7 +4352,7 @@ class Component extends DCLogic {
     this.setState({qd:null});this._toast('📅 Data inserita · '+this._qdIt(q.val));};
 
   // io
-  onExport=()=>{const{theme,progInviato,saveModal,progEditor,pd,panel,saveSel,dbDraft,tab,activeId,settimana,volMode,selGroup,_pt,...rest}=this.state;const data={schede:rest.schede,logs:rest.logs,cardioLogs:rest.cardioLogs,cartella:rest.cartella,schedeSalvate:rest.schedeSalvate,noteSessione:rest.noteSessione,esDB:rest.esDB,videoDB:rest.videoDB,exVideo:rest.exVideo,clienti:rest.clienti,tests:rest.tests,maxTests:rest.maxTests,monit:rest.monit,benvFrase:rest.benvFrase,benvPtr:rest.benvPtr,checks:rest.checks,splitModels:rest.splitModels,genDefaults:rest.genDefaults,online:rest.online,segnal:rest.segnal,nutriTpls:rest.nutriTpls,regolaGen:rest.regolaGen};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='jacopspt_'+new Date().toISOString().slice(0,10)+'.json';a.click();};
+  onExport=()=>{const{theme,progInviato,saveModal,progEditor,pd,panel,saveSel,dbDraft,tab,activeId,settimana,volMode,selGroup,_pt,...rest}=this.state;const data={schede:rest.schede,logs:rest.logs,cardioLogs:rest.cardioLogs,cartella:rest.cartella,schedeSalvate:rest.schedeSalvate,noteSessione:rest.noteSessione,esDB:rest.esDB,videoDB:rest.videoDB,exVideo:rest.exVideo,clienti:rest.clienti,tests:rest.tests,maxTests:rest.maxTests,monit:rest.monit,benvFrase:rest.benvFrase,benvPtr:rest.benvPtr,checks:rest.checks,splitModels:rest.splitModels,genDefaults:rest.genDefaults,online:rest.online,segnal:rest.segnal,nutriTpls:rest.nutriTpls,regolaGen:rest.regolaGen,tgCoda:rest.tgCoda,tgInfo:rest.tgInfo};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='jacopspt_'+new Date().toISOString().slice(0,10)+'.json';a.click();};
   _verificaSalvataggio(){
     const ok=this.persist();
     if(!ok){
@@ -4333,7 +4369,7 @@ class Component extends DCLogic {
     const riepilogo='Vuoi ripristinare questo backup?\n\n• '+nCli+' atleti\n• '+nProg+' progressioni\n• '+nSalv+' schede salvate\n• '+nSch+' schede di lavoro\n• '+nDB+' esercizi in archivio\n\nI dati attuali verranno sostituiti con quelli del file.';
     if(!confirm(riepilogo)){e.target.value='';return;}
     const upd={};if(d.schede){upd.schede=d.schede;upd.activeId=d.schede[0]&&d.schede[0].id;}if(d.logs)upd.logs=d.logs;if(d.cardioLogs)upd.cardioLogs=d.cardioLogs;if(d.cartella)upd.cartella=d.cartella;if(d.schedeSalvate)upd.schedeSalvate=d.schedeSalvate;if(d.noteSessione)upd.noteSessione=d.noteSessione;if(d.esDB)upd.esDB=d.esDB;if(d.videoDB&&typeof d.videoDB==='object')upd.videoDB=d.videoDB;if(d.exVideo&&typeof d.exVideo==='object')upd.exVideo=d.exVideo;if(d.tests&&typeof d.tests==='object')upd.tests=d.tests;if(d.maxTests&&typeof d.maxTests==='object')upd.maxTests=d.maxTests;if(d.monit&&typeof d.monit==='object')upd.monit=d.monit;if(Array.isArray(d.clienti)&&d.clienti.length){upd.clienti=d.clienti.map(c=>Object.assign(makeCliente(),c,{id:c.id||uid()}));upd.clienteId=upd.clienti[0].id;}
-    if(d.benvFrase&&typeof d.benvFrase==='object')upd.benvFrase=d.benvFrase;if(d.segnal&&typeof d.segnal==='object')upd.segnal=d.segnal;if(Array.isArray(d.nutriTpls))upd.nutriTpls=d.nutriTpls.filter(t=>t&&t.id&&t.dati&&typeof t.dati==='object');if(d.regolaGen&&typeof d.regolaGen==='object')upd.regolaGen=Object.assign({},REGOLA_GEN,d.regolaGen);if(d.checks&&typeof d.checks==='object')upd.checks=d.checks;if(Array.isArray(d.splitModels))upd.splitModels=d.splitModels.filter(md=>md&&Array.isArray(md.sessioni));if(d.genDefaults&&typeof d.genDefaults==='object')upd.genDefaults=Object.assign({accPct:'10'},d.genDefaults);if(typeof d.benvPtr==='number')upd.benvPtr=d.benvPtr;if(d.online&&typeof d.online==='object'&&d.online.chiave)upd.online={url:String(d.online.url||''),chiave:String(d.online.chiave||'')};
+    if(d.benvFrase&&typeof d.benvFrase==='object')upd.benvFrase=d.benvFrase;if(d.segnal&&typeof d.segnal==='object')upd.segnal=d.segnal;if(Array.isArray(d.nutriTpls))upd.nutriTpls=d.nutriTpls.filter(t=>t&&t.id&&t.dati&&typeof t.dati==='object');if(d.regolaGen&&typeof d.regolaGen==='object')upd.regolaGen=Object.assign({},REGOLA_GEN,d.regolaGen);if(d.checks&&typeof d.checks==='object')upd.checks=d.checks;if(Array.isArray(d.splitModels))upd.splitModels=d.splitModels.filter(md=>md&&Array.isArray(md.sessioni));if(d.genDefaults&&typeof d.genDefaults==='object')upd.genDefaults=Object.assign({accPct:'10'},d.genDefaults);if(typeof d.benvPtr==='number')upd.benvPtr=d.benvPtr;if(d.online&&typeof d.online==='object'&&d.online.chiave)upd.online={url:String(d.online.url||''),chiave:String(d.online.chiave||'')};if(Array.isArray(d.tgCoda))upd.tgCoda=d.tgCoda.filter(x=>x&&x.id&&Array.isArray(x.voci));if(d.tgInfo&&typeof d.tgInfo==='object')upd.tgInfo={attivo:!!d.tgInfo.attivo,ultimo:Number(d.tgInfo.ultimo)||0,bot:String(d.tgInfo.bot||''),collegato:!!d.tgInfo.collegato};
     this.setState(upd,()=>{try{this._verificaSalvataggio();}catch(e2){}});this._toast('✓ Ripristinato: '+nCli+' atleti · '+nProg+' progressioni · '+nSalv+' schede salvate');e.target.value='';}catch(err){alert('File non valido o danneggiato. Scegli un file jacopspt_….json esportato dall\'app.');e.target.value='';}};r.readAsText(f);};
 
   // ---- app per il cliente online (link + carichi che arrivano da soli) ----
@@ -4362,7 +4398,7 @@ class Component extends DCLogic {
     const num=waNum(cli.anag.telefono);const nm=cli.anag.nome||'';
     const testo='Ciao '+nm+'! 💪 Ecco la tua scheda: '+link+'\n\nAprila dal telefono, salvala tra i preferiti e segna kg e ripetizioni dopo ogni allenamento: io li ricevo da solo, non devi mandarmi niente. Jacops – Over 40 Fitness';
     if(confirm('✓ Link pronto e copiato:\n'+link+'\n\nVuoi mandarlo adesso a '+cliLabel(cli)+' su WhatsApp?'))window.open('https://wa.me/'+(num||'')+'?text='+encodeURIComponent(testo),'_blank');};
-  controllaOnline=async(silenzio)=>{const url=this._onUrl();const chiave=(this.state.online||{}).chiave;
+  controllaOnline=async(silenzio)=>{this._tgRitira(true);const url=this._onUrl();const chiave=(this.state.online||{}).chiave;
     const cl=(this.state.clienti||[]).filter(c=>c.online&&c.online.t);
     if(!url||!chiave||!cl.length){if(!silenzio)this._toast(cl.length?'Prima crea un link con 🌐 Link cliente':'Nessun cliente ha ancora il link online: crealo con 🌐 Link cliente nella scheda');return;}
     let j;try{j=await this._onPost('/api/ricevi',{chiave,t:cl.map(c=>c.online.t)});}
@@ -4375,6 +4411,87 @@ class Component extends DCLogic {
   onImportaOnline=(e)=>{const id=e.currentTarget.dataset.id;const a=(this.state.arriviOnline||{})[id];if(!a)return;
     const d=Object.assign({},a.d,{clienteId:id,settimana:settimaneRisposta(a.d)});
     this.setState(st=>{const ar=Object.assign({},st.arriviOnline);delete ar[id];return {arriviOnline:ar,clienti:st.clienti.map(c=>c.id===id?Object.assign({},c,{online:Object.assign({},c.online,{importato:a.d.mod||Date.now()})}):c)};},()=>this._mergeRisposta(d));};
+  // ── bot Telegram: il coach scrive peso e sensazioni, qui li controlla e li applica ──
+  _tgRubrica(){const st=this.state;const L=(st.clienti||[]).map(c=>{const nomi={};const add=n=>{n=String(n||'').trim();if(n)nomi[n.toLowerCase()]=n;};
+      if(c.id===st.clienteId)(st.schede||[]).forEach(s=>(s.esercizi||[]).forEach(e=>add(e.nome)));
+      (st.schedeSalvate||[]).filter(sv=>sv.clienteId===c.id).forEach(sv=>(sv.schede||[]).forEach(s=>(s.esercizi||[]).forEach(e=>add(e.nome))));
+      return {id:c.id,nome:(c.anag&&c.anag.nome)||'',cognome:(c.anag&&c.anag.cognome)||'',esercizi:Object.keys(nomi).map(k=>nomi[k]).slice(0,120)};}).filter(c=>c.nome||c.cognome);
+    return {clienti:L};}
+  onTgCollega=async()=>{let url=this._onUrl();if(!url)url=this._chiediUrl();if(!url)return;const chiave=this._onChiave();
+    this._toast('🤖 Collego il bot Telegram…');let j;
+    try{j=await this._onPost('/api/tgcoach',{chiave,azione:'collega',rubrica:this._tgRubrica()});}
+    catch(e){
+      if(e.message==='token-mancante')alert('Su Vercel manca il token del bot.\n\n1. Su Telegram crea il bot con @BotFather (/newbot) e copia il token\n2. Su Vercel apri il progetto → Settings → Environment Variables\n3. Nome: TELEGRAM_BOT_TOKEN · Valore: il token → Save\n4. Deployments → ⋯ → Redeploy\n\nPoi premi di nuovo «🤖 Collega Telegram».');
+      else if(e.stato===403)alert('Il sito non riconosce questo computer (chiave diversa).\n\nRipristina un backup fatto dopo aver creato il primo link cliente, oppure chiedi aiuto a Claude.');
+      else if(e.stato===503)alert('Il sito è raggiungibile ma l\'archivio online non è ancora attivo.\n\nSu Vercel apri il progetto → Storage → collega un database Upstash Redis (gratis), poi Redeploy e riprova.');
+      else alert('Non riesco a collegare il bot ('+e.message+').\n\nControlla la connessione e l\'indirizzo del sito: '+url);
+      return;}
+    this.setState(st=>({tgInfo:Object.assign({},st.tgInfo,{attivo:true,bot:j.bot||''})}));
+    const w=window.open(j.link,'_blank');
+    alert((w?'Si è aperto Telegram':'Apri questo link sul telefono o su Telegram')+':\n'+j.link+'\n\nPremi «AVVIA» (Start) nella chat con @'+j.bot+'. Il link vale 15 minuti.\n\nDa quel momento il bot accetta solo i tuoi messaggi.');
+    setTimeout(()=>this._tgRitira(true),20000);};
+  _tgRitira=async(silenzio)=>{const st=this.state;const info=st.tgInfo||{};const url=this._onUrl();const chiave=(st.online||{}).chiave;
+    if(!info.attivo||!url||!chiave)return;
+    let j;try{j=await this._onPost('/api/tgcoach',{chiave,azione:'ritira',dopo:info.ultimo||0,rubrica:this._tgRubrica()});}
+    catch(e){if(!silenzio)this._toast('Telegram: controllo non riuscito ('+e.message+')');return;}
+    const ann={};(j.annullati||[]).forEach(x=>{ann[x]=true;});
+    const nuovi=(j.msgs||[]).filter(m=>m&&m.id&&!ann[m.id]).map(m=>({id:m.id,ts:m.ts||Date.now(),testo:String(m.testo||''),cid:(m.cliente&&m.cliente.id)||'',settimana:m.settimana||null,voci:Array.isArray(m.voci)?m.voci:[]}));
+    const max=(j.msgs||[]).reduce((a,m)=>Math.max(a,m.id||0),info.ultimo||0);
+    this.setState(s2=>{const gia={};(s2.tgCoda||[]).forEach(m=>{gia[m.id]=true;});
+      const coda=(s2.tgCoda||[]).filter(m=>!ann[m.id]).concat(nuovi.filter(m=>!gia[m.id])).slice(-100);
+      return {tgCoda:coda,tgInfo:Object.assign({},s2.tgInfo,{ultimo:max,collegato:!!j.collegato})};});
+    if(!silenzio||nuovi.length)this._toast(nuovi.length?('🤖 '+nuovi.length+(nuovi.length===1?' messaggio':' messaggi')+' da Telegram da controllare in Dashboard'):(j.collegato?'Telegram: nessun messaggio nuovo':'Telegram non ancora collegato: premi AVVIA nella chat del bot'));};
+  onTgControlla=()=>this._tgRitira(false);
+  _tgMsg(id){return (this.state.tgCoda||[]).find(m=>String(m.id)===String(id));}
+  _tgSet(id,fn){this.setState(st=>({tgCoda:(st.tgCoda||[]).map(m=>String(m.id)===String(id)?fn(clone(m)):m)}));}
+  onTgCli=(e)=>{const id=e.currentTarget.dataset.id;const v=e.target.value;this._tgSet(id,m=>Object.assign(m,{cid:v}));};
+  onTgSett=(e)=>{const id=e.currentTarget.dataset.id;const v=e.target.value;this._tgSet(id,m=>Object.assign(m,{w:v===''?null:+v}));};
+  onTgEs=(e)=>{const id=e.currentTarget.dataset.id;const i=+e.currentTarget.dataset.i;const v=e.target.value;this._tgSet(id,m=>{if(m.voci[i])m.voci[i].scelto=v;return m;});};
+  onTgScarta=(e)=>{const id=e.currentTarget.dataset.id;const prima=this.state.tgCoda;this.setState(st=>({tgCoda:(st.tgCoda||[]).filter(m=>String(m.id)!==String(id))}),()=>this._toast('Messaggio scartato',()=>this.setState({tgCoda:prima})));};
+  // settimana proposta: quella scelta, o quella scritta nel messaggio, o l'ultima con dati nel Diario
+  _tgWeek(m){const st=this.state;if(m.w!=null&&!isNaN(m.w))return m.w;if(m.settimana)return Math.max(0,m.settimana-1);
+    const ha=(w)=>(st.schede||[]).some(s=>asWeekLog(st.logs,s.id,w).some(l=>l&&(l.kg||l.rip||l.rpe)));let w=st.settimana||0;
+    if(!ha(w)){let best=-1;(st.schede||[]).forEach(s=>Object.keys((st.logs||{})[s.id]||{}).forEach(k=>{if(ha(+k)&&+k>best)best=+k;}));if(best>=0)w=best;}return w;}
+  _tgTrovaEs(nome){const n=tgLow(nome);if(!n)return null;let out=null;
+    (this.state.schede||[]).forEach(s=>(s.esercizi||[]).forEach(e=>{if(!out&&tgLow(e.nome)===n)out={s,e};}));
+    if(!out)(this.state.schede||[]).forEach(s=>(s.esercizi||[]).forEach(e=>{const x=tgLow(e.nome);if(!out&&x&&(x.indexOf(n)===0||n.indexOf(x)===0))out={s,e};}));
+    return out;}
+  onTgApplica=(e)=>{const id=e.currentTarget.dataset.id;const m=this._tgMsg(id);if(!m)return;const st=this.state;
+    const cli=(st.clienti||[]).find(c=>c.id===m.cid);if(!cli){this._toast('Scegli prima il cliente del messaggio');return;}
+    const mis=m.voci.filter(v=>v.tipo==='misura');const sens=m.voci.filter(v=>v.tipo!=='misura');
+    if(m.voci.some(v=>v.tipo==='esercizio'&&!v.esercizio&&!v.scelto)){this._toast('Scegli prima l\u2019esercizio dove vedi ❓');return;}
+    let faiSens=sens.length>0;
+    if(faiSens&&(st.clienteId!==cli.id||!(st.schede||[]).some(s=>s.esercizi.some(x=>x.nome)))){
+      if(!mis.length){alert('Le sensazioni di '+cliLabel(cli)+' vanno nel Diario del suo programma, ma adesso è aperto quello di '+cliLabel(this.activeCli())+'.\n\nApri il programma di '+cliLabel(cli)+' (📁 Salvate → Carica) e poi premi di nuovo «Applica».');return;}
+      if(!confirm('Adesso è aperto il programma di '+cliLabel(this.activeCli())+', non di '+cliLabel(cli)+'.\n\nOK = metto solo peso/misure nel check-in e tengo le sensazioni in attesa (le applichi dopo aver aperto il suo programma)\nAnnulla = non faccio niente'))return;
+      faiSens=false;}
+    const w=this._tgWeek(m);const prima={clienti:st.clienti,segnal:st.segnal,noteSessione:st.noteSessione,tgCoda:st.tgCoda};
+    const fatti=[];
+    this.setState(s2=>{const upd={};
+      if(mis.length){const arr=s2.clienti.slice();const i=arr.findIndex(c=>c.id===cli.id);const c=clone(arr[i]);let L=(c.checkin||[]).slice();
+        const data=ciIso(new Date(m.ts));const iD=L.findIndex(r=>r.data===data);const riga=iD>=0?Object.assign({},L[iD]):{id:uid(),data,fonte:'telegram',foto:[]};
+        mis.forEach(v=>{riga[v.campo]=String(v.val).replace('.',',');});if(iD>=0)L[iD]=riga;else L.push(riga);
+        L=L.sort((a,b)=>ciDate(a.data)-ciDate(b.data)).slice(-160);c.checkin=L;
+        const ult=L[L.length-1];if(ult&&ciNum(ult.peso)!=null)c.antro=Object.assign({},c.antro,{pesoAttuale:String(ult.peso)});
+        arr[i]=c;upd.clienti=arr;fatti.push(mis.length===1&&mis[0].campo==='peso'?'peso nel check-in':'misure nel check-in');}
+      if(faiSens){const sg=clone(s2.segnal||{});const note=[];let nEs=0;
+        sens.forEach(v=>{
+          if(v.tipo==='esercizio'){const dove=this._tgTrovaEs(v.scelto||v.esercizio);const desc=tgDesc(v);
+            if(!dove){note.push((v.scelto||v.esercizio||v.citato)+(desc?': '+desc:''));return;}
+            const b=sg[dove.s.id]=sg[dove.s.id]||{};const ww=b[w]=b[w]||{};const cur=asSegn(sg,dove.s.id,w,dove.e.id);const tags=cur.tags.slice();const ad=k=>{if(tags.indexOf(k)<0)tags.push(k);};
+            let alto=!!v.rpeAlto;if(v.rpe!=null){const RM=asRpeMedie(asRigheFatte(dove.e,w,asWeekLog(s2.logs,dove.s.id,w),null));if(v.rpe>=RM.previsto+AS_RPE_SOGLIA)alto=true;}
+            if(alto)ad('rpe');if(v.dolore!=null)ad('dolore');if(v.carico)ad('carico');
+            const dol=(v.dolore!=null&&v.dolore!=='')?String(v.dolore):cur.dolore;
+            const testo=[cur.testo,desc?('📲 '+desc):''].filter(Boolean).join(' · ');
+            ww[dove.e.id]={tags,testo,dolore:dol,tips:cur.tips};nEs++;}
+          else if(v.tipo==='recupero')note.push('recupero '+(v.val==='medio'?'così così':v.val));
+          else if(v.zona&&v.dolore!=null)note.push('dolore '+v.zona+(v.dolore!==''?' '+v.dolore+'/10':'')+(tgLow(v.testo).indexOf(v.zona)<0?' ('+v.testo+')':''));
+          else note.push(v.testo);});
+        upd.segnal=sg;
+        if(note.length){const ns=Object.assign({},s2.noteSessione);const d=new Date(m.ts);const riga='📲 '+String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+': '+note.join(' · ');ns[w]=ns[w]?(ns[w]+'\n'+riga):riga;upd.noteSessione=ns;}
+        if(nEs)fatti.push(nEs+(nEs===1?' segnalazione':' segnalazioni')+' W'+(w+1));if(note.length)fatti.push('nota nel Diario W'+(w+1));}
+      upd.tgCoda=(s2.tgCoda||[]).map(x=>String(x.id)!==String(m.id)?x:(faiSens||!sens.length?null:Object.assign({},x,{voci:sens}))).filter(Boolean);
+      return upd;},()=>this._toast('✓ '+cliLabel(cli)+': '+(fatti.join(', ')||'niente da applicare'),()=>this.setState(prima)));};
   // export per cliente
   buildClientData(online){const st=this.state;const cli=this.activeCli();
     const get1RM=(e)=>e.oneRMauto?get1RMfromLogs(st.logs,e.id):(num(e.oneRM)||null);
@@ -5860,6 +5977,21 @@ table{width:100%;border-collapse:collapse;font-size:9px}th{background:#1e3a5f;co
      out.onDashVuoto=!this._onUrl()?'Crea il link di un cliente con 🌐 Link cliente nella scheda: i carichi che segna dal telefono compariranno qui.':!conLink?'Nessun cliente ha ancora il link online: crealo con 🌐 Link cliente nella scheda.':'Nessun carico nuovo da mettere nel Diario. 👍';
      out.onDashSub=conLink?(conLink+(conLink===1?' cliente usa':' clienti usano')+' il link online'+(st.onlineInfo?' · '+st.onlineInfo:'')):'I clienti segnano i carichi dal telefono e li trovi qui, senza WhatsApp';
      out.onControllaOnline=this.onControllaOnline;out.onImpostaOnline=this.onImpostaOnline;out.onImportaOnline=this.onImportaOnline;}
+    {const coda=st.tgCoda||[];const info=st.tgInfo||{};const att=this.activeCli();const nW=Math.max(1,...(st.schede||[]).map(s=>Math.max(0,...(s.esercizi||[]).map(e=>(e.settimane||[]).length))));
+     const hm=(t)=>{const d=new Date(t);return d.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'})+' alle '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
+     out.tgDash=coda.slice().reverse().map(m=>{const cli=(st.clienti||[]).find(c=>c.id===m.cid);const w=this._tgWeek(m);const sens=m.voci.some(v=>v.tipo!=='misura');const aperto=!!cli&&att&&att.id===cli.id;
+       const righe=m.voci.map((v,i)=>{if(v.tipo==='misura'){const c=TG_CAMPI[v.campo]||[v.campo,''];return {t:c[0]+' '+String(v.val).replace('.',',')+c[1],dove:'→ check-in',col:'#1e3a5f',hasSel:false};}
+         if(v.tipo==='recupero')return {t:'😴 Recupero '+(v.val==='medio'?'così così':v.val),dove:'→ nota Diario W'+(w+1)+' (l\u2019assistente la legge)',col:'#2980b9',hasSel:false};
+         if(v.tipo==='esercizio'){const nome=v.scelto||v.esercizio;const ok=nome&&aperto&&this._tgTrovaEs(nome);const amb=!v.esercizio&&(v.candidati||[]).length>0;
+           return {t:'🏋 '+(nome||('«'+v.citato+'»'))+(tgDesc(v)?': '+tgDesc(v):''),dove:ok?'→ segnalazione W'+(w+1):(aperto?'→ nota Diario (non è nel programma aperto)':'→ Diario del suo programma'),col:'#8e44ad',hasSel:amb,i,opts:[{k:'',label:'❓ quale esercizio?'}].concat((v.candidati||[]).map(n=>({k:n,label:n}))),val:v.scelto||''};}
+         return {t:(v.zona&&v.dolore!=null?'🩹 ':v.capito?'📝 ':'❓ ')+v.testo,dove:'→ nota Diario W'+(w+1),col:v.capito||v.zona?'#c0392b':'#9a6a08',hasSel:false};});
+       return {id:String(m.id),titolo:cli?cliLabel(cli):'❓ Di chi è?',ora:hm(m.ts),testo:'«'+m.testo+'»',righe,needCli:!cli,cliVal:m.cid||'',cliOpts:[{k:'',label:'Scegli il cliente…'}].concat((st.clienti||[]).map(c=>({k:c.id,label:cliLabel(c)}))),
+         hasSett:sens,settVal:String(w),settOpts:Array.from({length:Math.max(nW,w+1)},(_,k)=>({k:String(k),label:'W'+(k+1)})),
+         avviso:sens&&cli&&!aperto?('Il programma aperto è di '+cliLabel(att)+': per le sensazioni apri prima quello di '+cliLabel(cli)+'.'):'',hasAvviso:!!(sens&&cli&&!aperto)};});
+     out.tgEmpty=coda.length===0;out.tgAttivo=!!info.attivo;out.tgNonAttivo=!info.attivo;
+     out.tgSub=info.attivo?((info.collegato?'Collegato a @'+(info.bot||'bot'):'In attesa: premi AVVIA nella chat di @'+(info.bot||'bot')+' su Telegram')+' · niente entra nei dati finché non premi Applica'):'Scrivi al tuo bot «Marco peso 82,4, panca RPE 8, spalla dolore 6» e lo ritrovi qui da confermare';
+     out.tgVuoto=info.attivo?'Nessun messaggio da controllare. 👍':'Per iniziare: crea il bot su Telegram, metti il token su Vercel e premi 🤖 Collega Telegram (istruzioni nel LEGGIMI).';
+     out.onTgCollega=this.onTgCollega;out.onTgControlla=this.onTgControlla;out.onTgApplica=this.onTgApplica;out.onTgScarta=this.onTgScarta;out.onTgCli=this.onTgCli;out.onTgSett=this.onTgSett;out.onTgEs=this.onTgEs;}
     out.dashSilBtns=[5,7,10,14].map(g=>({g,lab:g+' gg',style:'border-radius:7px;padding:4px 9px;font-size:11px;font-weight:800;cursor:pointer;'+(g===soglia?'background:#8e44ad;color:#fff;border:1px solid #8e44ad':'background:#fff;color:#6a7280;border:1px solid #d9dde3')}));
     out.onSegnaRicevuti=this.onSegnaRicevuti;out.onInattivoGg=this.onInattivoGg;
     // check-in settimanale: chi non lo manda da «ciSoglia» giorni e chi peggiora
@@ -6175,7 +6307,7 @@ table{width:100%;border-collapse:collapse;font-size:9px}th{background:#1e3a5f;co
       out.asWeeks=Array.from({length:Math.max(0,maxW-1)},(_,i)=>{const n=st.schede.reduce((c,s)=>c+asWeekLog(st.logs,s.id,i).filter(l=>l&&(l.kg||l.rip||l.rpe)).length,0);return {w:i,label:'W'+(i+1)+(n?' ✓':''),style:chip(i===w)};});
       out.asTitolo=(cli?cliLabel(cli):'Atleta')+' · carichi di W'+(w+1)+' → proposta per W'+(w+2);
       out.asRecOpts=[{v:'buono',l:'😀 Buono'},{v:'medio',l:'😐 Così così'},{v:'scarso',l:'😩 Scarso'}].map(o=>({v:o.v,l:o.l,style:chip(a.recupero===o.v,o.v==='scarso'?'#c0392b':o.v==='medio'?'#e0900a':'#27ae60')}));
-      out.asRecHint=a.recAuto?(a.recFonte==='checkin'?'Dall’ultimo check-in (sonno/energia bassi) ho messo «'+(a.recupero==='scarso'?'scarso':'così così')+'». Cambialo se serve.':'Le note di W'+(w+1)+' parlano di stanchezza o sonno: ho messo «così così». Cambialo se serve.'):'';
+      out.asRecHint=a.recAuto?(a.recFonte==='checkin'?'Dall’ultimo check-in (sonno/energia bassi) ho messo «'+(a.recupero==='scarso'?'scarso':'così così')+'». Cambialo se serve.':'Le note di W'+(w+1)+' parlano di '+(a.recupero==='scarso'?'recupero scarso: ho messo «scarso»':'stanchezza o sonno: ho messo «così così»')+'. Cambialo se serve.'):'';
       const ciN=((cli&&cli.checkin)||[]).filter(r=>r&&r.data).slice().sort((x,y)=>String(x.data)<String(y.data)?-1:1);const sugg=asDaTesto([cli&&cli.problemi,cli&&cli.farmaci,st.noteSessione[w],ciN.length?ciN[ciN.length-1].note:''].join(' ')).filter(k=>!fastidi[k]);
       out.asFast=AS_DISTRETTI.map(d=>{const v=fastidi[d.k]||'';const s=sugg.indexOf(d.k)>=0&&!v;
         return {k:d.k,label:d.l+(v==='lieve'?' · lieve':v==='forte'?' · forte':'')+(s?' ?':''),style:v==='forte'?chip(true,'#c0392b'):v==='lieve'?chip(true,'#8e44ad'):(s?'padding:6px 10px;font-size:12px;border-radius:7px;cursor:pointer;font-weight:700;font-family:inherit;background:#fff8e6;color:#9a6a08;border:1px dashed #d4a017':chip(false))};});

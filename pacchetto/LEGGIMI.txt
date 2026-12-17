@@ -29,3 +29,22 @@ AGGIORNARE L'APP (sempre cosi', senza errori)
 UNA SOLA APP
 - Usa solo l'icona sul Desktop. Le altre copie (JacopsPT (n).html in Download)
   spostale in una cartella "Archivio vecchie versioni" e non aprirle piu'.
+
+BOT TELEGRAM (versione 17 dic 2026) - scrivi peso e sensazioni dal telefono
+Scrivi al tuo bot, per esempio:
+   Marco peso 82,4, panca RPE 8, spalla dolore 6, recupero scarso
+Il bot risponde con quello che ha capito. Nell'app, Dashboard > "Da Telegram",
+controlli e premi "Applica": il peso va nel check-in del cliente, le sensazioni
+nel Diario (segnalazioni dell'assistente). Niente entra senza il tuo "Applica".
+Sbagliato un messaggio? Scrivi /annulla al bot. Esempi: scrivi /aiuto.
+Le sensazioni vanno nel programma aperto: apri prima quello del cliente.
+
+Da fare una volta sola (serve il sito online su Vercel con Upstash Redis attivo):
+1. Su Telegram cerca @BotFather (spunta blu), scrivi /newbot, scegli un nome
+   (es. JacopsPT Coach) e un nome utente che finisce con "bot" (es. jacopspt_coach_bot).
+   BotFather ti manda un TOKEN (numeri:lettere). Non mandarlo a nessuno.
+2. Su vercel.com apri il progetto > Settings > Environment Variables:
+   Name  TELEGRAM_BOT_TOKEN   Value  il token   > Save.
+3. Deployments > i tre puntini dell'ultimo > Redeploy.
+4. Nell'app: Dashboard > "Collega Telegram". Si apre Telegram: premi AVVIA.
+   Da quel momento il bot accetta solo i messaggi del tuo Telegram.
