@@ -60,3 +60,12 @@ NOVITA' DEL BOT (versione 19 dic 2026)
   /promemoria off li spegne, /promemoria on li riaccende, /riepilogo lo chiedi quando vuoi.
 - I dati per promemoria e riepilogo si aggiornano quando apri l'app:
   se non la apri per giorni, il bot usa quelli dell'ultima apertura.
+
+PASTI DI OGGI (versione 19 dic 2026 c)
+- "pasti Marco": il bot manda i pasti di oggi del piano alimentare di Marco
+  (alimenti, grammi e alternativa) e mette in basso un tasto per ogni pasto.
+- Tocca un tasto quando il pasto e' fatto (ritoccalo per toglierlo).
+  Poi premi "Fine pasti": in Dashboard > "Da Telegram" premi Applica e
+  i pasti fatti vanno nel check-in di quel giorno.
+- Serve il piano alimentare del cliente nell'app (Alimentazione) e aver aperto
+  l'app dopo averlo creato. Nel riepilogo della domenica vedi i pasti fatti.

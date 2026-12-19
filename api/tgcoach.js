@@ -12,6 +12,8 @@ function rubricaPulita(r) {
     t: okToken(c.t) ? c.t : undefined,
     oggi: c.oggi && typeof c.oggi === "object" ? { titolo: String(c.oggi.titolo || "").slice(0, 80), righe: (Array.isArray(c.oggi.righe) ? c.oggi.righe : []).slice(0, 30).map((x) => String(x || "").slice(0, 160)) } : undefined,
     schede: (Array.isArray(c.schede) ? c.schede : []).slice(0, 10).map((o) => ({ titolo: String((o && o.titolo) || "").slice(0, 80), righe: (Array.isArray(o && o.righe) ? o.righe : []).slice(0, 30).map((x) => String(x || "").slice(0, 160)) })),
+    dieta: Array.isArray(c.dieta) ? c.dieta.slice(0, 7).map((d) => ({ g: String(d.g || "").slice(0, 20), on: !!d.on, kcal: String(d.kcal || "").slice(0, 6),
+      pasti: (Array.isArray(d.pasti) ? d.pasti : []).slice(0, 8).map((m) => ({ n: String(m.n || "Pasto").slice(0, 40), o: String(m.o || "").slice(0, 10), a: (Array.isArray(m.a) ? m.a : []).slice(0, 12).map((x) => String(x || "").slice(0, 80)), alt: String(m.alt || "").slice(0, 200) })) })) : undefined,
     aperto: c.aperto ? true : undefined,
     ultimoCi: /^\d{4}-\d{2}-\d{2}$/.test(String(c.ultimoCi || "")) ? c.ultimoCi : undefined,
     pesi: (Array.isArray(c.pesi) ? c.pesi : []).slice(-8).map((x) => ({ d: String((x && x.d) || "").slice(0, 10), p: Number(x && x.p) })).filter((x) => x.p > 0),

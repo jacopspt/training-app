@@ -2,6 +2,7 @@
 // I dati arrivano dalla «rubrica» che l'app manda ogni volta che controlla Telegram
 // (quindi sono aggiornati all'ultima apertura dell'app) + i pesi scritti al bot.
 const { redis } = require("./_lib");
+const { settimanaPasti } = require("./_tgpasti");
 
 const nomeDi = (c) => ((c.nome || "") + " " + (c.cognome || "")).trim();
 const virg = (n) => String(Math.round(n * 10) / 10).replace(".", ",");
@@ -35,6 +36,8 @@ async function riepilogoSettimana(ora) {
       b.push("⚖️ peso medio " + virg(media) + " kg (" + P.length + (P.length === 1 ? " pesata" : " pesate") + ")" + (prima ? ", " + (media - prima.p >= 0 ? "+" : "") + virg(media - prima.p) + " kg dalla settimana prima" : ""));
     }
     if (c.aperto && c.sett && c.sett.tot) b.push("🏋 W" + c.sett.w + ": " + c.sett.fatte + "/" + c.sett.tot + " allenamenti" + (c.sett.volume ? " · volume " + c.sett.volume.toLocaleString("it-IT") + " kg" : ""));
+    const sp = await settimanaPasti(c, ora);
+    if (sp) b.push("🍽 pasti fatti " + sp.fatti + "/" + sp.tot + " (" + Math.round(sp.fatti / sp.tot * 100) + "%, " + sp.giorni + (sp.giorni === 1 ? " giorno segnato" : " giorni segnati") + ")");
     if (foto) b.push("📷 " + foto + (foto === 1 ? " foto" : " foto"));
     if (b.length) righe.push("• " + nomeDi(c) + "\n   " + b.join("\n   "));
   }
@@ -51,6 +54,7 @@ async function testoMattina() {
     t += "\n\n🏋 Allenamento di oggi — " + nomeDi(ap) + (ap.oggi.titolo ? ": " + ap.oggi.titolo : "") + "\n" + ap.oggi.righe.join("\n");
     if (ap.t && host) t += "\n✍️ Da compilare: https://" + host + "/c/" + ap.t;
   }
+  if (ap && ap.dieta) t += "\n\n🍽 Pasti di oggi: scrivimi «pasti " + (ap.nome || ap.cognome) + "».";
   return t + "\n\n(Per spegnere i promemoria: /promemoria off)";
 }
 
