@@ -93,12 +93,12 @@ module.exports = wrap(async (req, res) => {
   const mk = testo.match(/^\/?(?:scheda|allenamento|seduta|workout)(?:@\w+)?\b\s*(?:di\s+oggi|oggi|per\s+oggi)?\s*(?:di|per)?\s*(.*)$/i);
   if (mk) {
     const conLink = clienti.filter((c) => c.t);
-    let chi = null;
+    let chi = null, resto = "";
     const nome = mk[1].replace(/\b(?:di|per)?\s*oggi\b/i, "").trim();
     if (nome) {
       const tc = trovaCliente(nome, clienti);
       const fra = tc.scelti.length > 1 && tc.scelti.filter((c) => c.t).length === 1 ? tc.scelti.filter((c) => c.t) : tc.scelti;
-      if (fra.length === 1) chi = fra[0];
+      if (fra.length === 1) { chi = fra[0]; resto = tc.resto; }
       else if (fra.length > 1) return risposta(res, chat, "Ho più clienti con questo nome: " + fra.map((c) => (c.nome + " " + c.cognome).trim()).join(", ") + ".\nScrivi «scheda» con nome e cognome.");
       else return risposta(res, chat, "Non trovo il cliente «" + nome + "». " + (conLink.length ? "Hanno la scheda online: " + conLink.map((c) => (c.nome + " " + c.cognome).trim()).join(", ") + "." : ""));
     } else if (conLink.length === 1) chi = conLink[0];
@@ -110,8 +110,18 @@ module.exports = wrap(async (req, res) => {
     const host = String(req.headers["x-forwarded-host"] || req.headers.host || "").split(",")[0].trim();
     const locale = /^(127\.0\.0\.1|localhost)(:|$)/.test(host);
     const link = (locale ? "http://" : "https://") + host + "/c/" + chi.t;
-    const og = chi.oggi;
+    // «scheda Michele gambe»: sceglie la scheda per nome tra quelle del programma aperto
+    let og = chi.oggi;
+    const sch = chi.schede || [];
+    const parole = low(resto).replace(/\b(?:di|per)?\s*oggi\b/, " ").split(/\s+/).filter((w) => w.length >= 3);
+    if (parole.length && sch.length) {
+      const trov = sch.filter((x) => parole.every((w) => low(x.titolo).includes(w)));
+      if (trov.length >= 1) og = trov[0];
+      else return risposta(res, chat, "Non trovo la scheda «" + resto.trim() + "». Le schede di " + ((chi.nome || "") + " " + (chi.cognome || "")).trim() + " sono: " + sch.map((x) => x.titolo.replace(/ · W\d+$/, "")).join(", ") + ".");
+    }
+    const altre = sch.filter((x) => !og || x.titolo !== og.titolo).map((x) => x.titolo.replace(/ · W\d+$/, ""));
     return risposta(res, chat, "📋 " + nm + (og && og.titolo ? " — " + og.titolo : "") + "\n" + (og && og.righe && og.righe.length ? og.righe.join("\n") + "\n" : "") +
+      (altre.length ? "\nAltre schede: " + altre.map((x) => "«scheda " + (chi.nome || chi.cognome) + " " + x.toLowerCase() + "»").join(", ") + "\n" : "") +
       "\n✍️ Da compilare (kg, ripetizioni, RPE): " + link + "\nQuello che segni arriva nell'app in Dashboard → «Carichi arrivati online».");
   }
   let completo = testo;

@@ -34,6 +34,10 @@ const sc = base.schede[0];
 const e0 = sc.esercizi[0], e1 = sc.esercizi[1] || JSON.parse(JSON.stringify({ ...e0, id: "e1x" }));
 e0.nome = "Panca piana bilanciere"; e1.nome = "Squat"; e1.id = e1.id === e0.id ? "e1x" : e1.id;
 sc.esercizi = [e0, e1].concat(sc.esercizi.slice(2));
+sc.nome = "Schiena Petto";
+const sc2 = JSON.parse(JSON.stringify(sc)); sc2.id = "scGambe"; sc2.nome = "Gambe";
+sc2.esercizi = sc2.esercizi.slice(0, 1).map((e) => ({ ...e, id: "eLeg", nome: "Leg press" }));
+base.schede = [sc, sc2]; base.activeId = sc.id; // l'ultima creata è Gambe
 base.logs = { [sc.id]: { 1: [{ esId: e0.id, serieIdx: 0, kg: "60", rip: "8", rpe: "" }] } }; // dati in W2
 
 const ctx = await b.newContext({ viewport: { width: 1400, height: 1000 } });
@@ -73,7 +77,11 @@ esito("altra chat rifiutata", /bot privato/.test(r.testo));
 
 // 1b. scheda di oggi
 r = await manda("scheda di oggi");
-esito("«scheda di oggi»: seduta e link da compilare", r.testo.includes("Mario Rossi") && r.testo.includes("/c/" + "T".repeat(22)) && r.testo.includes("Panca piana bilanciere") && /W\d/.test(r.testo), r.testo.replace(/\n/g, " | ").slice(0, 300));
+esito("«scheda di oggi»: l'ultima scheda creata (Gambe) e il link", r.testo.includes("Mario Rossi") && r.testo.includes("/c/" + "T".repeat(22)) && r.testo.includes("Gambe") && r.testo.includes("Leg press") && !r.testo.includes("Panca piana") && /Altre schede: «scheda Mario schiena petto»/.test(r.testo), r.testo.replace(/\n/g, " | ").slice(0, 400));
+r = await manda("scheda Mario schiena");
+esito("«scheda Mario schiena»: sceglie per nome", r.testo.includes("Schiena Petto") && r.testo.includes("Panca piana bilanciere"), r.testo.replace(/\n/g, " | ").slice(0, 200));
+r = await manda("scheda Mario braccia");
+esito("scheda inesistente: elenca quelle che ci sono", /Non trovo la scheda/.test(r.testo) && r.testo.includes("Gambe"), r.testo);
 r = await manda("scheda Anna");
 esito("«scheda Anna» senza link: spiega cosa fare", /Link cliente/.test(r.testo) && r.testo.includes("Anna"), r.testo.slice(0, 120));
 r = await manda("/scheda Rossi");
