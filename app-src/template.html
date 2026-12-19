@@ -4426,11 +4426,10 @@ class Component extends DCLogic {
     let fatte=0,vol=0;sch.forEach(s=>{const L=asWeekLog(st.logs,s.id,w);if(L.some(l=>l&&(l.kg||l.rip||l.rpe)))fatte++;L.forEach(l=>{const k=num(l.kg),r=num(l.rip);if(!isNaN(k)&&!isNaN(r))vol+=k*r;});});
     return {w:w+1,fatte,tot:sch.length,volume:Math.round(vol)};}
   // la prossima seduta da fare (programma aperto): prima scheda senza carichi nella settimana in corso
-  // la seduta di oggi = la scheda che hai aperto nell'app (quella che stai facendo);
-  // se non ce n'è una aperta, la prima senza carichi nella settimana in corso
+  // la seduta di oggi = l'ultima scheda creata nel programma aperto (quella che Jacops sta facendo);
+  // le altre si chiedono per nome («scheda Michele gambe»)
   _tgOggi(sc){const st=this.state;const sch=(st.schede||[]).filter(s=>(s.esercizi||[]).some(e=>e.nome));if(!sch.length)return null;
-    let w=this._tgWeek({});const fatta=(s,ww)=>asWeekLog(st.logs,s.id,ww).some(l=>l&&(l.kg||l.rip||l.rpe));
-    let s=sc||sch.find(x=>x.id===st.activeId);if(!s){s=sch.find(x=>!fatta(x,w));if(!s){w=w+1;s=sch[0];}}
+    const w=this._tgWeek({});const s=sc||sch[sch.length-1];
     const vg=n=>String(Math.round(n*2)/2).replace('.',',');
     const righe=s.esercizi.filter(e=>e.nome).map(e=>{const pl=(e.settimane||[])[w];if(!pl||!pl.serie||!pl.serie.length)return '• '+e.nome;
       const rm=e.oneRMauto?get1RMfromLogs(st.logs,e.id):(num(e.oneRM)||null);const s0=pl.serie[0];const t=asTarget(s0);const kg=serieKg(s0,rm);

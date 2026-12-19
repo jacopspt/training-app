@@ -37,7 +37,7 @@ sc.esercizi = [e0, e1].concat(sc.esercizi.slice(2));
 sc.nome = "Schiena Petto";
 const sc2 = JSON.parse(JSON.stringify(sc)); sc2.id = "scGambe"; sc2.nome = "Gambe";
 sc2.esercizi = sc2.esercizi.slice(0, 1).map((e) => ({ ...e, id: "eLeg", nome: "Leg press" }));
-base.schede = [sc, sc2]; base.activeId = sc2.id;
+base.schede = [sc, sc2]; base.activeId = sc.id; // l'ultima creata è Gambe
 base.logs = { [sc.id]: { 1: [{ esId: e0.id, serieIdx: 0, kg: "60", rip: "8", rpe: "" }] } }; // dati in W2
 
 const ctx = await b.newContext({ viewport: { width: 1400, height: 1000 } });
@@ -77,7 +77,7 @@ esito("altra chat rifiutata", /bot privato/.test(r.testo));
 
 // 1b. scheda di oggi
 r = await manda("scheda di oggi");
-esito("«scheda di oggi»: la scheda aperta nell'app (Gambe) e il link", r.testo.includes("Mario Rossi") && r.testo.includes("/c/" + "T".repeat(22)) && r.testo.includes("Gambe") && r.testo.includes("Leg press") && !r.testo.includes("Panca piana") && /Altre schede: «scheda Mario schiena petto»/.test(r.testo), r.testo.replace(/\n/g, " | ").slice(0, 400));
+esito("«scheda di oggi»: l'ultima scheda creata (Gambe) e il link", r.testo.includes("Mario Rossi") && r.testo.includes("/c/" + "T".repeat(22)) && r.testo.includes("Gambe") && r.testo.includes("Leg press") && !r.testo.includes("Panca piana") && /Altre schede: «scheda Mario schiena petto»/.test(r.testo), r.testo.replace(/\n/g, " | ").slice(0, 400));
 r = await manda("scheda Mario schiena");
 esito("«scheda Mario schiena»: sceglie per nome", r.testo.includes("Schiena Petto") && r.testo.includes("Panca piana bilanciere"), r.testo.replace(/\n/g, " | ").slice(0, 200));
 r = await manda("scheda Mario braccia");
