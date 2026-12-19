@@ -198,10 +198,11 @@ function riepilogo(r) {
       if (v.dolore != null) b.push("dolore" + (v.dolore !== "" ? " " + v.dolore + "/10" : ""));
       if (v.carico) b.push("carico troppo alto");
       righe.push("🏋 " + nome + (b.length ? ": " + b.join(", ") : v.soloNome ? "" : ": " + v.testo));
-    } else if (v.zona && v.dolore != null) righe.push("🩹 " + v.zona[0].toUpperCase() + v.zona.slice(1) + ": dolore" + (v.dolore !== "" ? " " + v.dolore + "/10" : "") + " (nota nel Diario)");
+    } else if (v.tipo === "foto") righe.push("📷 Foto progressi" + (v.testo ? " (" + v.testo + ")" : "") + " → check-in");
+    else if (v.zona && v.dolore != null) righe.push("🩹 " + v.zona[0].toUpperCase() + v.zona.slice(1) + ": dolore" + (v.dolore !== "" ? " " + v.dolore + "/10" : "") + " (nota nel Diario)");
     else righe.push((v.capito ? "📝 Nota: " : "❓ Non capito, va in nota: ") + v.testo);
   }
   return righe;
 }
 
-module.exports = { parse, riepilogo, low };
+module.exports = { parse, riepilogo, low, trovaCliente };

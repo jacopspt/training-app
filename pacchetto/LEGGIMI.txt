@@ -30,7 +30,7 @@ UNA SOLA APP
 - Usa solo l'icona sul Desktop. Le altre copie (JacopsPT (n).html in Download)
   spostale in una cartella "Archivio vecchie versioni" e non aprirle piu'.
 
-BOT TELEGRAM (versione 17 dic 2026) - scrivi peso e sensazioni dal telefono
+BOT TELEGRAM (dalla versione 17 dic 2026) - scrivi peso e sensazioni dal telefono
 Scrivi al tuo bot, per esempio:
    Marco peso 82,4, panca RPE 8, spalla dolore 6, recupero scarso
 Il bot risponde con quello che ha capito. Nell'app, Dashboard > "Da Telegram",
@@ -48,3 +48,15 @@ Da fare una volta sola (serve il sito online su Vercel con Upstash Redis attivo)
 3. Deployments > i tre puntini dell'ultimo > Redeploy.
 4. Nell'app: Dashboard > "Collega Telegram". Si apre Telegram: premi AVVIA.
    Da quel momento il bot accetta solo i messaggi del tuo Telegram.
+
+NOVITA' DEL BOT (versione 19 dic 2026)
+- "scheda Marco": il bot manda la seduta di oggi e il link per compilarla
+  (kg, ripetizioni, RPE). Serve il link del cliente: Schede > "Link cliente".
+  I carichi arrivano in Dashboard > "Carichi arrivati online".
+- Foto progressi: manda una foto al bot con il nome del cliente nella didascalia
+  (es. "Marco fronte"). In Dashboard > "Da Telegram" premi Applica: va nel check-in di oggi.
+- Promemoria: ogni mattina verso le 7 pesata + allenamento di oggi; la domenica
+  verso le 18 i check-in da chiedere e il riepilogo della settimana.
+  /promemoria off li spegne, /promemoria on li riaccende, /riepilogo lo chiedi quando vuoi.
+- I dati per promemoria e riepilogo si aggiornano quando apri l'app:
+  se non la apri per giorni, il bot usa quelli dell'ultima apertura.

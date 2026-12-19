@@ -4,6 +4,19 @@
   "buildCommand": "mkdir -p public && cp JacopsPT.html public/index.html && cp JacopsPT.html test-stress.html public/",
   "outputDirectory": "public",
   "rewrites": [
-    { "source": "/c/:t", "destination": "/api/pagina?t=:t" }
+    {
+      "source": "/c/:t",
+      "destination": "/api/pagina?t=:t"
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/tgcron?tipo=mattina",
+      "schedule": "0 6 * * *"
+    },
+    {
+      "path": "/api/tgcron?tipo=domenica",
+      "schedule": "0 17 * * 0"
+    }
   ]
 }

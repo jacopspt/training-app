@@ -27,7 +27,7 @@ export async function avvia() {
   process.env.KV_REST_API_URL = "http://127.0.0.1:" + kv.address().port;
   process.env.KV_REST_API_TOKEN = "prova";
   const fn = {};
-  for (const n of ["stato", "pubblica", "pagina", "carichi", "ricevi", "telegram", "tgcoach"]) fn[n] = require("../api/" + n + ".js");
+  for (const n of ["stato", "pubblica", "pagina", "carichi", "ricevi", "telegram", "tgcoach", "tgcron"]) fn[n] = require("../api/" + n + ".js");
   const api = http.createServer((req, res) => {
     const u = new URL(req.url, "http://x");
     let nome = null; const query = Object.fromEntries(u.searchParams);
@@ -43,14 +43,19 @@ export async function avvia() {
   });
   await new Promise((ok) => api.listen(0, "127.0.0.1", ok));
   // finto Telegram: risponde a getMe / setWebhook e ricorda il webhook impostato
-  const tg = { webhook: null, chiamate: [] };
+  // png 1x1 rosso
+  const tg = { webhook: null, chiamate: [], inviati: [], foto: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==", "base64") };
   const tgs = http.createServer((req, res) => {
     let b = ""; req.on("data", (c) => (b += c)); req.on("end", () => {
+      const ff = req.url.match(/^\/file\/bot([^/]+)\/(.+)$/);
+      if (ff) { if (ff[1] !== process.env.TELEGRAM_BOT_TOKEN) { res.statusCode = 401; return res.end(); } res.setHeader("Content-Type", "image/png"); return res.end(tg.foto); }
       const m = req.url.match(/^\/bot([^/]+)\/(\w+)$/); res.setHeader("Content-Type", "application/json");
       if (!m || m[1] !== process.env.TELEGRAM_BOT_TOKEN) { res.statusCode = 401; return res.end('{"ok":false,"description":"Unauthorized"}'); }
       const d = b ? JSON.parse(b) : {}; tg.chiamate.push(m[2]);
       if (m[2] === "getMe") return res.end(JSON.stringify({ ok: true, result: { username: "JacopsProvaBot" } }));
       if (m[2] === "setWebhook") { tg.webhook = d; return res.end('{"ok":true,"result":true}'); }
+      if (m[2] === "getFile") return res.end(JSON.stringify({ ok: true, result: { file_id: d.file_id, file_path: "photos/" + d.file_id + ".jpg" } }));
+      if (m[2] === "sendMessage") { tg.inviati.push(d); return res.end('{"ok":true,"result":{}}'); }
       res.end('{"ok":true,"result":true}');
     });
   });

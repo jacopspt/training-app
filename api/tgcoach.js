@@ -2,15 +2,21 @@
 // POST {chiave, azione:'collega', rubrica}        -> collega il bot, {bot, link}
 // POST {chiave, azione:'ritira', dopo, rubrica}   -> messaggi nuovi {msgs, annullati, collegato}
 const crypto = require("crypto");
-const { redis, send, body, coachOk, wrap } = require("./_lib");
+const { redis, send, body, coachOk, okToken, wrap } = require("./_lib");
 const { tgToken, tgSegreto, tgCall } = require("./_tg");
 
 function rubricaPulita(r) {
   const cl = (r && Array.isArray(r.clienti) ? r.clienti : []).slice(0, 300).map((c) => ({
     id: String(c.id || "").slice(0, 40), nome: String(c.nome || "").slice(0, 60), cognome: String(c.cognome || "").slice(0, 60),
     esercizi: (Array.isArray(c.esercizi) ? c.esercizi : []).slice(0, 120).map((x) => String(x || "").slice(0, 80)).filter(Boolean),
+    t: okToken(c.t) ? c.t : undefined,
+    oggi: c.oggi && typeof c.oggi === "object" ? { titolo: String(c.oggi.titolo || "").slice(0, 80), righe: (Array.isArray(c.oggi.righe) ? c.oggi.righe : []).slice(0, 30).map((x) => String(x || "").slice(0, 160)) } : undefined,
+    aperto: c.aperto ? true : undefined,
+    ultimoCi: /^\d{4}-\d{2}-\d{2}$/.test(String(c.ultimoCi || "")) ? c.ultimoCi : undefined,
+    pesi: (Array.isArray(c.pesi) ? c.pesi : []).slice(-8).map((x) => ({ d: String((x && x.d) || "").slice(0, 10), p: Number(x && x.p) })).filter((x) => x.p > 0),
+    sett: c.sett && typeof c.sett === "object" ? { w: Number(c.sett.w) || 0, fatte: Number(c.sett.fatte) || 0, tot: Number(c.sett.tot) || 0, volume: Number(c.sett.volume) || 0 } : undefined,
   })).filter((c) => c.id && (c.nome || c.cognome));
-  return JSON.stringify({ clienti: cl });
+  return JSON.stringify({ clienti: cl, agg: Number(r && r.agg) || Date.now() });
 }
 
 module.exports = wrap(async (req, res) => {
@@ -26,10 +32,21 @@ module.exports = wrap(async (req, res) => {
     const locale = /^(127\.0\.0\.1|localhost)(:|$)/.test(host);
     const me = await tgCall("getMe");
     await tgCall("setWebhook", { url: (locale ? "http://" : "https://") + host + "/api/telegram", secret_token: tgSegreto(), allowed_updates: ["message", "edited_message"], drop_pending_updates: true });
+    await redis(["SET", "jpt:tg:host", host]);
     const codice = crypto.randomBytes(12).toString("hex");
     await redis(["SET", "jpt:tg:pair", codice, "EX", "900"]);
     return send(res, 200, { ok: true, bot: me.username, link: "https://t.me/" + me.username + "?start=" + codice });
   }
+
+  // foto mandata al bot: l'app la scarica e la mette nel check-in
+  if (b.azione === "foto") {
+    const id = String(b.id || "");
+    if (!/^[0-9]{1,12}$/.test(id)) return send(res, 400, { ok: false });
+    const f = await redis(["GET", "jpt:tg:foto:" + id]);
+    return send(res, 200, { ok: true, dati: f || null });
+  }
+  // promemoria: on/off dall'app
+  if (b.azione === "promemoria") { await redis(["SET", "jpt:tg:prom", b.attivi ? "1" : "0"]); return send(res, 200, { ok: true }); }
 
   // ritira
   const dopo = Number(b.dopo) || 0;

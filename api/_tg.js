@@ -13,4 +13,13 @@ async function tgCall(metodo, dati) {
   if (!j.ok) { const e = new Error("telegram: " + (j.description || r.status)); e.code = 502; throw e; }
   return j.result;
 }
-module.exports = { tgToken, tgSegreto, tgCall };
+// scarica un file (foto) da Telegram e lo restituisce come data URL base64
+async function tgScarica(fileId) {
+  const f = await tgCall("getFile", { file_id: fileId });
+  const r = await fetch(tgApi() + "/file/bot" + tgToken() + "/" + f.file_path);
+  if (!r.ok) throw new Error("download " + r.status);
+  const buf = Buffer.from(await r.arrayBuffer());
+  if (buf.length > 1500000) throw new Error("troppo grande");
+  return "data:image/jpeg;base64," + buf.toString("base64");
+}
+module.exports = { tgToken, tgSegreto, tgCall, tgScarica };
