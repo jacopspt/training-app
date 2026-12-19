@@ -24,7 +24,7 @@ const base = await p0.evaluate(() => JSON.parse(localStorage.getItem("jpt_dc_v1"
 await ctx0.close();
 const tpl = base.clienti[0];
 base.clienti = [
-  { ...tpl, id: "c1", anag: { ...tpl.anag, nome: "Mario", cognome: "Rossi" }, checkin: [] },
+  { ...tpl, id: "c1", anag: { ...tpl.anag, nome: "Mario", cognome: "Rossi" }, checkin: [], online: { t: "T".repeat(22), pubblicato: "2026-12-18", importato: 0 } },
   { ...tpl, id: "c2", anag: { ...tpl.anag, nome: "Anna", cognome: "Verdi" }, checkin: [] },
 ];
 base.clienteId = "c1";
@@ -41,7 +41,7 @@ ctx.on("page", (pg) => { if (pg.url().startsWith("https://t.me")) pg.close().cat
 await ctx.addInitScript(() => { window.open = () => null; });
 await ctx.addInitScript((s) => { if (!sessionStorage.getItem("seed")) { localStorage.setItem("jpt_dc_v1", s); sessionStorage.setItem("seed", "1"); } }, JSON.stringify(base));
 const p = await apri(ctx, APP);
-esito("etichetta versione 17 dic", (await p.locator("text=versione 17 dic 2026").count()) > 0);
+esito("etichetta versione 19 dic", (await p.locator("text=versione 19 dic 2026").count()) > 0);
 await p.click("button:has-text('Dashboard')"); await p.waitForTimeout(800);
 const card = p.locator("div:has(> div > div > div:text('🤖 Da Telegram'))").first();
 esito("card «Da Telegram» in Dashboard", (await card.count()) === 1);
@@ -70,6 +70,14 @@ r = await manda("/start " + codice, 222);
 esito("il codice non vale due volte", !/Collegato/.test(r.testo));
 r = await manda("Mario peso 80", 222);
 esito("altra chat rifiutata", /bot privato/.test(r.testo));
+
+// 1b. scheda di oggi
+r = await manda("scheda di oggi");
+esito("«scheda di oggi»: seduta e link da compilare", r.testo.includes("Mario Rossi") && r.testo.includes("/c/" + "T".repeat(22)) && r.testo.includes("Panca piana bilanciere") && /W\d/.test(r.testo), r.testo.replace(/\n/g, " | ").slice(0, 300));
+r = await manda("scheda Anna");
+esito("«scheda Anna» senza link: spiega cosa fare", /Link cliente/.test(r.testo) && r.testo.includes("Anna"), r.testo.slice(0, 120));
+r = await manda("/scheda Rossi");
+esito("«/scheda Rossi»", r.testo.includes("/c/" + "T".repeat(22)));
 
 // 2. messaggi
 r = await manda("Mario peso 82,4, panca RPE 9, spalla dolore 6, recupero scarso");
@@ -119,6 +127,43 @@ await card.locator(".jpt-tg", { hasText: "Verdi Anna" }).locator("button:has-tex
 st = await p.evaluate(() => JSON.parse(localStorage.getItem("jpt_dc_v1")));
 esito("avvisa che il programma aperto non è di Anna", dialoghi.some(d => d.includes("non di Verdi Anna")));
 esito("peso applicato, sensazioni restano in attesa", ((st.clienti.find(c => c.id === "c2").checkin || []).slice(-1)[0] || {}).peso === "61,5" && st.tgCoda.length === 1 && st.tgCoda[0].voci.every(v => v.tipo !== "misura"));
+
+// 4. foto progressi
+const mandaFoto = async (didascalia) => {
+  const r = await fetch(srv.url + "/api/telegram", { method: "POST", headers: { "Content-Type": "application/json", "X-Telegram-Bot-Api-Secret-Token": SEG }, body: JSON.stringify({ update_id: 2, message: { message_id: 2, chat: { id: 111 }, caption: didascalia, photo: [{ file_id: "pic_s", file_size: 1000, width: 90, height: 90 }, { file_id: "pic_m", file_size: 50000, width: 800, height: 800 }] } }) });
+  return (await r.json()).text || "";
+};
+r = { testo: await mandaFoto("Mario fronte") };
+esito("foto con didascalia: ricevuta per Mario", /Foto di Mario Rossi ricevuta/.test(r.testo), r.testo.slice(0, 120));
+r = { testo: await mandaFoto(undefined) };
+esito("foto senza didascalia: chiede di chi", /Di quale cliente/.test(r.testo));
+r = await manda("Anna");
+esito("…risposta col nome: foto di Anna in coda", /Anna Verdi/.test(r.testo) && /Foto/.test(r.testo), r.testo.replace(/\n/g, " | "));
+await card.locator("button:has-text('🔄 Controlla ora')").click(); await p.waitForTimeout(1500);
+tx = await card.innerText();
+esito("foto in Dashboard", tx.includes("📷 Foto progressi (fronte)"), tx.replace(/\n/g, " | ").slice(0, 400));
+await card.locator(".jpt-tg", { hasText: "fronte" }).locator("button:has-text('Applica')").click(); await p.waitForTimeout(2500);
+st = await p.evaluate(() => JSON.parse(localStorage.getItem("jpt_dc_v1")));
+const ciM = (st.clienti.find(c => c.id === "c1").checkin || []).slice(-1)[0] || {};
+esito("foto nel check-in di Mario con nota", (ciM.foto || []).length === 1 && st.checkMedia[ciM.foto[0]] && /fronte/.test(ciM.note || ""), JSON.stringify(ciM));
+const blobOk = await p.evaluate((k) => new Promise(ok => { const r = indexedDB.open("jpt_media", 1); r.onsuccess = () => { const g = r.result.transaction("media").objectStore("media").get(k); g.onsuccess = () => ok(!!g.result && g.result.size > 0); g.onerror = () => ok(false); }; r.onerror = () => ok(false); }), ciM.foto && ciM.foto[0]);
+esito("foto salvata nel computer (IndexedDB)", blobOk);
+
+// 5. riepilogo e promemoria
+r = await manda("/riepilogo");
+esito("/riepilogo: peso medio e allenamenti", /Riepilogo della settimana/.test(r.testo) && /Mario Rossi/.test(r.testo) && /peso medio 82,4 kg/.test(r.testo) && /allenamenti/.test(r.testo), r.testo.replace(/\n/g, " | "));
+const cron = async (tipo) => (await fetch(srv.url + "/api/tgcron?tipo=" + tipo)).json();
+srv.tg.inviati.length = 0;
+let c1 = await cron("mattina");
+esito("promemoria del mattino mandato", c1.ok && srv.tg.inviati.length === 1 && /Pesata del mattino/.test(srv.tg.inviati[0].text) && /Allenamento di oggi/.test(srv.tg.inviati[0].text) && srv.tg.inviati[0].chat_id === "111", (srv.tg.inviati[0] || {}).text);
+c1 = await cron("mattina");
+esito("non lo manda due volte lo stesso giorno", srv.tg.inviati.length === 1 && /già/.test(c1.motivo));
+await cron("domenica");
+esito("domenica: check-in da chiedere + riepilogo", /Check-in della domenica/.test((srv.tg.inviati[1] || {}).text || "") && /Riepilogo/.test(srv.tg.inviati[1].text), ((srv.tg.inviati[1] || {}).text || "").replace(/\n/g, " | ").slice(0, 300));
+r = await manda("/promemoria off");
+srv.db.delete("jpt:tg:cron:mattina:" + new Date().toISOString().slice(0, 10));
+c1 = await cron("mattina");
+esito("/promemoria off li spegne", /Promemoria spenti/.test(r.testo) && c1.motivo === "spenti");
 
 // assistente: legge «recupero scarso» dalla nota
 await p.evaluate(() => {});

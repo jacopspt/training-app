@@ -438,7 +438,7 @@ html.jpt-dark img,html.jpt-dark video,html.jpt-dark iframe,html.jpt-dark canvas{
       <div>
         <div style="font-family:'Barlow Condensed';font-weight:800;font-size:23px;letter-spacing:.01em;line-height:.95"><span style="color:#1e3a5f">JACOPS</span><span style="color:#d4a017">PT</span></div>
         <div style="font-size:9.5px;font-weight:800;letter-spacing:.2em;color:#6a8a7a;margin-top:2px">OVER 40 FITNESS</div>
-        <div title="Versione dell'app: se non vedi questa data stai usando una copia vecchia" style="font-size:9px;font-weight:700;color:#9aa0a8;margin-top:2px">versione 17 dic 2026</div>
+        <div title="Versione dell'app: se non vedi questa data stai usando una copia vecchia" style="font-size:9px;font-weight:700;color:#9aa0a8;margin-top:2px">versione 19 dic 2026</div>
       </div>
     </div>
     <div style="flex:1"></div>
@@ -4415,8 +4415,26 @@ class Component extends DCLogic {
   _tgRubrica(){const st=this.state;const L=(st.clienti||[]).map(c=>{const nomi={};const add=n=>{n=String(n||'').trim();if(n)nomi[n.toLowerCase()]=n;};
       if(c.id===st.clienteId)(st.schede||[]).forEach(s=>(s.esercizi||[]).forEach(e=>add(e.nome)));
       (st.schedeSalvate||[]).filter(sv=>sv.clienteId===c.id).forEach(sv=>(sv.schede||[]).forEach(s=>(s.esercizi||[]).forEach(e=>add(e.nome))));
-      return {id:c.id,nome:(c.anag&&c.anag.nome)||'',cognome:(c.anag&&c.anag.cognome)||'',esercizi:Object.keys(nomi).map(k=>nomi[k]).slice(0,120)};}).filter(c=>c.nome||c.cognome);
-    return {clienti:L};}
+      const o={id:c.id,nome:(c.anag&&c.anag.nome)||'',cognome:(c.anag&&c.anag.cognome)||'',esercizi:Object.keys(nomi).map(k=>nomi[k]).slice(0,120)};
+      const ci=checkinOf(c);if(ci.length)o.ultimoCi=ci[ci.length-1].data;o.pesi=ci.filter(r=>ciNum(r.peso)!=null).slice(-8).map(r=>({d:r.data,p:ciNum(r.peso)}));
+      if(c.id===st.clienteId){o.aperto=true;const sv=this._tgSett();if(sv)o.sett=sv;}
+      if(c.online&&c.online.t){o.t=c.online.t;if(c.id===st.clienteId){const og=this._tgOggi();if(og)o.oggi=og;}else{const sv=(st.schedeSalvate||[]).filter(x=>x.clienteId===c.id).slice(-1)[0];if(sv)o.oggi={titolo:sv.nome||'Programma',righe:(sv.schede||[]).map(s=>'• '+(s.nome||'Scheda')+': '+(s.esercizi||[]).filter(e=>e.nome).length+' esercizi')};}}
+      return o;}).filter(c=>c.nome||c.cognome);
+    return {clienti:L,agg:Date.now()};}
+  // settimana in corso del programma aperto: sedute fatte e volume (kg × ripetizioni)
+  _tgSett(){const st=this.state;const sch=(st.schede||[]).filter(s=>(s.esercizi||[]).some(e=>e.nome));if(!sch.length)return null;const w=this._tgWeek({});
+    let fatte=0,vol=0;sch.forEach(s=>{const L=asWeekLog(st.logs,s.id,w);if(L.some(l=>l&&(l.kg||l.rip||l.rpe)))fatte++;L.forEach(l=>{const k=num(l.kg),r=num(l.rip);if(!isNaN(k)&&!isNaN(r))vol+=k*r;});});
+    return {w:w+1,fatte,tot:sch.length,volume:Math.round(vol)};}
+  // la prossima seduta da fare (programma aperto): prima scheda senza carichi nella settimana in corso
+  _tgOggi(){const st=this.state;const sch=(st.schede||[]).filter(s=>(s.esercizi||[]).some(e=>e.nome));if(!sch.length)return null;
+    let w=this._tgWeek({});const fatta=(s,ww)=>asWeekLog(st.logs,s.id,ww).some(l=>l&&(l.kg||l.rip||l.rpe));
+    let s=sch.find(x=>!fatta(x,w));if(!s){w=w+1;s=sch[0];}
+    const vg=n=>String(Math.round(n*2)/2).replace('.',',');
+    const righe=s.esercizi.filter(e=>e.nome).map(e=>{const pl=(e.settimane||[])[w];if(!pl||!pl.serie||!pl.serie.length)return '• '+e.nome;
+      const rm=e.oneRMauto?get1RMfromLogs(st.logs,e.id):(num(e.oneRM)||null);const s0=pl.serie[0];const t=asTarget(s0);const kg=serieKg(s0,rm);
+      const b=[pl.serie.length+(t?'×'+(t.min===t.max?t.min:t.min+'-'+t.max):' serie')];if(kg)b.push(vg(kg)+' kg');if(s0.rpe)b.push('RPE '+s0.rpe);if(s0.rec)b.push('rec '+s0.rec);
+      return '• '+e.nome+': '+b.join(' · ');});
+    return {titolo:(s.nome||'Scheda')+' · W'+(w+1),righe};}
   onTgCollega=async()=>{let url=this._onUrl();if(!url)url=this._chiediUrl();if(!url)return;const chiave=this._onChiave();
     this._toast('🤖 Collego il bot Telegram…');let j;
     try{j=await this._onPost('/api/tgcoach',{chiave,azione:'collega',rubrica:this._tgRubrica()});}
@@ -4456,24 +4474,33 @@ class Component extends DCLogic {
     (this.state.schede||[]).forEach(s=>(s.esercizi||[]).forEach(e=>{if(!out&&tgLow(e.nome)===n)out={s,e};}));
     if(!out)(this.state.schede||[]).forEach(s=>(s.esercizi||[]).forEach(e=>{const x=tgLow(e.nome);if(!out&&x&&(x.indexOf(n)===0||n.indexOf(x)===0))out={s,e};}));
     return out;}
-  onTgApplica=(e)=>{const id=e.currentTarget.dataset.id;const m=this._tgMsg(id);if(!m)return;const st=this.state;
-    const cli=(st.clienti||[]).find(c=>c.id===m.cid);if(!cli){this._toast('Scegli prima il cliente del messaggio');return;}
-    const mis=m.voci.filter(v=>v.tipo==='misura');const sens=m.voci.filter(v=>v.tipo!=='misura');
+  // foto mandate al bot: le scarico e le salvo come le foto del check-in
+  async _tgFoto(m,cid){const fv=m.voci.filter(v=>v.tipo==='foto'&&v.foto);if(!fv.length)return [];const chiave=(this.state.online||{}).chiave;const keys=[];
+    for(const v of fv){if(v.key){keys.push(v.key);continue;}const j=await this._onPost('/api/tgcoach',{chiave,azione:'foto',id:v.foto});
+      if(!j.dati){const e=new Error('foto scaduta');e.scaduta=true;throw e;}const blob=await (await fetch(j.dati)).blob();
+      const key='ci|'+cid+'|tg|'+m.id+'|'+v.foto;await idbPut(key,blob);this._mURL=this._mURL||{};this._mURL[key]=URL.createObjectURL(blob);keys.push(key);}
+    return keys;}
+  onTgApplica=async(e)=>{const id=e.currentTarget.dataset.id;const m=this._tgMsg(id);if(!m)return;
+    const cli0=(this.state.clienti||[]).find(c=>c.id===m.cid);if(!cli0){this._toast('Scegli prima il cliente del messaggio');return;}
+    let fotoKeys=[];if(m.voci.some(v=>v.tipo==='foto')){this._toast('📷 Scarico la foto…');try{fotoKeys=await this._tgFoto(m,cli0.id);}catch(err){alert(err.scaduta?'La foto non è più sul sito (si tengono 30 giorni). Le altre voci le applico lo stesso.':'Non riesco a scaricare la foto ('+err.message+'). Controlla la connessione e riprova.');if(!err.scaduta)return;}}
+    const st=this.state;const cli=(st.clienti||[]).find(c=>c.id===m.cid);
+    const mis=m.voci.filter(v=>v.tipo==='misura');const sens=m.voci.filter(v=>v.tipo!=='misura'&&v.tipo!=='foto');
     if(m.voci.some(v=>v.tipo==='esercizio'&&!v.esercizio&&!v.scelto)){this._toast('Scegli prima l\u2019esercizio dove vedi ❓');return;}
     let faiSens=sens.length>0;
     if(faiSens&&(st.clienteId!==cli.id||!(st.schede||[]).some(s=>s.esercizi.some(x=>x.nome)))){
-      if(!mis.length){alert('Le sensazioni di '+cliLabel(cli)+' vanno nel Diario del suo programma, ma adesso è aperto quello di '+cliLabel(this.activeCli())+'.\n\nApri il programma di '+cliLabel(cli)+' (📁 Salvate → Carica) e poi premi di nuovo «Applica».');return;}
+      if(!mis.length&&!fotoKeys.length){alert('Le sensazioni di '+cliLabel(cli)+' vanno nel Diario del suo programma, ma adesso è aperto quello di '+cliLabel(this.activeCli())+'.\n\nApri il programma di '+cliLabel(cli)+' (📁 Salvate → Carica) e poi premi di nuovo «Applica».');return;}
       if(!confirm('Adesso è aperto il programma di '+cliLabel(this.activeCli())+', non di '+cliLabel(cli)+'.\n\nOK = metto solo peso/misure nel check-in e tengo le sensazioni in attesa (le applichi dopo aver aperto il suo programma)\nAnnulla = non faccio niente'))return;
       faiSens=false;}
-    const w=this._tgWeek(m);const prima={clienti:st.clienti,segnal:st.segnal,noteSessione:st.noteSessione,tgCoda:st.tgCoda};
+    const w=this._tgWeek(m);const prima={clienti:st.clienti,segnal:st.segnal,noteSessione:st.noteSessione,tgCoda:st.tgCoda,checkMedia:st.checkMedia};
     const fatti=[];
     this.setState(s2=>{const upd={};
-      if(mis.length){const arr=s2.clienti.slice();const i=arr.findIndex(c=>c.id===cli.id);const c=clone(arr[i]);let L=(c.checkin||[]).slice();
+      if(mis.length||fotoKeys.length){const arr=s2.clienti.slice();const i=arr.findIndex(c=>c.id===cli.id);const c=clone(arr[i]);let L=(c.checkin||[]).slice();
         const data=ciIso(new Date(m.ts));const iD=L.findIndex(r=>r.data===data);const riga=iD>=0?Object.assign({},L[iD]):{id:uid(),data,fonte:'telegram',foto:[]};
-        mis.forEach(v=>{riga[v.campo]=String(v.val).replace('.',',');});if(iD>=0)L[iD]=riga;else L.push(riga);
+        mis.forEach(v=>{riga[v.campo]=String(v.val).replace('.',',');});if(fotoKeys.length){riga.foto=(riga.foto||[]).filter(k=>fotoKeys.indexOf(k)<0).concat(fotoKeys);const fn=m.voci.filter(v=>v.tipo==='foto'&&v.testo).map(v=>v.testo).join(' ');if(fn&&String(riga.note||'').indexOf(fn)<0)riga.note=[riga.note,'📷 '+fn].filter(Boolean).join(' · ');}
+        if(iD>=0)L[iD]=riga;else L.push(riga);
         L=L.sort((a,b)=>ciDate(a.data)-ciDate(b.data)).slice(-160);c.checkin=L;
         const ult=L[L.length-1];if(ult&&ciNum(ult.peso)!=null)c.antro=Object.assign({},c.antro,{pesoAttuale:String(ult.peso)});
-        arr[i]=c;upd.clienti=arr;fatti.push(mis.length===1&&mis[0].campo==='peso'?'peso nel check-in':'misure nel check-in');}
+        arr[i]=c;upd.clienti=arr;if(mis.length)fatti.push(mis.length===1&&mis[0].campo==='peso'?'peso nel check-in':'misure nel check-in');if(fotoKeys.length){fatti.push(fotoKeys.length+(fotoKeys.length===1?' foto nel check-in':' foto nel check-in'));const cm=Object.assign({},s2.checkMedia);fotoKeys.forEach(k=>{cm[k]={t:'img'};});upd.checkMedia=cm;}}
       if(faiSens){const sg=clone(s2.segnal||{});const note=[];let nEs=0;
         sens.forEach(v=>{
           if(v.tipo==='esercizio'){const dove=this._tgTrovaEs(v.scelto||v.esercizio);const desc=tgDesc(v);
@@ -5979,8 +6006,9 @@ table{width:100%;border-collapse:collapse;font-size:9px}th{background:#1e3a5f;co
      out.onControllaOnline=this.onControllaOnline;out.onImpostaOnline=this.onImpostaOnline;out.onImportaOnline=this.onImportaOnline;}
     {const coda=st.tgCoda||[];const info=st.tgInfo||{};const att=this.activeCli();const nW=Math.max(1,...(st.schede||[]).map(s=>Math.max(0,...(s.esercizi||[]).map(e=>(e.settimane||[]).length))));
      const hm=(t)=>{const d=new Date(t);return d.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'})+' alle '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
-     out.tgDash=coda.slice().reverse().map(m=>{const cli=(st.clienti||[]).find(c=>c.id===m.cid);const w=this._tgWeek(m);const sens=m.voci.some(v=>v.tipo!=='misura');const aperto=!!cli&&att&&att.id===cli.id;
+     out.tgDash=coda.slice().reverse().map(m=>{const cli=(st.clienti||[]).find(c=>c.id===m.cid);const w=this._tgWeek(m);const sens=m.voci.some(v=>v.tipo!=='misura'&&v.tipo!=='foto');const aperto=!!cli&&att&&att.id===cli.id;
        const righe=m.voci.map((v,i)=>{if(v.tipo==='misura'){const c=TG_CAMPI[v.campo]||[v.campo,''];return {t:c[0]+' '+String(v.val).replace('.',',')+c[1],dove:'→ check-in',col:'#1e3a5f',hasSel:false};}
+         if(v.tipo==='foto')return {t:'📷 Foto progressi'+(v.testo?' ('+v.testo+')':''),dove:'→ check-in di oggi',col:'#1e3a5f',hasSel:false};
          if(v.tipo==='recupero')return {t:'😴 Recupero '+(v.val==='medio'?'così così':v.val),dove:'→ nota Diario W'+(w+1)+' (l\u2019assistente la legge)',col:'#2980b9',hasSel:false};
          if(v.tipo==='esercizio'){const nome=v.scelto||v.esercizio;const ok=nome&&aperto&&this._tgTrovaEs(nome);const amb=!v.esercizio&&(v.candidati||[]).length>0;
            return {t:'🏋 '+(nome||('«'+v.citato+'»'))+(tgDesc(v)?': '+tgDesc(v):''),dove:ok?'→ segnalazione W'+(w+1):(aperto?'→ nota Diario (non è nel programma aperto)':'→ Diario del suo programma'),col:'#8e44ad',hasSel:amb,i,opts:[{k:'',label:'❓ quale esercizio?'}].concat((v.candidati||[]).map(n=>({k:n,label:n}))),val:v.scelto||''};}

@@ -4,8 +4,8 @@
 // scritto nei dati del coach senza che lui prema «Applica» nell'app.
 const crypto = require("crypto");
 const { redis, send, body, wrap } = require("./_lib");
-const { tgToken, tgSegreto } = require("./_tg");
-const { parse, riepilogo, low } = require("./_tgparse");
+const { tgToken, tgSegreto, tgCall, tgScarica } = require("./_tg");
+const { parse, riepilogo, low, trovaCliente } = require("./_tgparse");
 
 const AIUTO =
   "Scrivimi il nome del cliente e poi cosa vuoi segnare, separato da virgole. Esempi:\n\n" +
@@ -13,8 +13,10 @@ const AIUTO =
   "• Marco panca RPE 8, squat dolore ginocchio 6\n" +
   "• Anna hip thrust carico troppo alto, recupero scarso\n" +
   "• Anna W3 leg press RPE alto. note: ha dormito poco\n" +
-  "• Luca vita 90, sonno 2, energia 3\n\n" +
-  "Comandi: /annulla toglie l'ultimo messaggio · /aiuto mostra questi esempi.\n" +
+  "• Luca vita 90, sonno 2, energia 3\n" +
+  "• scheda Marco  → la seduta di oggi e il link per compilarla\n" +
+  "• una foto con «Marco» nella didascalia → foto progressi nel suo check-in\n\n" +
+  "Comandi: /annulla toglie l'ultimo messaggio · /riepilogo la settimana · /promemoria on/off · /aiuto questi esempi.\n" +
   "Niente entra nell'app finché non premi «Applica» nella Dashboard.";
 
 const risposta = (res, chat, testo) => send(res, 200, { method: "sendMessage", chat_id: chat, text: testo.slice(0, 4000) });
@@ -25,9 +27,10 @@ module.exports = wrap(async (req, res) => {
   if (!tgToken() || !pari(req.headers["x-telegram-bot-api-secret-token"], tgSegreto())) return send(res, 403, { ok: false });
   const u = body(req);
   const msg = u.message || u.edited_message;
-  if (!msg || !msg.chat || typeof msg.text !== "string") return send(res, 200, { ok: true });
+  const foto = msg && Array.isArray(msg.photo) && msg.photo.length ? msg.photo : null;
+  if (!msg || !msg.chat || (typeof msg.text !== "string" && !foto)) return send(res, 200, { ok: true });
   const chat = String(msg.chat.id);
-  const testo = msg.text.trim().slice(0, 1500);
+  const testo = String(msg.text || msg.caption || "").trim().slice(0, 1500);
   const mio = await redis(["GET", "jpt:tg:chat"]);
 
   // collegamento: l'app apre t.me/<bot>?start=<codice> e Telegram manda «/start <codice>»
@@ -53,8 +56,64 @@ module.exports = wrap(async (req, res) => {
     return risposta(res, chat, "↩️ Ultimo messaggio annullato: non comparirà nell'app (se l'avevi già applicato, toglilo con ↩ nell'app).");
   }
 
+  const mp = testo.match(/^\/promemoria(?:@\w+)?\s*(on|off|si|sì|no)?\s*$/i);
+  if (mp) {
+    if (mp[1]) { const on = /^(on|si|sì)$/i.test(mp[1]); await redis(["SET", "jpt:tg:prom", on ? "1" : "0"]); return risposta(res, chat, on ? "🔔 Promemoria accesi: pesata e allenamento ogni mattina, check-in e riepilogo la domenica sera." : "🔕 Promemoria spenti. Per riaccenderli: /promemoria on"); }
+    const on = (await redis(["GET", "jpt:tg:prom"])) !== "0";
+    return risposta(res, chat, "Promemoria " + (on ? "accesi 🔔" : "spenti 🔕") + ".\nOgni mattina (circa 7:00): pesata + allenamento di oggi.\nDomenica (circa 18:00): check-in da chiedere + riepilogo della settimana.\n/promemoria on · /promemoria off");
+  }
+  if (/^\/riepilogo\b/i.test(testo)) { const { riepilogoSettimana } = require("./_tgcron"); return risposta(res, chat, await riepilogoSettimana()); }
+
   const rub = JSON.parse((await redis(["GET", "jpt:tg:rubrica"])) || "{}");
   const clienti = (rub.clienti || []).filter((c) => c && c.id);
+
+  // foto dei progressi: la salvo e la metto in coda come le altre voci
+  if (foto) {
+    const scelta = foto.filter((f) => !f.file_size || f.file_size <= 900000).pop() || foto[0];
+    let dati;
+    try { dati = await tgScarica(scelta.file_id); } catch (e) { return risposta(res, chat, "Non riesco a scaricare la foto da Telegram, riprova tra poco."); }
+    const fid = await redis(["INCR", "jpt:tg:fseq"]);
+    await redis(["SET", "jpt:tg:foto:" + fid, dati, "EX", "2592000"]);
+    const rf = parse(testo || "", rub);
+    let chi = rf.cliente;
+    if (!chi && !testo && clienti.length === 1) chi = clienti[0];
+    const nc = rf.voci.filter((v) => v.tipo === "nota" && !v.capito).map((v) => v.testo).join(" ");
+    const voci = rf.voci.filter((v) => !(v.tipo === "nota" && !v.capito)).concat([{ tipo: "foto", foto: String(fid), testo: nc }]);
+    if (!chi && clienti.length) {
+      await redis(["SET", "jpt:tg:attesa", JSON.stringify({ testo: testo, foto: String(fid), candidati: rf.candidati.map((c) => c.id) }), "EX", "3600"]);
+      return risposta(res, chat, "📷 Foto ricevuta. Di quale cliente è? Rispondimi con il nome.\n(La prossima volta puoi scrivere il nome nella didascalia della foto.)");
+    }
+    const id = await redis(["INCR", "jpt:tg:seq"]);
+    const v = { id, ts: Date.now(), testo: testo || "📷 foto", cliente: chi ? { id: chi.id, nome: ((chi.nome || "") + " " + (chi.cognome || "")).trim() } : null, settimana: rf.settimana, voci };
+    await redis(["RPUSH", "jpt:tg:msgs", JSON.stringify(v)]); await redis(["LTRIM", "jpt:tg:msgs", "-200", "-1"]); await redis(["SET", "jpt:tg:ultimo", String(id)]);
+    return risposta(res, chat, "📷 Foto di " + (v.cliente ? v.cliente.nome : "un cliente") + " ricevuta" + (voci.length > 1 ? " (+ " + riepilogo({ voci: voci.slice(0, -1) }).join(", ") + ")" : "") + ".\nLa trovi nell'app: Dashboard → 🤖 Da Telegram → Applica, e finisce nel check-in di oggi.");
+  }
+
+  // «scheda Marco» / «/scheda» / «scheda di oggi»: manda la seduta e il link da compilare
+  const mk = testo.match(/^\/?(?:scheda|allenamento|seduta|workout)(?:@\w+)?\b\s*(?:di\s+oggi|oggi|per\s+oggi)?\s*(?:di|per)?\s*(.*)$/i);
+  if (mk) {
+    const conLink = clienti.filter((c) => c.t);
+    let chi = null;
+    const nome = mk[1].replace(/\b(?:di|per)?\s*oggi\b/i, "").trim();
+    if (nome) {
+      const tc = trovaCliente(nome, clienti);
+      const fra = tc.scelti.length > 1 && tc.scelti.filter((c) => c.t).length === 1 ? tc.scelti.filter((c) => c.t) : tc.scelti;
+      if (fra.length === 1) chi = fra[0];
+      else if (fra.length > 1) return risposta(res, chat, "Ho più clienti con questo nome: " + fra.map((c) => (c.nome + " " + c.cognome).trim()).join(", ") + ".\nScrivi «scheda» con nome e cognome.");
+      else return risposta(res, chat, "Non trovo il cliente «" + nome + "». " + (conLink.length ? "Hanno la scheda online: " + conLink.map((c) => (c.nome + " " + c.cognome).trim()).join(", ") + "." : ""));
+    } else if (conLink.length === 1) chi = conLink[0];
+    if (!chi) return risposta(res, chat, conLink.length
+      ? "Di chi vuoi la scheda? Scrivi per esempio «scheda " + (conLink[0].nome || conLink[0].cognome) + "».\nHanno il link: " + conLink.map((c) => (c.nome + " " + c.cognome).trim()).join(", ") + "."
+      : "Nessun cliente ha ancora la scheda online. Nell'app apri il cliente, vai in Schede e premi «🌐 Link cliente», poi riprova.");
+    const nm = ((chi.nome || "") + " " + (chi.cognome || "")).trim();
+    if (!chi.t) return risposta(res, chat, nm + " non ha ancora la scheda online. Nell'app apri " + nm + ", vai in Schede e premi «🌐 Link cliente», poi riprova.");
+    const host = String(req.headers["x-forwarded-host"] || req.headers.host || "").split(",")[0].trim();
+    const locale = /^(127\.0\.0\.1|localhost)(:|$)/.test(host);
+    const link = (locale ? "http://" : "https://") + host + "/c/" + chi.t;
+    const og = chi.oggi;
+    return risposta(res, chat, "📋 " + nm + (og && og.titolo ? " — " + og.titolo : "") + "\n" + (og && og.righe && og.righe.length ? og.righe.join("\n") + "\n" : "") +
+      "\n✍️ Da compilare (kg, ripetizioni, RPE): " + link + "\nQuello che segni arriva nell'app in Dashboard → «Carichi arrivati online».");
+  }
   let completo = testo;
   let r = parse(completo, rub);
 
@@ -68,9 +127,10 @@ module.exports = wrap(async (req, res) => {
       scelta = fra.length === 1 ? fra[0] : (r.cliente && attesa.candidati.includes(r.cliente.id) ? r.cliente : null);
     }
     if (scelta) {
-      completo = attesa.testo;
-      r = parse(attesa.testo, { clienti: [scelta] });
+      completo = attesa.testo || "📷 foto";
+      r = parse(attesa.testo || "", { clienti: [scelta] });
       r.cliente = scelta;
+      if (attesa.foto) r.voci = r.voci.filter((v) => !(v.tipo === "nota" && !v.capito)).concat([{ tipo: "foto", foto: attesa.foto, testo: r.voci.filter((v) => v.tipo === "nota" && !v.capito).map((v) => v.testo).join(" ") }]);
       await redis(["DEL", "jpt:tg:attesa"]);
     }
   }
