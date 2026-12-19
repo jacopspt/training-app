@@ -438,7 +438,7 @@ html.jpt-dark img,html.jpt-dark video,html.jpt-dark iframe,html.jpt-dark canvas{
       <div>
         <div style="font-family:'Barlow Condensed';font-weight:800;font-size:23px;letter-spacing:.01em;line-height:.95"><span style="color:#1e3a5f">JACOPS</span><span style="color:#d4a017">PT</span></div>
         <div style="font-size:9.5px;font-weight:800;letter-spacing:.2em;color:#6a8a7a;margin-top:2px">OVER 40 FITNESS</div>
-        <div title="Versione dell'app: se non vedi questa data stai usando una copia vecchia" style="font-size:9px;font-weight:700;color:#9aa0a8;margin-top:2px">versione 19 dic 2026 (c)</div>
+        <div title="Versione dell'app: se non vedi questa data stai usando una copia vecchia" style="font-size:9px;font-weight:700;color:#9aa0a8;margin-top:2px">versione 19 dic 2026 (d)</div>
       </div>
     </div>
     <div style="flex:1"></div>
@@ -4425,7 +4425,7 @@ class Component extends DCLogic {
       if(c.id===st.clienteId){o.aperto=true;const sv=this._tgSett();if(sv)o.sett=sv;}
       if(c.online&&c.online.t){o.t=c.online.t;if(c.id===st.clienteId){const og=this._tgOggi();if(og)o.oggi=og;o.schede=(st.schede||[]).filter(x=>(x.esercizi||[]).some(e=>e.nome)).slice(0,10).map(x=>this._tgOggi(x)).filter(Boolean);}else{const sv=(st.schedeSalvate||[]).filter(x=>x.clienteId===c.id).slice(-1)[0];if(sv)o.oggi={titolo:sv.nome||'Programma',righe:(sv.schede||[]).map(s=>'• '+(s.nome||'Scheda')+': '+(s.esercizi||[]).filter(e=>e.nome).length+' esercizi')};}}
       return o;}).filter(c=>c.nome||c.cognome);
-    return {clienti:L,agg:Date.now()};}
+    return {clienti:L,agg:Date.now(),v:'19c'};}
   // settimana in corso del programma aperto: sedute fatte e volume (kg × ripetizioni)
   _tgSett(){const st=this.state;const sch=(st.schede||[]).filter(s=>(s.esercizi||[]).some(e=>e.nome));if(!sch.length)return null;const w=this._tgWeek({});
     let fatte=0,vol=0;sch.forEach(s=>{const L=asWeekLog(st.logs,s.id,w);if(L.some(l=>l&&(l.kg||l.rip||l.rpe)))fatte++;L.forEach(l=>{const k=num(l.kg),r=num(l.rip);if(!isNaN(k)&&!isNaN(r))vol+=k*r;});});

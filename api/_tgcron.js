@@ -2,7 +2,7 @@
 // I dati arrivano dalla «rubrica» che l'app manda ogni volta che controlla Telegram
 // (quindi sono aggiornati all'ultima apertura dell'app) + i pesi scritti al bot.
 const { redis } = require("./_lib");
-const { settimanaPasti } = require("./_tgpasti");
+const { settimanaPasti, conDiete } = require("./_tgpasti");
 
 const nomeDi = (c) => ((c.nome || "") + " " + (c.cognome || "")).trim();
 const virg = (n) => String(Math.round(n * 10) / 10).replace(".", ",");
@@ -21,6 +21,7 @@ async function leggi() {
 async function riepilogoSettimana(ora) {
   ora = ora || Date.now();
   const { rub, clienti, msgs } = await leggi();
+  await conDiete(clienti);
   const da = giorno(ora - 7 * 86400000);
   const righe = [];
   for (const c of clienti) {

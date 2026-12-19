@@ -56,4 +56,12 @@ async function settimanaPasti(c, ora) {
   return fattiTot ? { fatti: fattiTot, tot, giorni } : null;
 }
 
-module.exports = { oggiRoma, giornoPiano, fatti, salva, tastiera, elenco, accoda, settimanaPasti };
+// la rubrica ha solo «dieta: true»: qui metto i piani veri, letti dalla chiave a parte
+async function conDiete(clienti) {
+  let D = {};
+  try { D = JSON.parse((await redis(["GET", "jpt:tg:diete"])) || "{}") || {}; } catch (e) {}
+  clienti.forEach((c) => { c.dieta = Array.isArray(D[c.id]) ? D[c.id] : (Array.isArray(c.dieta) ? c.dieta : null); });
+  return clienti;
+}
+
+module.exports = { conDiete, oggiRoma, giornoPiano, fatti, salva, tastiera, elenco, accoda, settimanaPasti };

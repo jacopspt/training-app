@@ -61,7 +61,7 @@ NOVITA' DEL BOT (versione 19 dic 2026)
 - I dati per promemoria e riepilogo si aggiornano quando apri l'app:
   se non la apri per giorni, il bot usa quelli dell'ultima apertura.
 
-PASTI DI OGGI (versione 19 dic 2026 c)
+PASTI DI OGGI (versione 19 dic 2026 d)
 - "pasti Marco": il bot manda i pasti di oggi del piano alimentare di Marco
   (alimenti, grammi e alternativa) e mette in basso un tasto per ogni pasto.
 - Tocca un tasto quando il pasto e' fatto (ritoccalo per toglierlo).
