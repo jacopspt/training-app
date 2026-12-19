@@ -27,6 +27,11 @@ base.clienti = [
   { ...tpl, id: "c1", anag: { ...tpl.anag, nome: "Mario", cognome: "Rossi" }, checkin: [], online: { t: "T".repeat(22), pubblicato: "2026-12-18", importato: 0 } },
   { ...tpl, id: "c2", anag: { ...tpl.anag, nome: "Anna", cognome: "Verdi" }, checkin: [] },
 ];
+const giornoP = (g) => ({ giorno: g, tipoGiorno: "ON", totali: { kcal: 2200 }, pasti: [
+  { nome: "Colazione", orario: "07:30", alimenti: [{ alimento: "Avena", grammi: 60 }, { alimento: "Yogurt greco", grammi: 170 }], alternative: ["Pane integrale 80 g + uova 2"] },
+  { nome: "Pranzo", orario: "13:00", alimenti: [{ alimento: "Riso basmati", grammi: 90 }, { alimento: "Pollo", grammi: 150 }], alternative: [] },
+  { nome: "Cena", orario: "20:00", alimenti: [{ alimento: "Salmone", grammi: 180 }], alternative: [] } ] });
+base.clienti[0].nutri = { ...(tpl.nutri || {}), piano: { settimana: ["lun", "mar", "mer", "gio", "ven", "sab", "dom"].map(giornoP) } };
 base.clienteId = "c1";
 const CHIAVE = "K".repeat(32);
 base.online = { url: srv.url, chiave: CHIAVE };
@@ -45,7 +50,7 @@ ctx.on("page", (pg) => { if (pg.url().startsWith("https://t.me")) pg.close().cat
 await ctx.addInitScript(() => { window.open = () => null; });
 await ctx.addInitScript((s) => { if (!sessionStorage.getItem("seed")) { localStorage.setItem("jpt_dc_v1", s); sessionStorage.setItem("seed", "1"); } }, JSON.stringify(base));
 const p = await apri(ctx, APP);
-esito("etichetta versione 19 dic", (await p.locator("text=versione 19 dic 2026").count()) > 0);
+esito("etichetta versione 19 dic (c)", (await p.locator("text=versione 19 dic 2026 (c)").count()) > 0);
 await p.click("button:has-text('Dashboard')"); await p.waitForTimeout(800);
 const card = p.locator("div:has(> div > div > div:text('🤖 Da Telegram'))").first();
 esito("card «Da Telegram» in Dashboard", (await card.count()) === 1);
@@ -62,7 +67,7 @@ esito("il token non finisce nell'app", !JSON.stringify(await p.evaluate(() => lo
 const SEG = srv.tg.webhook.secret_token;
 const manda = async (testo, chat = 111, seg = SEG) => {
   const r = await fetch(srv.url + "/api/telegram", { method: "POST", headers: { "Content-Type": "application/json", "X-Telegram-Bot-Api-Secret-Token": seg }, body: JSON.stringify({ update_id: 1, message: { message_id: 1, chat: { id: chat }, text: testo } }) });
-  const j = await r.json().catch(() => ({})); return { stato: r.status, testo: j.text || "" };
+  const j = await r.json().catch(() => ({})); return { stato: r.status, testo: j.text || "", tasti: j.reply_markup };
 };
 let r = await manda("Mario peso 80", 111, "sbagliato");
 esito("segreto sbagliato rifiutato", r.stato === 403);
@@ -157,17 +162,44 @@ esito("foto nel check-in di Mario con nota", (ciM.foto || []).length === 1 && st
 const blobOk = await p.evaluate((k) => new Promise(ok => { const r = indexedDB.open("jpt_media", 1); r.onsuccess = () => { const g = r.result.transaction("media").objectStore("media").get(k); g.onsuccess = () => ok(!!g.result && g.result.size > 0); g.onerror = () => ok(false); }; r.onerror = () => ok(false); }), ciM.foto && ciM.foto[0]);
 esito("foto salvata nel computer (IndexedDB)", blobOk);
 
+// 4b. pasti di oggi
+r = await manda("pasti Anna");
+esito("pasti: cliente senza piano lo dice", /non ha un piano alimentare/.test(r.testo), r.testo);
+r = await manda("pasti Mario");
+esito("pasti Mario: elenco di oggi con alimenti e alternativa", /Pasti di oggi — Mario Rossi/.test(r.testo) && /1\. Colazione · 07:30/.test(r.testo) && /Avena 60 g/.test(r.testo) && /in alternativa: Pane integrale/.test(r.testo) && /2200 kcal/.test(r.testo), r.testo.replace(/\n/g, " | "));
+esito("pasti: tastiera coi pasti e Fine", r.tasti && r.tasti.keyboard.length === 4 && r.tasti.keyboard[0][0].text === "⬜ 1 Colazione" && r.tasti.keyboard[3][0].text === "🏁 Fine pasti", JSON.stringify(r.tasti));
+r = await manda("⬜ 1 Colazione");
+esito("tocco Colazione: segnata", /✅ Colazione/.test(r.testo) && /1\/3/.test(r.testo) && r.tasti.keyboard[0][0].text === "✅ 1 Colazione", r.testo);
+r = await manda("fatto 3");
+esito("«fatto 3»: Cena segnata", /✅ Cena/.test(r.testo) && /2\/3/.test(r.testo), r.testo);
+r = await manda("✅ 3 Cena");
+esito("ritocco Cena: tolta", /Cena tolto/.test(r.testo) && /1\/3/.test(r.testo), r.testo);
+r = await manda("⬜ 2 Pranzo");
+r = await manda("pasti");
+esito("«pasti» senza nome riprende il cliente con piano e mostra le spunte", /Mario Rossi/.test(r.testo) && /✅ 1\. Colazione/.test(r.testo) && /✅ 2\. Pranzo/.test(r.testo) && /⬜ 3\. Cena/.test(r.testo), r.testo.replace(/\n/g, " | ").slice(0, 300));
+r = await manda("🏁 Fine pasti");
+esito("Fine: riepilogo e tastiera tolta", /2\/3 pasti oggi/.test(r.testo) && /Colazione, Pranzo/.test(r.testo) && r.tasti && r.tasti.remove_keyboard === true, r.testo);
+await card.locator("button:has-text('🔄 Controlla ora')").click(); await p.waitForTimeout(1500);
+tx = await card.innerText();
+esito("pasti in Dashboard", /🍽 Pasti 2\/3/.test(tx), tx.replace(/\n/g, " | ").slice(0, 400));
+await card.locator(".jpt-tg", { hasText: "🍽 Pasti" }).locator("button:has-text('Applica')").click(); await p.waitForTimeout(2000);
+st = await p.evaluate(() => JSON.parse(localStorage.getItem("jpt_dc_v1")));
+const ciP = (st.clienti.find(c => c.id === "c1").checkin || []).find(x => x.pasti) || {};
+esito("pasti nel check-in di oggi", ciP.pasti && ciP.pasti.tot === 3 && ciP.pasti.fatti.length === 2 && /🍽 Pasti 2\/3: Colazione, Pranzo/.test(ciP.note || ""), JSON.stringify(ciP).slice(0, 300));
+r = await manda("/aiuto");
+esito("/aiuto spiega i pasti", /pasti Marco/.test(r.testo));
+
 // 5. riepilogo e promemoria
 r = await manda("/riepilogo");
 esito("/riepilogo: peso medio e allenamenti", /Riepilogo della settimana/.test(r.testo) && /Mario Rossi/.test(r.testo) && /peso medio 82,4 kg/.test(r.testo) && /allenamenti/.test(r.testo), r.testo.replace(/\n/g, " | "));
 const cron = async (tipo) => (await fetch(srv.url + "/api/tgcron?tipo=" + tipo)).json();
 srv.tg.inviati.length = 0;
 let c1 = await cron("mattina");
-esito("promemoria del mattino mandato", c1.ok && srv.tg.inviati.length === 1 && /Pesata del mattino/.test(srv.tg.inviati[0].text) && /Allenamento di oggi/.test(srv.tg.inviati[0].text) && srv.tg.inviati[0].chat_id === "111", (srv.tg.inviati[0] || {}).text);
+esito("promemoria del mattino mandato", c1.ok && srv.tg.inviati.length === 1 && /Pesata del mattino/.test(srv.tg.inviati[0].text) && /Allenamento di oggi/.test(srv.tg.inviati[0].text) && /pasti Mario/.test(srv.tg.inviati[0].text) && srv.tg.inviati[0].chat_id === "111", (srv.tg.inviati[0] || {}).text);
 c1 = await cron("mattina");
 esito("non lo manda due volte lo stesso giorno", srv.tg.inviati.length === 1 && /già/.test(c1.motivo));
 await cron("domenica");
-esito("domenica: check-in da chiedere + riepilogo", /Check-in della domenica/.test((srv.tg.inviati[1] || {}).text || "") && /Riepilogo/.test(srv.tg.inviati[1].text), ((srv.tg.inviati[1] || {}).text || "").replace(/\n/g, " | ").slice(0, 300));
+esito("domenica: check-in da chiedere + riepilogo", /Check-in della domenica/.test((srv.tg.inviati[1] || {}).text || "") && /Riepilogo/.test(srv.tg.inviati[1].text) && /🍽 pasti fatti 2\/3 \(67%, 1 giorno segnato\)/.test(srv.tg.inviati[1].text), ((srv.tg.inviati[1] || {}).text || "").replace(/\n/g, " | ").slice(0, 300));
 r = await manda("/promemoria off");
 srv.db.delete("jpt:tg:cron:mattina:" + new Date().toISOString().slice(0, 10));
 c1 = await cron("mattina");

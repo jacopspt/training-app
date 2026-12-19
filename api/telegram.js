@@ -6,6 +6,7 @@ const crypto = require("crypto");
 const { redis, send, body, wrap } = require("./_lib");
 const { tgToken, tgSegreto, tgCall, tgScarica } = require("./_tg");
 const { parse, riepilogo, low, trovaCliente } = require("./_tgparse");
+const P = require("./_tgpasti");
 
 const AIUTO =
   "Scrivimi il nome del cliente e poi cosa vuoi segnare, separato da virgole. Esempi:\n\n" +
@@ -15,11 +16,12 @@ const AIUTO =
   "• Anna W3 leg press RPE alto. note: ha dormito poco\n" +
   "• Luca vita 90, sonno 2, energia 3\n" +
   "• scheda Marco  → la seduta di oggi e il link per compilarla\n" +
-  "• una foto con «Marco» nella didascalia → foto progressi nel suo check-in\n\n" +
+  "• una foto con «Marco» nella didascalia → foto progressi nel suo check-in\n" +
+  "• pasti Marco  → i pasti di oggi, con i tasti per segnare quelli fatti\n\n" +
   "Comandi: /annulla toglie l'ultimo messaggio · /riepilogo la settimana · /promemoria on/off · /aiuto questi esempi.\n" +
   "Niente entra nell'app finché non premi «Applica» nella Dashboard.";
 
-const risposta = (res, chat, testo) => send(res, 200, { method: "sendMessage", chat_id: chat, text: testo.slice(0, 4000) });
+const risposta = (res, chat, testo, tasti) => send(res, 200, Object.assign({ method: "sendMessage", chat_id: chat, text: testo.slice(0, 4000) }, tasti ? { reply_markup: tasti } : {}));
 const pari = (a, b) => { const x = Buffer.from(String(a || "")), y = Buffer.from(String(b || "")); return x.length === y.length && crypto.timingSafeEqual(x, y); };
 
 module.exports = wrap(async (req, res) => {
@@ -87,6 +89,45 @@ module.exports = wrap(async (req, res) => {
     const v = { id, ts: Date.now(), testo: testo || "📷 foto", cliente: chi ? { id: chi.id, nome: ((chi.nome || "") + " " + (chi.cognome || "")).trim() } : null, settimana: rf.settimana, voci };
     await redis(["RPUSH", "jpt:tg:msgs", JSON.stringify(v)]); await redis(["LTRIM", "jpt:tg:msgs", "-200", "-1"]); await redis(["SET", "jpt:tg:ultimo", String(id)]);
     return risposta(res, chat, "📷 Foto di " + (v.cliente ? v.cliente.nome : "un cliente") + " ricevuta" + (voci.length > 1 ? " (+ " + riepilogo({ voci: voci.slice(0, -1) }).join(", ") + ")" : "") + ".\nLa trovi nell'app: Dashboard → 🤖 Da Telegram → Applica, e finisce nel check-in di oggi.");
+  }
+
+  // «pasti Michele» / «cosa mangio oggi»: piano alimentare di oggi con i tasti per spuntare
+  const mpa = testo.match(/^\/?(?:pasti|dieta|piano alimentare|cosa mangio)(?:@\w+)?\b\s*(?:di\s+oggi|oggi|per\s+oggi)?\s*(?:di|per)?\s*(.*)$/i);
+  const mtick = testo.match(/^(?:✅|⬜)\s*(\d{1,2})\b/) || testo.match(/^(?:fatt[oiae]|mangiat[oiae]|spunta)\s+((?:\d{1,2}[\s,e]*)+)$/i);
+  const mfine = /^(?:🏁\s*)?fine pasti$/i.test(testo);
+  if (mpa || mtick || mfine) {
+    const iso = P.oggiRoma();
+    const conDieta = clienti.filter((c) => c.dieta);
+    let chi = null;
+    if (mpa) {
+      const nome = mpa[1].trim();
+      if (nome) { const tc = trovaCliente(nome, clienti); if (tc.scelti.length === 1) chi = tc.scelti[0]; else if (tc.scelti.length > 1) return risposta(res, chat, "Ho più clienti con questo nome: " + tc.scelti.map((c) => (c.nome + " " + c.cognome).trim()).join(", ") + ". Scrivi «pasti» con nome e cognome."); else return risposta(res, chat, "Non trovo il cliente «" + nome + "»."); }
+      else chi = conDieta.length === 1 ? conDieta[0] : (conDieta.find((c) => c.aperto) || null);
+      if (!chi) return risposta(res, chat, conDieta.length ? "Di chi? Scrivi per esempio «pasti " + (conDieta[0].nome || conDieta[0].cognome) + "». Hanno un piano: " + conDieta.map((c) => (c.nome + " " + c.cognome).trim()).join(", ") + "." : "Nessun cliente ha ancora un piano alimentare nell'app (Alimentazione → crea il piano), oppure l'app non è stata aperta dopo averlo creato.");
+      await redis(["SET", "jpt:tg:pctx", chi.id, "EX", "86400"]);
+    } else {
+      const cid = await redis(["GET", "jpt:tg:pctx"]);
+      chi = clienti.find((c) => c.id === cid) || null;
+      if (!chi) return risposta(res, chat, "Prima scrivi «pasti» e il nome del cliente.", { remove_keyboard: true });
+    }
+    const nm = ((chi.nome || "") + " " + (chi.cognome || "")).trim();
+    const g = P.giornoPiano(chi.dieta, iso);
+    if (!g || !(g.pasti || []).length) return risposta(res, chat, nm + " non ha un piano alimentare nell'app (o non ha pasti per oggi). Crealo in Alimentazione e riapri l'app.", { remove_keyboard: true });
+    let F = await P.fatti(chi.id, iso);
+    if (mpa) return risposta(res, chat, P.elenco(nm, g, iso, F), P.tastiera(g, F));
+    if (mfine) {
+      const nomi = await P.accoda(chi, iso, g, F);
+      return risposta(res, chat, "🏁 " + nm + ": " + F.length + "/" + g.pasti.length + " pasti oggi" + (nomi.length ? " (" + nomi.join(", ") + ")" : "") + ".\nLo trovi nell'app: Dashboard → 🤖 Da Telegram → Applica (va nel check-in di oggi).", { remove_keyboard: true });
+    }
+    const nums = String(mtick[1]).split(/[\s,e]+/).map(Number).filter((n) => n >= 1 && n <= g.pasti.length);
+    if (!nums.length) return risposta(res, chat, "Numero di pasto non valido: oggi sono " + g.pasti.length + ".", P.tastiera(g, F));
+    const msgs = [];
+    for (const n of nums) {
+      if (/^✅/.test(testo) && F.includes(n)) { F = F.filter((x) => x !== n); msgs.push("↩️ " + g.pasti[n - 1].n + " tolto"); }
+      else if (!F.includes(n)) { F.push(n); msgs.push("✅ " + g.pasti[n - 1].n); }
+    }
+    await P.salva(chi.id, iso, F);
+    return risposta(res, chat, (msgs.join("\n") || "Già segnato") + " · " + F.length + "/" + g.pasti.length + " fatti", P.tastiera(g, F));
   }
 
   // «scheda Marco» / «/scheda» / «scheda di oggi»: manda la seduta e il link da compilare

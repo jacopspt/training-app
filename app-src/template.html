@@ -438,7 +438,7 @@ html.jpt-dark img,html.jpt-dark video,html.jpt-dark iframe,html.jpt-dark canvas{
       <div>
         <div style="font-family:'Barlow Condensed';font-weight:800;font-size:23px;letter-spacing:.01em;line-height:.95"><span style="color:#1e3a5f">JACOPS</span><span style="color:#d4a017">PT</span></div>
         <div style="font-size:9.5px;font-weight:800;letter-spacing:.2em;color:#6a8a7a;margin-top:2px">OVER 40 FITNESS</div>
-        <div title="Versione dell'app: se non vedi questa data stai usando una copia vecchia" style="font-size:9px;font-weight:700;color:#9aa0a8;margin-top:2px">versione 19 dic 2026 (b)</div>
+        <div title="Versione dell'app: se non vedi questa data stai usando una copia vecchia" style="font-size:9px;font-weight:700;color:#9aa0a8;margin-top:2px">versione 19 dic 2026 (c)</div>
       </div>
     </div>
     <div style="flex:1"></div>
@@ -3412,6 +3412,10 @@ function gsGenera(settimane,r){const base=settimane[0];if(!base)return settimane
   k++;return {serie:base.serie.map(sr=>gsProgSerie(sr,k,r))};});}
 function gsSintesi(w){const s=w.serie[0];if(!s)return '—';const m=serieMode(s);const car=m==='kg'?(s.kg?s.kg+'kg':''):m==='pct'?(s.pct?s.pct+'%':''):(s.rm?s.rm+'RM':'');const rip=s.tipo==='range'?((s.ripMin||'')+'-'+(s.ripMax||'')):(s.rip||'');return w.serie.length+'×'+(rip||'—')+(car?' @ '+car:'')+(s.rpe?' RPE'+s.rpe:'');}
 // ---- 🧭 Assistente progressione Over 40: regole interne, gratis e offline. Propone, il coach decide ----
+// bot Telegram: il piano alimentare in forma breve (7 giorni, pasti con alimenti) per «pasti Michele»
+function tgPianoPasti(c){const P=c&&c.nutri&&c.nutri.piano;if(!P||!Array.isArray(P.settimana)||!P.settimana.length)return null;const r0=v=>{const n=num(v);return isNaN(n)?'':String(Math.round(n));};
+  return P.settimana.slice(0,7).map(d=>({g:String(d.giorno||''),on:String(d.tipoGiorno||'').toUpperCase()==='ON',kcal:r0(d.totali&&d.totali.kcal),
+    pasti:(d.pasti||[]).slice(0,8).map(m=>({n:String(m.nome||'Pasto'),o:String(m.orario||''),a:(m.alimenti||[]).slice(0,12).map(x=>String(x.alimento||'').trim()+(r0(x.grammi)?' '+r0(x.grammi)+' g':'')).filter(x=>x.trim()),alt:Array.isArray(m.alternative)&&m.alternative[0]?String(m.alternative[0]).slice(0,200):''}))}));}
 // bot Telegram: confronto nomi senza accenti e descrizione breve di una voce
 function tgLow(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();}
 function tgDesc(v){const b=[];const vg=n=>String(n).replace('.',',');if(v.rpe!=null)b.push('RPE '+vg(v.rpe));if(v.rpeAlto)b.push('RPE alto');if(v.dolore!=null)b.push('dolore'+(v.dolore!==''?' '+v.dolore+'/10':''));if(v.carico)b.push('carico troppo alto');if(!b.length&&!v.soloNome)b.push(v.testo);return b.join(', ');}
@@ -4417,6 +4421,7 @@ class Component extends DCLogic {
       (st.schedeSalvate||[]).filter(sv=>sv.clienteId===c.id).forEach(sv=>(sv.schede||[]).forEach(s=>(s.esercizi||[]).forEach(e=>add(e.nome))));
       const o={id:c.id,nome:(c.anag&&c.anag.nome)||'',cognome:(c.anag&&c.anag.cognome)||'',esercizi:Object.keys(nomi).map(k=>nomi[k]).slice(0,120)};
       const ci=checkinOf(c);if(ci.length)o.ultimoCi=ci[ci.length-1].data;o.pesi=ci.filter(r=>ciNum(r.peso)!=null).slice(-8).map(r=>({d:r.data,p:ciNum(r.peso)}));
+      {const pp=tgPianoPasti(c);if(pp)o.dieta=pp;}
       if(c.id===st.clienteId){o.aperto=true;const sv=this._tgSett();if(sv)o.sett=sv;}
       if(c.online&&c.online.t){o.t=c.online.t;if(c.id===st.clienteId){const og=this._tgOggi();if(og)o.oggi=og;o.schede=(st.schede||[]).filter(x=>(x.esercizi||[]).some(e=>e.nome)).slice(0,10).map(x=>this._tgOggi(x)).filter(Boolean);}else{const sv=(st.schedeSalvate||[]).filter(x=>x.clienteId===c.id).slice(-1)[0];if(sv)o.oggi={titolo:sv.nome||'Programma',righe:(sv.schede||[]).map(s=>'• '+(s.nome||'Scheda')+': '+(s.esercizi||[]).filter(e=>e.nome).length+' esercizi')};}}
       return o;}).filter(c=>c.nome||c.cognome);
@@ -4485,23 +4490,24 @@ class Component extends DCLogic {
     const cli0=(this.state.clienti||[]).find(c=>c.id===m.cid);if(!cli0){this._toast('Scegli prima il cliente del messaggio');return;}
     let fotoKeys=[];if(m.voci.some(v=>v.tipo==='foto')){this._toast('📷 Scarico la foto…');try{fotoKeys=await this._tgFoto(m,cli0.id);}catch(err){alert(err.scaduta?'La foto non è più sul sito (si tengono 30 giorni). Le altre voci le applico lo stesso.':'Non riesco a scaricare la foto ('+err.message+'). Controlla la connessione e riprova.');if(!err.scaduta)return;}}
     const st=this.state;const cli=(st.clienti||[]).find(c=>c.id===m.cid);
-    const mis=m.voci.filter(v=>v.tipo==='misura');const sens=m.voci.filter(v=>v.tipo!=='misura'&&v.tipo!=='foto');
+    const mis=m.voci.filter(v=>v.tipo==='misura');const pas=m.voci.filter(v=>v.tipo==='pasti');const sens=m.voci.filter(v=>v.tipo!=='misura'&&v.tipo!=='foto'&&v.tipo!=='pasti');
     if(m.voci.some(v=>v.tipo==='esercizio'&&!v.esercizio&&!v.scelto)){this._toast('Scegli prima l\u2019esercizio dove vedi ❓');return;}
     let faiSens=sens.length>0;
     if(faiSens&&(st.clienteId!==cli.id||!(st.schede||[]).some(s=>s.esercizi.some(x=>x.nome)))){
-      if(!mis.length&&!fotoKeys.length){alert('Le sensazioni di '+cliLabel(cli)+' vanno nel Diario del suo programma, ma adesso è aperto quello di '+cliLabel(this.activeCli())+'.\n\nApri il programma di '+cliLabel(cli)+' (📁 Salvate → Carica) e poi premi di nuovo «Applica».');return;}
+      if(!mis.length&&!fotoKeys.length&&!pas.length){alert('Le sensazioni di '+cliLabel(cli)+' vanno nel Diario del suo programma, ma adesso è aperto quello di '+cliLabel(this.activeCli())+'.\n\nApri il programma di '+cliLabel(cli)+' (📁 Salvate → Carica) e poi premi di nuovo «Applica».');return;}
       if(!confirm('Adesso è aperto il programma di '+cliLabel(this.activeCli())+', non di '+cliLabel(cli)+'.\n\nOK = metto solo peso/misure nel check-in e tengo le sensazioni in attesa (le applichi dopo aver aperto il suo programma)\nAnnulla = non faccio niente'))return;
       faiSens=false;}
     const w=this._tgWeek(m);const prima={clienti:st.clienti,segnal:st.segnal,noteSessione:st.noteSessione,tgCoda:st.tgCoda,checkMedia:st.checkMedia};
     const fatti=[];
     this.setState(s2=>{const upd={};
-      if(mis.length||fotoKeys.length){const arr=s2.clienti.slice();const i=arr.findIndex(c=>c.id===cli.id);const c=clone(arr[i]);let L=(c.checkin||[]).slice();
-        const data=ciIso(new Date(m.ts));const iD=L.findIndex(r=>r.data===data);const riga=iD>=0?Object.assign({},L[iD]):{id:uid(),data,fonte:'telegram',foto:[]};
-        mis.forEach(v=>{riga[v.campo]=String(v.val).replace('.',',');});if(fotoKeys.length){riga.foto=(riga.foto||[]).filter(k=>fotoKeys.indexOf(k)<0).concat(fotoKeys);const fn=m.voci.filter(v=>v.tipo==='foto'&&v.testo).map(v=>v.testo).join(' ');if(fn&&String(riga.note||'').indexOf(fn)<0)riga.note=[riga.note,'📷 '+fn].filter(Boolean).join(' · ');}
+      if(mis.length||fotoKeys.length||pas.length){const arr=s2.clienti.slice();const i=arr.findIndex(c=>c.id===cli.id);const c=clone(arr[i]);let L=(c.checkin||[]).slice();
+        const data=(pas[0]&&pas[0].data)||ciIso(new Date(m.ts));const iD=L.findIndex(r=>r.data===data);const riga=iD>=0?Object.assign({},L[iD]):{id:uid(),data,fonte:'telegram',foto:[]};
+        mis.forEach(v=>{riga[v.campo]=String(v.val).replace('.',',');});
+        pas.forEach(v=>{if(v.data&&v.data!==data)return;riga.pasti={fatti:(v.fatti||[]).slice(),tot:v.tot||0};const t='🍽 Pasti '+(v.fatti||[]).length+'/'+(v.tot||0)+((v.fatti||[]).length?': '+v.fatti.join(', '):'');riga.note=String(riga.note||'').split(' · ').filter(x=>x&&x.indexOf('🍽 Pasti')!==0).concat([t]).join(' · ');});if(fotoKeys.length){riga.foto=(riga.foto||[]).filter(k=>fotoKeys.indexOf(k)<0).concat(fotoKeys);const fn=m.voci.filter(v=>v.tipo==='foto'&&v.testo).map(v=>v.testo).join(' ');if(fn&&String(riga.note||'').indexOf(fn)<0)riga.note=[riga.note,'📷 '+fn].filter(Boolean).join(' · ');}
         if(iD>=0)L[iD]=riga;else L.push(riga);
         L=L.sort((a,b)=>ciDate(a.data)-ciDate(b.data)).slice(-160);c.checkin=L;
         const ult=L[L.length-1];if(ult&&ciNum(ult.peso)!=null)c.antro=Object.assign({},c.antro,{pesoAttuale:String(ult.peso)});
-        arr[i]=c;upd.clienti=arr;if(mis.length)fatti.push(mis.length===1&&mis[0].campo==='peso'?'peso nel check-in':'misure nel check-in');if(fotoKeys.length){fatti.push(fotoKeys.length+(fotoKeys.length===1?' foto nel check-in':' foto nel check-in'));const cm=Object.assign({},s2.checkMedia);fotoKeys.forEach(k=>{cm[k]={t:'img'};});upd.checkMedia=cm;}}
+        arr[i]=c;upd.clienti=arr;if(pas.length)fatti.push('pasti nel check-in');if(mis.length)fatti.push(mis.length===1&&mis[0].campo==='peso'?'peso nel check-in':'misure nel check-in');if(fotoKeys.length){fatti.push(fotoKeys.length+(fotoKeys.length===1?' foto nel check-in':' foto nel check-in'));const cm=Object.assign({},s2.checkMedia);fotoKeys.forEach(k=>{cm[k]={t:'img'};});upd.checkMedia=cm;}}
       if(faiSens){const sg=clone(s2.segnal||{});const note=[];let nEs=0;
         sens.forEach(v=>{
           if(v.tipo==='esercizio'){const dove=this._tgTrovaEs(v.scelto||v.esercizio);const desc=tgDesc(v);
@@ -6007,8 +6013,9 @@ table{width:100%;border-collapse:collapse;font-size:9px}th{background:#1e3a5f;co
      out.onControllaOnline=this.onControllaOnline;out.onImpostaOnline=this.onImpostaOnline;out.onImportaOnline=this.onImportaOnline;}
     {const coda=st.tgCoda||[];const info=st.tgInfo||{};const att=this.activeCli();const nW=Math.max(1,...(st.schede||[]).map(s=>Math.max(0,...(s.esercizi||[]).map(e=>(e.settimane||[]).length))));
      const hm=(t)=>{const d=new Date(t);return d.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'})+' alle '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
-     out.tgDash=coda.slice().reverse().map(m=>{const cli=(st.clienti||[]).find(c=>c.id===m.cid);const w=this._tgWeek(m);const sens=m.voci.some(v=>v.tipo!=='misura'&&v.tipo!=='foto');const aperto=!!cli&&att&&att.id===cli.id;
+     out.tgDash=coda.slice().reverse().map(m=>{const cli=(st.clienti||[]).find(c=>c.id===m.cid);const w=this._tgWeek(m);const sens=m.voci.some(v=>v.tipo!=='misura'&&v.tipo!=='foto'&&v.tipo!=='pasti');const aperto=!!cli&&att&&att.id===cli.id;
        const righe=m.voci.map((v,i)=>{if(v.tipo==='misura'){const c=TG_CAMPI[v.campo]||[v.campo,''];return {t:c[0]+' '+String(v.val).replace('.',',')+c[1],dove:'→ check-in',col:'#1e3a5f',hasSel:false};}
+         if(v.tipo==='pasti')return {t:'🍽 Pasti '+(v.fatti||[]).length+'/'+(v.tot||0)+((v.fatti||[]).length?': '+v.fatti.join(', '):''),dove:'→ check-in del '+String(v.data||'').slice(8,10)+'/'+String(v.data||'').slice(5,7),col:'#27ae60',hasSel:false};
          if(v.tipo==='foto')return {t:'📷 Foto progressi'+(v.testo?' ('+v.testo+')':''),dove:'→ check-in di oggi',col:'#1e3a5f',hasSel:false};
          if(v.tipo==='recupero')return {t:'😴 Recupero '+(v.val==='medio'?'così così':v.val),dove:'→ nota Diario W'+(w+1)+' (l\u2019assistente la legge)',col:'#2980b9',hasSel:false};
          if(v.tipo==='esercizio'){const nome=v.scelto||v.esercizio;const ok=nome&&aperto&&this._tgTrovaEs(nome);const amb=!v.esercizio&&(v.candidati||[]).length>0;
