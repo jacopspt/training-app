@@ -164,11 +164,20 @@ esito("foto salvata nel computer (IndexedDB)", blobOk);
 
 // 4b. pasti di oggi
 // app vecchia (rubrica senza versione): il bot dice di riaprire l'app
-const rubOk = srv.db.get("jpt:tg:rubrica");
-srv.db.set("jpt:tg:rubrica", JSON.stringify(Object.assign(JSON.parse(rubOk), { v: undefined })));
+const rubOk = srv.db.get("jpt:tg:rubrica"), dieteOk = srv.db.get("jpt:tg:diete");
+// una finestra vecchia ancora aperta manda la rubrica senza versione e senza piani: i piani restano
+const vecchiaRub = { clienti: JSON.parse(rubOk).clienti.map((c) => ({ id: c.id, nome: c.nome, cognome: c.cognome, esercizi: [] })), agg: Date.now() };
+await fetch(srv.url + "/api/tgcoach", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chiave: CHIAVE, azione: "ritira", dopo: 999999, rubrica: vecchiaRub }) });
+esito("finestra vecchia aperta: i piani non si cancellano", srv.db.get("jpt:tg:diete") === dieteOk);
 r = await manda("pasti Mario");
-esito("pasti con app vecchia: dice di riaprire l'app", /versione vecchia/.test(r.testo) && /19 dic 2026 \(d\)/.test(r.testo), r.testo);
-srv.db.set("jpt:tg:rubrica", rubOk);
+esito("…e «pasti Mario» funziona lo stesso", /Pasti di oggi — Mario Rossi/.test(r.testo), r.testo.slice(0, 100));
+r = await manda("⬜ 2 Pranzo");
+esito("…anche toccando un pasto", /✅ Pranzo/.test(r.testo), r.testo);
+r = await manda("✅ 2 Pranzo");
+srv.db.set("jpt:tg:diete", "{}");
+r = await manda("pasti Mario");
+esito("nessun piano arrivato: dice di riaprire l'app", /versione vecchia/.test(r.testo) && /19 dic 2026 \(d\)/.test(r.testo), r.testo);
+srv.db.set("jpt:tg:rubrica", rubOk); srv.db.set("jpt:tg:diete", dieteOk);
 esito("piani alimentari in una chiave a parte", /"dieta":true/.test(rubOk) && !/Avena/.test(rubOk) && /Avena/.test(srv.db.get("jpt:tg:diete") || ""));
 // tanti clienti con piani grandi: la rubrica si salva lo stesso
 {
