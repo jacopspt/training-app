@@ -32,7 +32,9 @@ module.exports = wrap(async (req, res) => {
   if (b.rubrica) {
     const { rub, diete } = rubricaPulita(b.rubrica);
     if (rub.length < 900000) await redis(["SET", "jpt:tg:rubrica", rub]);
-    if (diete.length < 3000000) await redis(["SET", "jpt:tg:diete", diete]);
+    // una finestra con l'app vecchia (senza versione e senza piani) non cancella i piani già arrivati
+    const vecchia = !b.rubrica.v && diete === "{}";
+    if (!vecchia && diete.length < 3000000) await redis(["SET", "jpt:tg:diete", diete]);
   }
 
   if (b.azione === "collega") {

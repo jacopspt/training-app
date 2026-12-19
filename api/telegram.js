@@ -98,7 +98,7 @@ module.exports = wrap(async (req, res) => {
   if (mpa || mtick || mfine) {
     const iso = P.oggiRoma();
     await P.conDiete(clienti);
-    if (!rub.v) return risposta(res, chat, "Il bot non ha ancora i piani alimentari: l'app aperta sul computer è una versione vecchia.\nChiudi la finestra dell'app e riaprila dall'icona (sotto il logo deve esserci «versione 19 dic 2026 (d)» o più nuova), poi riscrivimi «pasti».", { remove_keyboard: true });
+    if (!clienti.some((c) => c.dieta)) return risposta(res, chat, "Il bot non ha ancora i piani alimentari: l'app aperta sul computer è una versione vecchia.\nChiudi la finestra dell'app e riaprila dall'icona (sotto il logo deve esserci «versione 19 dic 2026 (d)» o più nuova), poi riscrivimi «pasti».", { remove_keyboard: true });
     const conDieta = clienti.filter((c) => c.dieta);
     let chi = null;
     if (mpa) {
