@@ -19,14 +19,21 @@ function rubricaPulita(r) {
     pesi: (Array.isArray(c.pesi) ? c.pesi : []).slice(-8).map((x) => ({ d: String((x && x.d) || "").slice(0, 10), p: Number(x && x.p) })).filter((x) => x.p > 0),
     sett: c.sett && typeof c.sett === "object" ? { w: Number(c.sett.w) || 0, fatte: Number(c.sett.fatte) || 0, tot: Number(c.sett.tot) || 0, volume: Number(c.sett.volume) || 0 } : undefined,
   })).filter((c) => c.id && (c.nome || c.cognome));
-  return JSON.stringify({ clienti: cl, agg: Number(r && r.agg) || Date.now() });
+  // i piani alimentari sono grandi: vanno in una chiave a parte, nella rubrica resta solo «dieta: true»
+  const diete = {};
+  cl.forEach((c) => { if (c.dieta && c.dieta.length) { diete[c.id] = c.dieta; c.dieta = true; } else c.dieta = undefined; });
+  return { rub: JSON.stringify({ clienti: cl, agg: Number(r && r.agg) || Date.now(), v: String((r && r.v) || "").slice(0, 10) || undefined }), diete: JSON.stringify(diete) };
 }
 
 module.exports = wrap(async (req, res) => {
   if (req.method !== "POST") return send(res, 405, { ok: false });
   const b = body(req);
   if (!(await coachOk(b.chiave))) return send(res, 403, { ok: false, errore: "chiave" });
-  if (b.rubrica) { const j = rubricaPulita(b.rubrica); if (j.length < 300000) await redis(["SET", "jpt:tg:rubrica", j]); }
+  if (b.rubrica) {
+    const { rub, diete } = rubricaPulita(b.rubrica);
+    if (rub.length < 900000) await redis(["SET", "jpt:tg:rubrica", rub]);
+    if (diete.length < 3000000) await redis(["SET", "jpt:tg:diete", diete]);
+  }
 
   if (b.azione === "collega") {
     if (!tgToken()) return send(res, 200, { ok: false, errore: "token-mancante" });

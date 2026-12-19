@@ -50,7 +50,7 @@ ctx.on("page", (pg) => { if (pg.url().startsWith("https://t.me")) pg.close().cat
 await ctx.addInitScript(() => { window.open = () => null; });
 await ctx.addInitScript((s) => { if (!sessionStorage.getItem("seed")) { localStorage.setItem("jpt_dc_v1", s); sessionStorage.setItem("seed", "1"); } }, JSON.stringify(base));
 const p = await apri(ctx, APP);
-esito("etichetta versione 19 dic (c)", (await p.locator("text=versione 19 dic 2026 (c)").count()) > 0);
+esito("etichetta versione 19 dic (d)", (await p.locator("text=versione 19 dic 2026 (d)").count()) > 0);
 await p.click("button:has-text('Dashboard')"); await p.waitForTimeout(800);
 const card = p.locator("div:has(> div > div > div:text('🤖 Da Telegram'))").first();
 esito("card «Da Telegram» in Dashboard", (await card.count()) === 1);
@@ -163,6 +163,26 @@ const blobOk = await p.evaluate((k) => new Promise(ok => { const r = indexedDB.o
 esito("foto salvata nel computer (IndexedDB)", blobOk);
 
 // 4b. pasti di oggi
+// app vecchia (rubrica senza versione): il bot dice di riaprire l'app
+const rubOk = srv.db.get("jpt:tg:rubrica");
+srv.db.set("jpt:tg:rubrica", JSON.stringify(Object.assign(JSON.parse(rubOk), { v: undefined })));
+r = await manda("pasti Mario");
+esito("pasti con app vecchia: dice di riaprire l'app", /versione vecchia/.test(r.testo) && /19 dic 2026 \(d\)/.test(r.testo), r.testo);
+srv.db.set("jpt:tg:rubrica", rubOk);
+esito("piani alimentari in una chiave a parte", /"dieta":true/.test(rubOk) && !/Avena/.test(rubOk) && /Avena/.test(srv.db.get("jpt:tg:diete") || ""));
+// tanti clienti con piani grandi: la rubrica si salva lo stesso
+{
+  const grande = JSON.parse(rubOk); const dieta = JSON.parse(srv.db.get("jpt:tg:diete")).c1;
+  const big = dieta.map((d) => ({ ...d, pasti: Array.from({ length: 6 }, (_, k) => ({ n: "Pasto " + (k + 1), o: "08:00", a: Array.from({ length: 8 }, (_, z) => "Alimento lungo numero " + z + " 100 g"), alt: "x".repeat(190) })) }));
+  const clienti = grande.clienti.map((c) => ({ ...c, dieta: c.id === "c1" ? dieta : undefined }));
+  for (let k = 0; k < 60; k++) clienti.push({ id: "x" + k, nome: "Cliente" + k, cognome: "Prova", esercizi: [], dieta: big });
+  const rr = await fetch(srv.url + "/api/tgcoach", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chiave: CHIAVE, azione: "ritira", dopo: 999999, rubrica: { clienti, agg: Date.now(), v: "19c" } }) });
+  const rubN = srv.db.get("jpt:tg:rubrica");
+  esito("60 clienti con piani grandi: rubrica salvata", rr.status === 200 && /Cliente59/.test(rubN), "rubrica " + rubN.length + " car., diete " + (srv.db.get("jpt:tg:diete") || "").length + " car.");
+  r = await manda("pasti Cliente59");
+  esito("…e il bot trova il piano del 60° cliente", /Pasti di oggi — Cliente59 Prova/.test(r.testo) && /Pasto 6/.test(r.testo), r.testo.slice(0, 80));
+  srv.db.set("jpt:tg:rubrica", rubOk);
+}
 r = await manda("pasti Anna");
 esito("pasti: cliente senza piano lo dice", /non ha un piano alimentare/.test(r.testo), r.testo);
 r = await manda("pasti Mario");
