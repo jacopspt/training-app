@@ -69,3 +69,18 @@ PASTI DI OGGI (versione 19 dic 2026 d)
   i pasti fatti vanno nel check-in di quel giorno.
 - Serve il piano alimentare del cliente nell'app (Alimentazione) e aver aperto
   l'app dopo averlo creato. Nel riepilogo della domenica vedi i pasti fatti.
+
+BOT PER I CLIENTI (versione 20 dic 2026, in prova)
+- Apri il cliente > scheda Atleta > "Invita su Telegram". Si apre WhatsApp con il
+  messaggio pronto (se in anagrafica c'e' il telefono), altrimenti il messaggio
+  viene copiato: incollalo dove vuoi. Il link vale 7 giorni e una volta sola.
+- Il cliente preme AVVIA, accetta il consenso per i dati di salute e da li' puo'
+  mandare peso, misure, sensazioni, foto, e scrivere "scheda" o "pasti".
+  Vede solo i suoi dati.
+- Quello che manda arriva in Dashboard > "Da Telegram" con "scritto dal cliente":
+  premi Applica come per i tuoi messaggi.
+- Ogni sera verso le 19 il bot ti manda il controllo dei clienti sul bot
+  (peso, carichi, check-in mancanti) con un tasto "Sollecita" per ognuno.
+  La domenica sera chiede il check-in ai clienti.
+- Per togliere un cliente: scheda Atleta > "Scollega" (il bot lo avvisa),
+  oppure il cliente scrive /scollega.

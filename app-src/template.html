@@ -438,7 +438,7 @@ html.jpt-dark img,html.jpt-dark video,html.jpt-dark iframe,html.jpt-dark canvas{
       <div>
         <div style="font-family:'Barlow Condensed';font-weight:800;font-size:23px;letter-spacing:.01em;line-height:.95"><span style="color:#1e3a5f">JACOPS</span><span style="color:#d4a017">PT</span></div>
         <div style="font-size:9.5px;font-weight:800;letter-spacing:.2em;color:#6a8a7a;margin-top:2px">OVER 40 FITNESS</div>
-        <div title="Versione dell'app: se non vedi questa data stai usando una copia vecchia" style="font-size:9px;font-weight:700;color:#9aa0a8;margin-top:2px">versione 19 dic 2026 (d)</div>
+        <div title="Versione dell'app: se non vedi questa data stai usando una copia vecchia" style="font-size:9px;font-weight:700;color:#9aa0a8;margin-top:2px">versione 20 dic 2026</div>
       </div>
     </div>
     <div style="flex:1"></div>
@@ -933,6 +933,8 @@ Distensioni Smith" style="flex:1;min-width:200px;min-height:62px;resize:vertical
         <span style="font-size:11px;font-weight:800;letter-spacing:.1em;color:#6a7280">📋 CHECK-IN SETTIMANALE</span>
         <div style="flex:1"></div>
         <sc-if value="{{ ciHasWa }}" hint-placeholder-val="{{ false }}"><a href="{{ ciWa }}" target="_blank" rel="noopener" title="Manda al cliente le domande del check-in su WhatsApp" style="background:#27ae60;color:#fff;border-radius:8px;padding:7px 12px;font-weight:800;font-size:12px;text-decoration:none">💬 Chiedi su WhatsApp</a></sc-if>
+        <sc-if value="{{ tgCliOff }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ onTgInvita }}" title="Manda al cliente il link per usare il tuo bot Telegram (peso, sensazioni, pasti, foto)" style="background:#229ed9;border:1px solid #229ed9;color:#fff;border-radius:8px;padding:7px 12px;font-weight:800;font-size:12px;cursor:pointer">📲 Invita su Telegram</button></sc-if>
+        <sc-if value="{{ tgCliOn }}" hint-placeholder-val="{{ false }}"><span style="font-size:11.5px;font-weight:800;color:#1b7fb0">{{ tgCliDal }}</span><button sc-camel-on-click="{{ onTgScollega }}" title="Scollega il cliente dal bot" style="background:#fff;border:1px solid #d9dde3;color:#6a7280;border-radius:8px;padding:6px 9px;font-weight:700;font-size:11.5px;cursor:pointer">Scollega</button></sc-if>
         <button sc-camel-on-click="{{ onCiPaste }}" title="Copia la risposta del cliente da WhatsApp e premi qui: i valori si compilano da soli" style="background:#fff;border:1px solid #1e3a5f;color:#1e3a5f;border-radius:8px;padding:7px 12px;font-weight:800;font-size:12px;cursor:pointer">📋 Incolla risposta</button>
       </div>
       <div style="font-size:11.5px;color:{{ ciStatoCol }};font-weight:600;margin-bottom:10px">{{ ciStato }}</div>
@@ -4421,11 +4423,11 @@ class Component extends DCLogic {
       (st.schedeSalvate||[]).filter(sv=>sv.clienteId===c.id).forEach(sv=>(sv.schede||[]).forEach(s=>(s.esercizi||[]).forEach(e=>add(e.nome))));
       const o={id:c.id,nome:(c.anag&&c.anag.nome)||'',cognome:(c.anag&&c.anag.cognome)||'',esercizi:Object.keys(nomi).map(k=>nomi[k]).slice(0,120)};
       const ci=checkinOf(c);if(ci.length)o.ultimoCi=ci[ci.length-1].data;o.pesi=ci.filter(r=>ciNum(r.peso)!=null).slice(-8).map(r=>({d:r.data,p:ciNum(r.peso)}));
-      {const pp=tgPianoPasti(c);if(pp)o.dieta=pp;}
+      {const pp=tgPianoPasti(c);if(pp)o.dieta=pp;}{const u=ultimoInvio(c);if(u&&u.data)o.ultCar=String(u.data).slice(0,10);}
       if(c.id===st.clienteId){o.aperto=true;const sv=this._tgSett();if(sv)o.sett=sv;}
       if(c.online&&c.online.t){o.t=c.online.t;if(c.id===st.clienteId){const og=this._tgOggi();if(og)o.oggi=og;o.schede=(st.schede||[]).filter(x=>(x.esercizi||[]).some(e=>e.nome)).slice(0,10).map(x=>this._tgOggi(x)).filter(Boolean);}else{const sv=(st.schedeSalvate||[]).filter(x=>x.clienteId===c.id).slice(-1)[0];if(sv)o.oggi={titolo:sv.nome||'Programma',righe:(sv.schede||[]).map(s=>'• '+(s.nome||'Scheda')+': '+(s.esercizi||[]).filter(e=>e.nome).length+' esercizi')};}}
       return o;}).filter(c=>c.nome||c.cognome);
-    return {clienti:L,agg:Date.now(),v:'19c'};}
+    return {clienti:L,agg:Date.now(),v:'19c',soglie:{car:num(st.inattivoGg)||7,ci:num(st.ciGg)||7,peso:3}};}
   // settimana in corso del programma aperto: sedute fatte e volume (kg × ripetizioni)
   _tgSett(){const st=this.state;const sch=(st.schede||[]).filter(s=>(s.esercizi||[]).some(e=>e.nome));if(!sch.length)return null;const w=this._tgWeek({});
     let fatte=0,vol=0;sch.forEach(s=>{const L=asWeekLog(st.logs,s.id,w);if(L.some(l=>l&&(l.kg||l.rip||l.rpe)))fatte++;L.forEach(l=>{const k=num(l.kg),r=num(l.rip);if(!isNaN(k)&&!isNaN(r))vol+=k*r;});});
@@ -4459,13 +4461,30 @@ class Component extends DCLogic {
     let j;try{j=await this._onPost('/api/tgcoach',{chiave,azione:'ritira',dopo:info.ultimo||0,rubrica:this._tgRubrica()});}
     catch(e){if(!silenzio)this._toast('Telegram: controllo non riuscito ('+e.message+')');return;}
     const ann={};(j.annullati||[]).forEach(x=>{ann[x]=true;});
-    const nuovi=(j.msgs||[]).filter(m=>m&&m.id&&!ann[m.id]).map(m=>({id:m.id,ts:m.ts||Date.now(),testo:String(m.testo||''),cid:(m.cliente&&m.cliente.id)||'',settimana:m.settimana||null,voci:Array.isArray(m.voci)?m.voci:[]}));
+    const nuovi=(j.msgs||[]).filter(m=>m&&m.id&&!ann[m.id]).map(m=>({id:m.id,ts:m.ts||Date.now(),testo:String(m.testo||''),cid:(m.cliente&&m.cliente.id)||'',settimana:m.settimana||null,voci:Array.isArray(m.voci)?m.voci:[],da:m.da==='cliente'?'cliente':undefined}));
     const max=(j.msgs||[]).reduce((a,m)=>Math.max(a,m.id||0),info.ultimo||0);
     this.setState(s2=>{const gia={};(s2.tgCoda||[]).forEach(m=>{gia[m.id]=true;});
       const coda=(s2.tgCoda||[]).filter(m=>!ann[m.id]).concat(nuovi.filter(m=>!gia[m.id])).slice(-100);
-      return {tgCoda:coda,tgInfo:Object.assign({},s2.tgInfo,{ultimo:max,collegato:!!j.collegato})};});
+      return {tgCoda:coda,tgInfo:Object.assign({},s2.tgInfo,{ultimo:max,collegato:!!j.collegato},j.clientiTg&&typeof j.clientiTg==='object'?{clienti:j.clientiTg}:{})};});
     if(!silenzio||nuovi.length)this._toast(nuovi.length?('🤖 '+nuovi.length+(nuovi.length===1?' messaggio':' messaggi')+' da Telegram da controllare in Dashboard'):(j.collegato?'Telegram: nessun messaggio nuovo':'Telegram non ancora collegato: premi AVVIA nella chat del bot'));};
   onTgControlla=()=>this._tgRitira(false);
+  // bot per i clienti: invito monouso (7 giorni) da mandare su WhatsApp, e scollega
+  onTgInvita=async()=>{const st=this.state;const c=this.activeCli();if(!c)return;const url=this._onUrl();const chiave=(st.online||{}).chiave;
+    if(!(st.tgInfo||{}).attivo||!url||!chiave){alert('Prima collega il TUO bot: Dashboard → «🤖 Collega Telegram».');return;}
+    const nm=(c.anag&&c.anag.nome)||cliLabel(c);
+    if(!confirm('Invitare '+cliLabel(c)+' sul bot Telegram?\n\nIl cliente potrà mandarti peso, sensazioni, pasti e foto, e vedrà solo i suoi dati (scheda e pasti di oggi). Prima di iniziare dovrà accettare il consenso per i dati di salute.'))return;
+    let j;try{j=await this._onPost('/api/tgcoach',{chiave,azione:'invita',cid:c.id,rubrica:this._tgRubrica()});}
+    catch(e){alert(e.message==='coach-non-collegato'?'Il tuo bot non è ancora collegato: Dashboard → «🤖 Collega Telegram», premi AVVIA, poi riprova.':e.message==='token-mancante'?'Su Vercel manca il token del bot (TELEGRAM_BOT_TOKEN).':'Non riesco a creare l\'invito ('+e.message+').');return;}
+    const testo='Ciao '+nm+'! Da oggi puoi mandarmi peso, sensazioni degli allenamenti, pasti fatti e foto dei progressi su Telegram, con il mio bot. Apri questo link e premi AVVIA: '+j.link+'\n(Il link vale 7 giorni e funziona una volta sola.)';
+    const tel=waNum(c.anag&&c.anag.telefono);
+    try{await Promise.race([navigator.clipboard.writeText(testo),new Promise(ok=>setTimeout(ok,800))]);}catch(e){}
+    if(tel){window.open('https://wa.me/'+tel+'?text='+encodeURIComponent(testo),'_blank');this._toast('📲 Invito pronto su WhatsApp (e copiato)');}
+    else alert('Il cliente non ha un numero di telefono in anagrafica, quindi non apro WhatsApp.\n\nHo copiato il messaggio: incollalo dove vuoi.\n\n'+testo);
+    setTimeout(()=>this._tgRitira(true),60000);};
+  onTgScollega=async()=>{const st=this.state;const c=this.activeCli();if(!c)return;const url=this._onUrl();const chiave=(st.online||{}).chiave;if(!url||!chiave)return;
+    if(!confirm('Scollegare '+cliLabel(c)+' dal bot Telegram?\n\nNon potrà più scriverti dal bot (il bot lo avvisa). I dati già arrivati restano.'))return;
+    let j;try{j=await this._onPost('/api/tgcoach',{chiave,azione:'scollega',cid:c.id});}catch(e){alert('Non riesco a scollegare ('+e.message+').');return;}
+    this.setState(s2=>({tgInfo:Object.assign({},s2.tgInfo,{clienti:j.clientiTg||{}})}));this._toast('Scollegato dal bot');};
   _tgMsg(id){return (this.state.tgCoda||[]).find(m=>String(m.id)===String(id));}
   _tgSet(id,fn){this.setState(st=>({tgCoda:(st.tgCoda||[]).map(m=>String(m.id)===String(id)?fn(clone(m)):m)}));}
   onTgCli=(e)=>{const id=e.currentTarget.dataset.id;const v=e.target.value;this._tgSet(id,m=>Object.assign(m,{cid:v}));};
@@ -6021,7 +6040,7 @@ table{width:100%;border-collapse:collapse;font-size:9px}th{background:#1e3a5f;co
          if(v.tipo==='esercizio'){const nome=v.scelto||v.esercizio;const ok=nome&&aperto&&this._tgTrovaEs(nome);const amb=!v.esercizio&&(v.candidati||[]).length>0;
            return {t:'🏋 '+(nome||('«'+v.citato+'»'))+(tgDesc(v)?': '+tgDesc(v):''),dove:ok?'→ segnalazione W'+(w+1):(aperto?'→ nota Diario (non è nel programma aperto)':'→ Diario del suo programma'),col:'#8e44ad',hasSel:amb,i,opts:[{k:'',label:'❓ quale esercizio?'}].concat((v.candidati||[]).map(n=>({k:n,label:n}))),val:v.scelto||''};}
          return {t:(v.zona&&v.dolore!=null?'🩹 ':v.capito?'📝 ':'❓ ')+v.testo,dove:'→ nota Diario W'+(w+1),col:v.capito||v.zona?'#c0392b':'#9a6a08',hasSel:false};});
-       return {id:String(m.id),titolo:cli?cliLabel(cli):'❓ Di chi è?',ora:hm(m.ts),testo:'«'+m.testo+'»',righe,needCli:!cli,cliVal:m.cid||'',cliOpts:[{k:'',label:'Scegli il cliente…'}].concat((st.clienti||[]).map(c=>({k:c.id,label:cliLabel(c)}))),
+       return {id:String(m.id),titolo:(cli?cliLabel(cli):'❓ Di chi è?')+(m.da==='cliente'?' · 📲 scritto dal cliente':''),ora:hm(m.ts),testo:'«'+m.testo+'»',righe,needCli:!cli,cliVal:m.cid||'',cliOpts:[{k:'',label:'Scegli il cliente…'}].concat((st.clienti||[]).map(c=>({k:c.id,label:cliLabel(c)}))),
          hasSett:sens,settVal:String(w),settOpts:Array.from({length:Math.max(nW,w+1)},(_,k)=>({k:String(k),label:'W'+(k+1)})),
          avviso:sens&&cli&&!aperto?('Il programma aperto è di '+cliLabel(att)+': per le sensazioni apri prima quello di '+cliLabel(cli)+'.'):'',hasAvviso:!!(sens&&cli&&!aperto)};});
      out.tgEmpty=coda.length===0;out.tgAttivo=!!info.attivo;out.tgNonAttivo=!info.attivo;
@@ -6101,7 +6120,8 @@ table{width:100%;border-collapse:collapse;font-size:9px}th{background:#1e3a5f;co
       this._mURL=this._mURL||{};
       const thumb=(k)=>{if((st.checkMedia||{})[k]&&tab==='atleta')this._ensureMedia(k);return this._mURL[k]||'';};
       out.ciDraftFoto=D.foto.map(k=>({key:k,url:thumb(k)})).filter(f=>f.url);out.ciUploading=(this._ciUp||0)>0;
-      const nm=cli.anag.nome||cliLabel(cli);const tel=waNum(cli.anag.telefono);out.ciHasWa=!!tel;out.ciWa=tel?'https://wa.me/'+tel+'?text='+encodeURIComponent(ciWaText(nm)):'';
+      const nm=cli.anag.nome||cliLabel(cli);const tel=waNum(cli.anag.telefono);out.ciHasWa=!!tel;
+      {const tc=((st.tgInfo||{}).clienti||{})[cli.id];out.tgCliOn=!!tc;out.tgCliOff=!tc&&!!(st.tgInfo||{}).attivo;out.tgCliDal=tc&&tc.dal?('📲 Su Telegram dal '+String(tc.dal).slice(8,10)+'/'+String(tc.dal).slice(5,7)):'';out.onTgInvita=this.onTgInvita;out.onTgScollega=this.onTgScollega;}out.ciWa=tel?'https://wa.me/'+tel+'?text='+encodeURIComponent(ciWaText(nm)):'';
       out.ciPasteOpen=!!st.ciPasteOpen;out.ciPaste=st.ciPaste||'';
       out.ciAlerts=A.al.map(a=>({t:a.t}));out.ciHasAlerts=A.al.length>0;
       out.ciEmpty=L.length===0;out.ciHasRows=L.length>0;
