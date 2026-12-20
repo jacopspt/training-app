@@ -34,10 +34,10 @@ function elenco(nome, g, iso, F) {
 }
 
 // mette in coda (per l'app) il riepilogo dei pasti fatti del giorno
-async function accoda(c, iso, g, F) {
+async function accoda(c, iso, g, F, opz) {
   const id = await redis(["INCR", "jpt:tg:seq"]);
   const nomi = F.map((i) => (g.pasti[i - 1] || {}).n).filter(Boolean);
-  const v = { id, ts: Date.now(), testo: "🍽 pasti " + iso, cliente: { id: c.id, nome: ((c.nome || "") + " " + (c.cognome || "")).trim() }, settimana: null, voci: [{ tipo: "pasti", data: iso, fatti: nomi, tot: (g.pasti || []).length }] };
+  const v = { id, ts: Date.now(), testo: "🍽 pasti " + iso, da: (opz && opz.da) || undefined, cliente: { id: c.id, nome: ((c.nome || "") + " " + (c.cognome || "")).trim() }, settimana: null, voci: [{ tipo: "pasti", data: iso, fatti: nomi, tot: (g.pasti || []).length }] };
   await redis(["RPUSH", "jpt:tg:msgs", JSON.stringify(v)]); await redis(["LTRIM", "jpt:tg:msgs", "-200", "-1"]); await redis(["SET", "jpt:tg:ultimo", String(id)]);
   return nomi;
 }

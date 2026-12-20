@@ -7,6 +7,7 @@ const { redis, send, body, wrap } = require("./_lib");
 const { tgToken, tgSegreto, tgCall, tgScarica } = require("./_tg");
 const { parse, riepilogo, low, trovaCliente } = require("./_tgparse");
 const P = require("./_tgpasti");
+const CLI = require("./_tgcli");
 
 const AIUTO =
   "Scrivimi il nome del cliente e poi cosa vuoi segnare, separato da virgole. Esempi:\n\n" +
@@ -44,9 +45,43 @@ module.exports = wrap(async (req, res) => {
       await redis(["DEL", "jpt:tg:pair"]);
       return risposta(res, chat, "✅ Collegato! Da adesso questo bot accetta solo i tuoi messaggi.\n\n" + AIUTO);
     }
-    if (mio !== chat) return risposta(res, chat, "Codice scaduto o non valido. Nell'app premi di nuovo «🤖 Collega Telegram».");
   }
-  if (mio !== chat) return risposta(res, chat, "Questo è il bot privato di un coach: non posso leggere i tuoi messaggi.");
+
+  // chat dei clienti (invito dalla scheda del cliente, poi consenso): vedono solo i loro dati
+  if (mio !== chat) {
+    const rubC = JSON.parse((await redis(["GET", "jpt:tg:rubrica"])) || "{}");
+    const clientiC = (rubC.clienti || []).filter((c) => c && c.id);
+    let out = null;
+    if (ms) {
+      out = await CLI.avvio(chat, ms[1], clientiC);
+      if (!out) return risposta(res, chat, "Codice scaduto o già usato. Se sei un cliente, chiedi al coach un nuovo invito. Se sei il coach, nell'app premi di nuovo «🤖 Collega Telegram».");
+    }
+    if (!out) out = await CLI.consenso(chat, testo, clientiC);
+    if (!out) {
+      const host = String(req.headers["x-forwarded-host"] || req.headers.host || "").split(",")[0].trim();
+      out = await CLI.messaggio({ chat, testo, foto, clienti: clientiC, host, locale: /^(127\.0\.0\.1|localhost)(:|$)/.test(host),
+        scarica: () => tgScarica((foto.filter((f) => !f.file_size || f.file_size <= 900000).pop() || foto[0]).file_id) });
+    }
+    if (!out) return risposta(res, chat, "Questo è il bot privato di un coach: non posso leggere i tuoi messaggi. Se sei un suo cliente, chiedigli il link d'invito.");
+    return risposta(res, chat, out.testo, out.tasti);
+  }
+
+  // controllo serale: il coach tocca «📣 Sollecita Nome» e il bot scrive al cliente
+  const msol = testo.match(/^📣\s*Sollecita\s+(.+)$/i);
+  if (msol || /^✖️?\s*Chiudi$/i.test(testo)) {
+    if (!msol) return risposta(res, chat, "Ok.", { remove_keyboard: true });
+    const S = JSON.parse((await redis(["GET", "jpt:tg:soll"])) || "{}");
+    const voce = Object.values(S).find((x) => x && x.nome && x.nome.toLowerCase() === msol[1].trim().toLowerCase());
+    if (!voce) return risposta(res, chat, "Non trovo «" + msol[1].trim() + "» nel controllo di stasera.");
+    const cchat = await redis(["GET", CLI.K.diCliente(voce.id)]);
+    if (!cchat) return risposta(res, chat, voce.nome + " non è più collegato al bot.");
+    if (voce.fatto) return risposta(res, chat, "Hai già sollecitato " + voce.nome + " stasera.");
+    try { await tgCall("sendMessage", { chat_id: cchat, text: voce.testo }); }
+    catch (e) { return risposta(res, chat, "Non riesco a scrivere a " + voce.nome + " (forse ha bloccato il bot)."); }
+    voce.fatto = true; await redis(["SET", "jpt:tg:soll", JSON.stringify(S), "EX", "172800"]);
+    const restano = Object.values(S).filter((x) => !x.fatto);
+    return risposta(res, chat, "📣 Mandato a " + voce.nome + ":\n«" + voce.testo + "»", restano.length ? { keyboard: restano.map((x) => [{ text: "📣 Sollecita " + x.nome }]).concat([[{ text: "✖️ Chiudi" }]]), resize_keyboard: true } : { remove_keyboard: true });
+  }
 
   if (/^\/(?:start|aiuto|help)\b/i.test(testo)) return risposta(res, chat, AIUTO);
   if (/^\/annulla\b/i.test(testo)) {
@@ -98,7 +133,7 @@ module.exports = wrap(async (req, res) => {
   if (mpa || mtick || mfine) {
     const iso = P.oggiRoma();
     await P.conDiete(clienti);
-    if (!clienti.some((c) => c.dieta)) return risposta(res, chat, "Il bot non ha ancora i piani alimentari: l'app aperta sul computer è una versione vecchia.\nChiudi la finestra dell'app e riaprila dall'icona (sotto il logo deve esserci «versione 19 dic 2026 (d)» o più nuova), poi riscrivimi «pasti».", { remove_keyboard: true });
+    if (!clienti.some((c) => c.dieta)) return risposta(res, chat, "Il bot non ha ancora i piani alimentari: l'app aperta sul computer è una versione vecchia.\nChiudi la finestra dell'app e riaprila dall'icona (sotto il logo deve esserci «versione 20 dic 2026» o più nuova), poi riscrivimi «pasti».", { remove_keyboard: true });
     const conDieta = clienti.filter((c) => c.dieta);
     let chi = null;
     if (mpa) {

@@ -24,7 +24,7 @@ const base = await p0.evaluate(() => JSON.parse(localStorage.getItem("jpt_dc_v1"
 await ctx0.close();
 const tpl = base.clienti[0];
 base.clienti = [
-  { ...tpl, id: "c1", anag: { ...tpl.anag, nome: "Mario", cognome: "Rossi" }, checkin: [], online: { t: "T".repeat(22), pubblicato: "2026-12-18", importato: 0 } },
+  { ...tpl, id: "c1", anag: { ...tpl.anag, nome: "Mario", cognome: "Rossi", telefono: "" }, checkin: [], online: { t: "T".repeat(22), pubblicato: "2026-12-18", importato: 0 } },
   { ...tpl, id: "c2", anag: { ...tpl.anag, nome: "Anna", cognome: "Verdi" }, checkin: [] },
 ];
 const giornoP = (g) => ({ giorno: g, tipoGiorno: "ON", totali: { kcal: 2200 }, pasti: [
@@ -50,7 +50,7 @@ ctx.on("page", (pg) => { if (pg.url().startsWith("https://t.me")) pg.close().cat
 await ctx.addInitScript(() => { window.open = () => null; });
 await ctx.addInitScript((s) => { if (!sessionStorage.getItem("seed")) { localStorage.setItem("jpt_dc_v1", s); sessionStorage.setItem("seed", "1"); } }, JSON.stringify(base));
 const p = await apri(ctx, APP);
-esito("etichetta versione 19 dic (d)", (await p.locator("text=versione 19 dic 2026 (d)").count()) > 0);
+esito("etichetta versione 20 dic", (await p.locator("text=versione 20 dic 2026").count()) > 0);
 await p.click("button:has-text('Dashboard')"); await p.waitForTimeout(800);
 const card = p.locator("div:has(> div > div > div:text('🤖 Da Telegram'))").first();
 esito("card «Da Telegram» in Dashboard", (await card.count()) === 1);
@@ -176,7 +176,7 @@ esito("…anche toccando un pasto", /✅ Pranzo/.test(r.testo), r.testo);
 r = await manda("✅ 2 Pranzo");
 srv.db.set("jpt:tg:diete", "{}");
 r = await manda("pasti Mario");
-esito("nessun piano arrivato: dice di riaprire l'app", /versione vecchia/.test(r.testo) && /19 dic 2026 \(d\)/.test(r.testo), r.testo);
+esito("nessun piano arrivato: dice di riaprire l'app", /versione vecchia/.test(r.testo) && /20 dic 2026/.test(r.testo), r.testo);
 srv.db.set("jpt:tg:rubrica", rubOk); srv.db.set("jpt:tg:diete", dieteOk);
 esito("piani alimentari in una chiave a parte", /"dieta":true/.test(rubOk) && !/Avena/.test(rubOk) && /Avena/.test(srv.db.get("jpt:tg:diete") || ""));
 // tanti clienti con piani grandi: la rubrica si salva lo stesso
@@ -233,6 +233,88 @@ r = await manda("/promemoria off");
 srv.db.delete("jpt:tg:cron:mattina:" + new Date().toISOString().slice(0, 10));
 c1 = await cron("mattina");
 esito("/promemoria off li spegne", /Promemoria spenti/.test(r.testo) && c1.motivo === "spenti");
+
+// 6. bot per i clienti
+await manda("/promemoria on");
+const oggiISO = new Date().toISOString().slice(0, 10);
+await p.click("button:has-text('Dashboard')"); await p.waitForTimeout(500);
+await p.click("button[data-t='atleta']"); await p.waitForTimeout(1200);
+const boxCi = p.locator("#jpt-checkin");
+if (!(await boxCi.isVisible().catch(() => false))) { await p.evaluate(() => { const e = document.getElementById("jpt-checkin"); if (e) e.scrollIntoView(); }); }
+esito("scheda cliente: tasto «Invita su Telegram»", (await boxCi.locator("button:has-text('📲 Invita su Telegram')").count()) === 1);
+dialoghi.length = 0;
+await boxCi.locator("button:has-text('📲 Invita su Telegram')").click(); await p.waitForTimeout(2000);
+const inv = (dialoghi.join("\n").match(/start=(c[a-f0-9]+)/) || [])[1];
+esito("invito: chiede conferma e dà il link (senza telefono: messaggio copiato)", /Invitare Rossi Mario/.test(dialoghi[0] || "") && !!inv, dialoghi.join(" || ").slice(0, 300));
+r = await manda("/start " + inv, 333);
+esito("cliente: AVVIA mostra il consenso dati di salute", /dati sulla tua salute/.test(r.testo) && /Ciao Mario/.test(r.testo) && r.tasti && r.tasti.keyboard[0][0].text === "✅ Accetto", r.testo.slice(0, 120));
+r = await manda("/start " + inv, 444);
+esito("l'invito vale una volta sola", /scaduto o già usato/.test(r.testo), r.testo);
+r = await manda("peso 75", 333);
+esito("prima del consenso non registra niente", /premi «✅ Accetto»/.test(r.testo), r.testo);
+r = await manda("✅ Accetto", 333);
+esito("consenso: collegato", /Fatto, Mario/.test(r.testo) && r.tasti && r.tasti.remove_keyboard, r.testo.slice(0, 80));
+r = await manda("peso 75,2, sonno 2", 333);
+esito("cliente: peso e sonno ricevuti", /Ricevuto/.test(r.testo) && /75,2/.test(r.testo), r.testo.replace(/\n/g, " | "));
+let codaRaw = srv.db.get("jpt:tg:msgs") || [];
+const ultimaV = JSON.parse([].concat(codaRaw).slice(-1)[0] || "{}");
+esito("…in coda per il coach, sotto Mario e «dal cliente»", ultimaV.cliente && ultimaV.cliente.id === "c1" && ultimaV.da === "cliente", JSON.stringify(ultimaV).slice(0, 200));
+r = await manda("Anna peso 60", 333);
+const vAnna = JSON.parse([].concat(srv.db.get("jpt:tg:msgs")).slice(-1)[0]);
+esito("cliente non può scrivere per un altro cliente", vAnna.cliente.id === "c1");
+r = await manda("/annulla", 333);
+esito("cliente: /annulla toglie il suo ultimo", /annullato/.test(r.testo));
+r = await manda("scheda", 333);
+esito("cliente: «scheda» dà solo la sua e il link", /La tua scheda|Gambe/.test(r.testo) && r.testo.includes("/c/" + "T".repeat(22)) && !/Altre schede|Anna/.test(r.testo), r.testo.replace(/\n/g, " | ").slice(0, 200));
+r = await manda("pasti", 333);
+esito("cliente: «pasti» i suoi pasti con i tasti", /Pasti di oggi — Mario/.test(r.testo) && r.tasti && r.tasti.keyboard.length === 4, r.testo.slice(0, 80));
+r = await manda("⬜ 3 Cena", 333);
+r = await manda("🏁 Fine pasti", 333);
+esito("cliente: Fine pasti", /pasti oggi/.test(r.testo) && /tuo coach/.test(r.testo), r.testo);
+r = await manda("/aiuto", 333);
+esito("cliente: /aiuto senza comandi del coach", /peso 72,4/.test(r.testo) && !/riepilogo/.test(r.testo));
+// dati di un altro cliente non raggiungibili
+r = await manda("pasti Anna", 333);
+esito("cliente: «pasti Anna» mostra comunque solo i suoi", /Pasti di oggi — Mario/.test(r.testo));
+await p.click("button[data-t='dashboard']"); await p.waitForTimeout(800);
+await card.locator("button:has-text('🔄 Controlla ora')").click(); await p.waitForTimeout(1500);
+tx = await card.innerText();
+esito("Dashboard: messaggi «scritto dal cliente»", /📲 scritto dal cliente/.test(tx) && /Peso 75,2/.test(tx), tx.replace(/\n/g, " | ").slice(0, 300));
+await p.click("button[data-t='atleta']"); await p.waitForTimeout(1000);
+esito("scheda cliente: «Su Telegram dal …» e Scollega", /Su Telegram dal/.test(await boxCi.innerText()) && (await boxCi.locator("button:has-text('Scollega')").count()) === 1);
+// controllo serale
+srv.tg.inviati.length = 0;
+let cs = await cron("sera");
+const msgSera = srv.tg.inviati.find((x) => x.chat_id === "111") || {};
+esito("controllo serale al coach con «Sollecita»", /Controllo serale/.test(msgSera.text || "") && /Mario Rossi: .*carichi mai/.test(msgSera.text) && msgSera.reply_markup && msgSera.reply_markup.keyboard[0][0].text === "📣 Sollecita Mario Rossi", JSON.stringify(cs) + " " + (msgSera.text || "").replace(/\n/g, " | "));
+srv.tg.inviati.length = 0;
+r = await manda("📣 Sollecita Mario Rossi");
+const soll = srv.tg.inviati.find((x) => x.chat_id === "333") || {};
+esito("Sollecita: il bot scrive al cliente", /Mandato a Mario Rossi/.test(r.testo) && /promemoria dal tuo coach/.test(soll.text || "") && /scheda/.test(soll.text), (soll.text || "") + " / " + r.testo);
+r = await manda("📣 Sollecita Mario Rossi");
+esito("non sollecita due volte", /già sollecitato/.test(r.testo));
+srv.db.delete("jpt:tg:cron:mattina:" + oggiISO); srv.tg.inviati.length = 0;
+await cron("mattina");
+const matC = srv.tg.inviati.find((x) => x.chat_id === "333") || {};
+esito("promemoria del mattino al cliente", /Buongiorno Mario/.test(matC.text || "") && /«scheda»/.test(matC.text) && /«pasti»/.test(matC.text) && srv.tg.inviati.some((x) => x.chat_id === "111"), (matC.text || "").replace(/\n/g, " | "));
+r = await manda("/promemoria off", 333);
+srv.db.delete("jpt:tg:cron:mattina:" + oggiISO); srv.tg.inviati.length = 0;
+await cron("mattina");
+esito("cliente: /promemoria off li spegne solo per lui", !srv.tg.inviati.some((x) => x.chat_id === "333") && srv.tg.inviati.some((x) => x.chat_id === "111"));
+await manda("/promemoria on", 333);
+srv.db.delete("jpt:tg:cron:sera:" + oggiISO); srv.db.delete("jpt:tg:cron:dom:" + oggiISO); srv.tg.inviati.length = 0;
+await (await fetch(srv.url + "/api/tgcron?tipo=sera&domenica=1")).json();
+const domC = srv.tg.inviati.find((x) => x.chat_id === "333") || {};
+esito("domenica sera: check-in chiesto al cliente e riepilogo al coach", /tempo di check-in/.test(domC.text || "") && srv.tg.inviati.some((x) => x.chat_id === "111" && /Check-in della domenica/.test(x.text)), srv.tg.inviati.map((x) => x.chat_id + ":" + x.text.slice(0, 40)).join(" | "));
+// scollega dall'app
+srv.tg.inviati.length = 0; dialoghi.length = 0;
+await boxCi.locator("button:has-text('Scollega')").click(); await p.waitForTimeout(1500);
+esito("Scollega: il cliente viene avvisato", srv.tg.inviati.some((x) => x.chat_id === "333" && /scollegato/.test(x.text)) && /Scollegare Rossi Mario/.test(dialoghi[0] || ""));
+r = await manda("peso 74", 333);
+esito("…e dopo non può più scrivere", /bot privato/.test(r.testo), r.testo);
+esito("scheda cliente torna a «Invita su Telegram»", (await boxCi.locator("button:has-text('📲 Invita su Telegram')").count()) === 1);
+r = await manda("Mario peso 81");
+esito("il bot del coach funziona come prima", /📥 Mario Rossi/.test(r.testo) && /81/.test(r.testo), r.testo.slice(0, 80));
 
 // assistente: legge «recupero scarso» dalla nota
 await p.evaluate(() => {});
