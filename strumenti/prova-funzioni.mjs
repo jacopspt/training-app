@@ -17,6 +17,21 @@ p.on("dialog", d => d.accept());
 await p.goto(APP, { waitUntil: "networkidle", timeout: 90000 });
 await p.waitForTimeout(3000);
 
+// backup inventati, costruiti qui: tre sedute (36 serie a settimana) e, nel secondo, i carichi di due settimane
+const serie = (n, x) => Array.from({ length: n }, (_, i) => ({ id: "s" + Math.random().toString(36).slice(2), tipo: "fisso", rip: "8", ripMin: "", ripMax: "", kg: "50", rpe: "7", rec: "90s", tut: "", pct: "", rm: "", caricoMode: "kg", usePct: false, minuti: "", secondi: "", ...x }));
+const es = (id, gruppo, nome, n, x) => ({ id, gruppo, nome, note: "", commento: "", video: "", superset: "", ssRec: "", oneRM: "", oneRMauto: false, collapsed: false, settimane: Array.from({ length: 4 }, () => ({ serie: serie(n, x) })) });
+const seduta = (id, nome, esercizi) => ({ id, nome, nW: 4, esercizi, cardio: [] });
+const base = { schede: [
+  seduta("A", "Seduta A", [es("a1", "Petto", "Panca piana", 3), { ...es("a2", "Spalle", "Lento avanti", 3) }, es("a3", "Tricipiti", "French press", 3)]),
+  seduta("B", "Seduta B", [es("b1", "Schiena", "Lat machine", 4), es("b2", "Schiena", "Rematore", 3), es("b3", "Bicipiti", "Curl", 3)]),
+  seduta("C", "Seduta C", [es("c1", "Gambe", "Squat", 4), es("c2", "Gambe", "Leg press", 3), es("c3", "Glutei", "Hip thrust", 3), es("c4", "Polpacci", "Calf", 2)])] };
+// la panca chiude con un EMOM di 5 minuti
+base.schede[0].esercizi[0].settimane.forEach((w) => w.serie.push(...serie(1, { tipo: "emom", minuti: "5" })));
+const carico = (esId, kg) => ({ esId, serieIdx: 0, kg, rip: "5", rpe: "8" });
+const conCarichi = { ...base, logs: { A: { 0: [carico("a1", "98")], 1: [carico("a1", "102")] }, C: { 0: [carico("c1", "118")], 1: [carico("c1", "125")] } } };
+const file = (nome, d) => ({ name: nome, mimeType: "application/json", buffer: Buffer.from(JSON.stringify(d)) });
+const BK1 = file("backup-prova.json", base), BK2 = file("backup-prova2.json", conCarichi);
+
 let falliti = 0;
 const esito = (nome, ok, extra) => {
   if (!ok) falliti++;
@@ -85,7 +100,7 @@ const esito = (nome, ok, extra) => {
 
 // ── tracker del volume nelle Schede
 {
-  await p.setInputFiles("input[type=file][accept*=\"json\"]", "/tmp/claude-0/-home-user-training-app/0a646203-5b6f-5b41-bb62-340633741835/scratchpad/backup-prova.json");
+  await p.setInputFiles("input[type=file][accept*=\"json\"]", BK1);
   await p.waitForTimeout(2500);
   await p.click("button:has-text('Schede')"); await p.waitForTimeout(1300);
   const leggi = async () => await p.evaluate(() => {
@@ -125,7 +140,7 @@ const esito = (nome, ok, extra) => {
 
 // ── storico 1RM dal Diario
 {
-  await p.setInputFiles("input[type=file][accept*=\"json\"]", "/tmp/claude-0/-home-user-training-app/0a646203-5b6f-5b41-bb62-340633741835/scratchpad/backup-prova2.json");
+  await p.setInputFiles("input[type=file][accept*=\"json\"]", BK2);
   await p.waitForTimeout(2500);
   await p.click("button:has-text('Volume')"); await p.waitForTimeout(1500);
   const leggi = async () => await p.evaluate(() => {
@@ -155,7 +170,7 @@ const esito = (nome, ok, extra) => {
     const s = JSON.parse(localStorage.getItem("jpt_dc_v1") || "{}");
     return { schede: (s.schede||[]).map(x => (x.esercizi||[]).filter(e=>e.nome).length), salvate: (s.schedeSalvate||[]).length };
   });
-  await p.setInputFiles("input[type=file][accept*=\"json\"]", "/tmp/claude-0/-home-user-training-app/0a646203-5b6f-5b41-bb62-340633741835/scratchpad/backup-prova.json");
+  await p.setInputFiles("input[type=file][accept*=\"json\"]", BK1);
   await p.waitForTimeout(2500);
   await p.click("button:has-text('Schede')"); await p.waitForTimeout(1200);
   // A) inviato senza salvare: nessuna cancellazione, compare l'avviso
@@ -222,7 +237,7 @@ const esito = (nome, ok, extra) => {
       r.onerror = () => res({ errore: 1 }); } catch (e) { res({ errore: String(e) }); }
   }));
   const BACKUP = "/root/.claude/uploads/0a646203-5b6f-5b41-bb62-340633741835/37b46b8e-jacopspt_2026-11-24.json";
-  const PICCOLO = "/tmp/claude-0/-home-user-training-app/0a646203-5b6f-5b41-bb62-340633741835/scratchpad/backup-prova.json";
+  const PICCOLO = BK1;
 
   // archivio grande su IndexedDB, con localStorage pieno di zavorra
   {
@@ -245,7 +260,7 @@ const esito = (nome, ok, extra) => {
   {
     const c = await b.newContext({ viewport: { width: 1300, height: 900 } });
     const q = await c.newPage(); q.on("dialog", d => d.accept());
-    const vecchio = require("fs").readFileSync(PICCOLO, "utf8");
+    const vecchio = PICCOLO.buffer.toString("utf8");
     await q.addInitScript(d => { try { localStorage.setItem("jpt_dc_v1", d); } catch (e) {} }, vecchio);
     await q.goto(APP, { waitUntil: "networkidle", timeout: 90000 }); await q.waitForTimeout(4000);
     const d2 = await leggiIdb(q);
@@ -269,11 +284,9 @@ const esito = (nome, ok, extra) => {
 
 // ── carichi che tornano dal cliente
 {
-  const DIR = "/tmp/claude-0/-home-user-training-app/0a646203-5b6f-5b41-bb62-340633741835/scratchpad";
-  const CARICHI = DIR + "/carichi-dal-cliente.json";
-  const PROG = DIR + "/backup-prova.json";
-  const fs2 = require("fs");
-  if (fs2.existsSync(CARICHI) && fs2.existsSync(PROG)) {
+  const risposta = { tipo: "jacopspt-risposta", v: 2, cliente: "Prova", data: "25/12/2026", logs: { A: { 0: ["80", "82", "84"].map((kg, i) => ({ esId: "a1", serieIdx: i, kg, rip: "8", rpe: "8" })) } } };
+  const CARICHI = file("carichi-dal-cliente.json", risposta), PROG = BK1, fs2 = { readFileSync: (x) => x.buffer.toString("utf8") };
+  {
     const apri = async (perm) => {
       const c = await b.newContext({ viewport: { width: 1400, height: 950 }, permissions: perm || [] });
       const q = await c.newPage();
@@ -345,15 +358,14 @@ const esito = (nome, ok, extra) => {
       await bott.first().click(); await q.waitForTimeout(3000);
       esito("importa con un solo gesto", JSON.stringify(await kg(q)) === JSON.stringify(["80","82","84"]));
       await c.close(); }
-  } else esito("file di prova del cliente disponibili", true, "saltato");
+  }
 }
 
 // ── il cliente manda i carichi con un tocco
 {
-  const DIR = "/tmp/claude-0/-home-user-training-app/0a646203-5b6f-5b41-bb62-340633741835/scratchpad";
-  const PROG = DIR + "/backup-prova.json";
-  const fs2 = require("fs");
-  if (fs2.existsSync(PROG)) {
+  const DIR = "/tmp/prova-funzioni"; require("fs").mkdirSync(DIR, { recursive: true });
+  const PROG = BK1, fs2 = require("fs");
+  {
     // il coach mette il suo numero e genera la scheda
     const c1 = await b.newContext({ viewport: { width: 1400, height: 950 }, acceptDownloads: true });
     const q = await c1.newPage(); q.on("dialog", d => d.accept());
@@ -394,7 +406,7 @@ const esito = (nome, ok, extra) => {
     const dopo = (await t2.locator("button:visible").allInnerTexts()).map(x => x.replace(/\s+/g, " ").trim());
     esito("le altre strade restano disponibili", ["Copia il codice","Scarica il file","Manda tutte le settimane"].every(x => dopo.includes(x)), JSON.stringify(dopo.filter(x=>/Copia|Scarica|tutte/.test(x))));
     await c2.close();
-  } else esito("programma di prova disponibile", true, "saltato");
+  }
 }
 
 console.log(errs.length ? "\n✗ errori JS:\n  " + errs.join("\n  ") : "\nnessun errore JS");

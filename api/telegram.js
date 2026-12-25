@@ -5,7 +5,7 @@
 const crypto = require("crypto");
 const { redis, send, body, wrap } = require("./_lib");
 const { tgToken, tgSegreto, tgCall, tgScarica } = require("./_tg");
-const { parse, riepilogo, low, trovaCliente } = require("./_tgparse");
+const { parse, eRichiesta, riepilogo, low, trovaCliente } = require("./_tgparse");
 const P = require("./_tgpasti");
 const CLI = require("./_tgcli");
 
@@ -127,7 +127,7 @@ module.exports = wrap(async (req, res) => {
   }
 
   // «pasti Michele» / «cosa mangio oggi»: piano alimentare di oggi con i tasti per spuntare
-  const mpa = testo.match(/^\/?(?:pasti|dieta|piano alimentare|cosa mangio)(?:@\w+)?\b\s*(?:di\s+oggi|oggi|per\s+oggi)?\s*(?:di|per)?\s*(.*)$/i);
+  const mpa = eRichiesta(testo) && testo.match(/^\/?(?:pasti|dieta|piano alimentare|cosa mangio)(?:@\w+)?\b\s*(?:di\s+oggi|oggi|per\s+oggi)?\s*(?:di|per)?\s*(.*)$/i);
   const mtick = testo.match(/^(?:✅|⬜)\s*(\d{1,2})\b/) || testo.match(/^(?:fatt[oiae]|mangiat[oiae]|spunta)\s+((?:\d{1,2}[\s,e]*)+)$/i);
   const mfine = /^(?:🏁\s*)?fine pasti$/i.test(testo);
   if (mpa || mtick || mfine) {
@@ -168,7 +168,7 @@ module.exports = wrap(async (req, res) => {
   }
 
   // «scheda Marco» / «/scheda» / «scheda di oggi»: manda la seduta e il link da compilare
-  const mk = testo.match(/^\/?(?:scheda|allenamento|seduta|workout)(?:@\w+)?\b\s*(?:di\s+oggi|oggi|per\s+oggi)?\s*(?:di|per)?\s*(.*)$/i);
+  const mk = eRichiesta(testo) && testo.match(/^\/?(?:scheda|allenamento|seduta|workout)(?:@\w+)?\b\s*(?:di\s+oggi|oggi|per\s+oggi)?\s*(?:di|per)?\s*(.*)$/i);
   if (mk) {
     const conLink = clienti.filter((c) => c.t);
     let chi = null, resto = "";

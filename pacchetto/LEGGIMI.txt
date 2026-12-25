@@ -110,3 +110,15 @@ REPORT PRIMA E DOPO (versione 25 dic 2026 b)
   servono i valori di inizio E di fine (pliche e circonferenze: colonne Inizio e Fine).
 - "Salva PDF" > destinazione "Salva come PDF" > Salva. Poi "Scrivi su WhatsApp"
   e alleghi il file.
+
+CORREZIONI (versione 25 dic 2026 c)
+- I carichi del Diario restano con il programma: quando lo salvi in "Salvate" ci
+  vanno anche carichi, segnalazioni e note, e quando lo ricarichi li ritrovi.
+- Un programma aperto, cambiato e mandato al cliente non viene piu' svuotato.
+- Se il browser non riesce a leggere i dati, l'app si ferma e riprova da sola
+  invece di aprirsi vuota. Se resta ferma piu' di un minuto: chiudi Chrome e riapri.
+- Lista della spesa: le quantita' erano moltiplicate per 7, ora sono giuste.
+- Piano rapido: contano anche Nichel e Fruttosio; se non resta niente di adatto
+  l'app te lo dice. Controlla sempre tu gli alimenti di chi ha allergie.
+- Il cardio compare nella stampa della scheda e del diario.
+- Bot: "allenamento duro, panca RPE 9" e "dieta 4" vengono segnati.

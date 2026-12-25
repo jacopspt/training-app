@@ -12,12 +12,12 @@ const parole = (s) => low(s).replace(/[^a-z0-9.]+/g, " ").trim().split(" ").filt
 const numero = (s) => { const n = parseFloat(String(s).replace(",", ".")); return isNaN(n) ? null : n; };
 
 const MISURE = [
-  ["peso", /\b(?:peso|pesa|pesato|bilancia)\s*:?\s*(\d{2,3}(?:\.\d{1,2})?)/],
+  ["peso", /\b(?:peso|pesa|pesato|bilancia)\s*:?\s*(?:(?:di |da )?(?:oggi|stamattina|stamani|stasera|ieri|mattina|questa mattina|a digiuno|attuale|e|di|circa)\s*:?\s+){0,3}(\d{2,3}(?:\.\d{1,2})?)(?!\s*(?:rip|x|kg\s*x))/],
   ["vita", /\b(?:girovita|vita|circonferenza vita)\s*:?\s*(\d{2,3}(?:\.\d)?)/],
   ["fianchi", /\bfianch[io]\s*:?\s*(\d{2,3}(?:\.\d)?)/],
   ["braccio", /\bbracci[oa]\s*:?\s*(\d{2}(?:\.\d)?)\s*(?:cm)?\b/],
   ["coscia", /\bcosci[ae]\s*:?\s*(\d{2}(?:\.\d)?)\s*(?:cm)?\b/],
-  ["sonno", /\bsonno\s*:?\s*([1-5])(?:\s*\/\s*5)?\b/],
+  ["sonno", /\bsonno\s*:?\s*([1-5])(?:\s*\/\s*5)?\b(?!\s*(?:\.\d|ore|ora|h\b|min))/],
   ["energia", /\benergia\s*:?\s*([1-5])(?:\s*\/\s*5)?\b/],
   ["piano", /\b(?:piano|dieta|aderenza)\s*:?\s*([1-5])(?:\s*\/\s*5)?\b/],
 ];
@@ -205,4 +205,12 @@ function riepilogo(r) {
   return righe;
 }
 
-module.exports = { parse, riepilogo, low, trovaCliente };
+// «allenamento duro, panca RPE 9» o «dieta 4» sono racconti da segnare, non richieste di vedere scheda e pasti
+function eRichiesta(testo) {
+  const m = low(testo).trim().match(/^\/?(scheda|allenamento|seduta|workout|pasti|dieta|piano alimentare|cosa mangio)(?:@\w+)?\b\s*([\s\S]*)$/);
+  if (!m) return false;
+  if (/^(?:scheda|pasti|cosa mangio)$/.test(m[1])) return true;
+  return !/\d|[,;:\n]|\b(?:rpe|dolor\w*|male|bene|dur[oa]|pesant\w*|stanc\w*|fatt[oa]|finit[oa]|salt\w*|andat[oa]|ok|ottim[oa]|buon[oa]|rispettat[oa]|seguit[oa]|sgarr\w*)\b/.test(m[2]);
+}
+
+module.exports = { parse, eRichiesta, riepilogo, low, trovaCliente };

@@ -5,7 +5,7 @@
 const crypto = require("crypto");
 const { redis } = require("./_lib");
 const { tgCall } = require("./_tg");
-const { parse, riepilogo } = require("./_tgparse");
+const { parse, eRichiesta, riepilogo } = require("./_tgparse");
 const P = require("./_tgpasti");
 
 const K = {
@@ -132,7 +132,7 @@ async function messaggio(ctx) {
   }
 
   // pasti di oggi: solo i suoi
-  const mpa = /^\/?(?:pasti|dieta|piano alimentare|cosa mangio)\b/i.test(testo);
+  const mpa = /^\/?(?:pasti|dieta|piano alimentare|cosa mangio)\b/i.test(testo) && eRichiesta(testo);
   const mtick = testo.match(/^(?:✅|⬜)\s*(\d{1,2})\b/) || testo.match(/^(?:fatt[oiae]|mangiat[oiae]|spunta)\s+((?:\d{1,2}[\s,e]*)+)$/i);
   const mfine = /^(?:🏁\s*)?fine pasti$/i.test(testo);
   if (mpa || mtick || mfine) {
@@ -158,7 +158,7 @@ async function messaggio(ctx) {
   }
 
   // scheda di oggi: solo la sua
-  if (/^\/?(?:scheda|allenamento|seduta|workout)\b/i.test(testo)) {
+  if (/^\/?(?:scheda|allenamento|seduta|workout)\b/i.test(testo) && eRichiesta(testo)) {
     if (!c.t) return { testo: "Il coach non ha ancora messo online la tua scheda. Chiedi a lui." };
     const og = c.oggi;
     const link = (ctx.locale ? "http://" : "https://") + ctx.host + "/c/" + c.t;
