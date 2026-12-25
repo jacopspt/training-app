@@ -438,7 +438,7 @@ html.jpt-dark img,html.jpt-dark video,html.jpt-dark iframe,html.jpt-dark canvas{
       <div>
         <div style="font-family:'Barlow Condensed';font-weight:800;font-size:23px;letter-spacing:.01em;line-height:.95"><span style="color:#1e3a5f">JACOPS</span><span style="color:#d4a017">PT</span></div>
         <div style="font-size:9.5px;font-weight:800;letter-spacing:.2em;color:#6a8a7a;margin-top:2px">OVER 40 FITNESS</div>
-        <div title="Versione dell'app: se non vedi questa data stai usando una copia vecchia" style="font-size:9px;font-weight:700;color:#9aa0a8;margin-top:2px">versione 25 dic 2026 (b)</div>
+        <div title="Versione dell'app: se non vedi questa data stai usando una copia vecchia" style="font-size:9px;font-weight:700;color:#9aa0a8;margin-top:2px">versione 25 dic 2026 (c)</div>
       </div>
     </div>
     <div style="flex:1"></div>
@@ -3132,7 +3132,17 @@ function migraNutri(c){const n=c&&c.nutri;if(!n)return c;
   return c;}
 function stripFences(s){s=String(s||'').trim();s=s.replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'');const a=s.indexOf('{'),b=s.lastIndexOf('}');if(a>=0&&b>a)s=s.slice(a,b+1);return s;}
 function parseNutriJSON(raw){try{return JSON.parse(stripFences(raw));}catch(e){return null;}}
-const CAT_MAP=[[/pollo|tacchino|manzo|vitello|bovin|maiale|prosciutto|bresaola|carne|hamburger/i,'Carne'],[/pesce|salmone|tonno|merluzzo|orata|branzino|gamber|sgombro|acciug/i,'Pesce'],[/uov|albume/i,'Uova'],[/latt|yogurt|skyr|ricotta|formagg|mozzarella|grana|parmigiano|fiocchi di latte/i,'Latticini'],[/avena|riso|pasta|pane|farro|orzo|quinoa|patat|cereali|fette|gallett|mais|couscous|polenta/i,'Cereali & amidi'],[/mela|banana|pera|aranc|frutti|fragol|mirtill|kiwi|uva|pesc|albicoc|frutta/i,'Frutta'],[/insalata|spinaci|zucchin|pomodor|verdur|broccol|carota|melanzan|peperon|cavol|finocchi|cetriol|rucola/i,'Verdura'],[/mandorl|noci|nocciol|arachid|semi|pistacch|frutta secca/i,'Frutta secca & semi'],[/olio|burro|avocado|tahin/i,'Grassi & condimenti'],[/whey|caseine|creatina|omega|vitamina|magnesio|multivitaminico|citrullina|caffeina|beta-alanina|elettroliti|zinco|ashwagandha|malto|gainer|integrat/i,'Integratori']];
+const CAT_MAP=[[/\b(whey|caseine|creatina|omega ?-?3|vitamin\w*|magnesio|multivitaminico|citrullina|caffeina|beta-alanina|elettroliti|zinco|ashwagandha|malto\w*|gainer|integrat\w*|proteine in polvere)\b/i,'Integratori'],
+  [/\b(poll[oi]|tacchin\w*|manzo|vitell\w*|bovin\w*|maiale|prosciutt\w*|bresaola|carne|hamburger|conigli\w*|agnello|speck|arrosto)\b/i,'Carne'],
+  [/\b(pesce|salmone|tonno|merluzzo|orat[ae]|branzin\w*|gamber\w*|sgombr\w*|acciug\w*|alici|sardin\w*|sogliol\w*|platessa|nasello|trot[ae]|polp[oi]|calamar\w*|seppi\w*|vongol\w*|cozze|crostacei|frutti di mare|baccal\w*|cernia)\b/i,'Pesce'],
+  [/\b(uov[oa]|album[ei]|tuorl[oi]|frittata)\b/i,'Uova'],
+  [/\b(latte|latticin\w*|yogurt|skyr|kefir|ricotta|formagg\w*|mozzarell\w*|grana|parmigiano|stracchino|feta|fiocchi di latte)\b/i,'Latticini'],
+  [/\b(mandorl\w*|noc[ei]|nocciol\w*|arachid\w*|semi|pistacch\w*|anacard\w*|pinoli|frutta secca)\b/i,'Frutta secca & semi'],
+  [/\b(olio|burro|avocado|tahin\w*|oliv[ae])\b/i,'Grassi & condimenti'],
+  [/\b(fagiolin\w*|insalat\w*|lattug\w*|spinac\w*|zucchin\w*|zucca|zucche|pomodor\w*|verdur\w*|broccol\w*|carot\w*|melanzan\w*|peperon\w*|cavol\w*|finocchi\w*|cetriol\w*|rucola|asparag\w*|carciof\w*|biet\w*|radicchi\w*|fungh\w*|sedano|cipoll\w*|verza|cicori\w*|ortaggi)\b/i,'Verdura'],
+  [/\b(lenticchi\w*|ceci|fagiol\w*|pisell\w*|fave|tofu|tempeh|seitan|edamame|legum\w*|soia|lupini)\b/i,'Legumi & soia'],
+  [/\b(avena|ris[oi]|risotto|past[ae]|pane|pan|farro|orzo|quinoa|patat\w*|cereali|fette|gallett\w*|mais|couscous|cous cous|polenta|grano|segale|bulgur|crackers?|semola|farina|gnocchi|muesli|granola)\b/i,'Cereali & amidi'],
+  [/\b(mel[ae]|banan\w*|per[ae]|aranc\w*|frutti|fragol\w*|mirtill\w*|lampon\w*|kiwi|uva|pesc(a|he)|albicocc\w*|cilieg\w*|ananas|melone|anguria|mandarin\w*|pompelm\w*|prugn\w*|melagran\w*|mango|fich?i|frutta)\b/i,'Frutta']];
 function catOf(nome){for(var i=0;i<CAT_MAP.length;i++)if(CAT_MAP[i][0].test(nome))return CAT_MAP[i][1];return 'Altro';}
 function makeIntegr(){return {id:uid(),nome:'',dose:'',unita:'g',freq:'ogni',giorni:[],timing:'colazione',conteggia:false,kcal:'',p:'',c:'',g:'',note:''};}
 const ATT_FACT={sedentario:1.2,leggero:1.375,moderato:1.55,attivo:1.725,'molto attivo':1.9};
@@ -3154,6 +3164,7 @@ function nutriCalc(cli,plicoBF){
   var pesoBase=num(cli.antro&&cli.antro.pesoAttuale);
   var peso=(n.pesoOv!==''&&!isNaN(num(n.pesoOv)))?num(n.pesoOv):pesoBase;
   var altezza=num(cli.antro&&cli.antro.altezza);
+  if(altezza>0&&altezza<3)altezza=altezza*100; // scritta in metri
   var eta=num(cli.plicoEta)||ageFromDate(cli.anag.dataNascita);
   var sesso=cli.anag.sesso||'M';
   var bf=(n.bf!==''&&!isNaN(num(n.bf)))?num(n.bf):((plicoBF!=null)?plicoBF:NaN);
@@ -3206,20 +3217,20 @@ const RAP_DB={
     {n:'Bresaola',p:32,c:0,g:2.6,t:['carne']},{n:'Uova intere',p:12.5,c:0.5,g:10,t:['uova']},
     {n:'Albume',p:11,c:0.7,g:0.2,t:['uova']},{n:'Yogurt greco 0%',p:10,c:4,g:0,t:['latte']},
     {n:'Fiocchi di latte',p:12,c:3,g:4.5,t:['latte']},{n:'Ricotta',p:11,c:3.5,g:10,t:['latte']},
-    {n:'Tofu',p:13,c:1.5,g:8,t:['soia']},{n:'Lenticchie lessate',p:9,c:17,g:0.4,t:[]}],
+    {n:'Tofu',p:13,c:1.5,g:8,t:['soia','legumi','nichel']},{n:'Lenticchie lessate',p:9,c:17,g:0.4,t:['legumi','nichel']}],
   carboidrati:[
     {n:'Riso basmati',p:7.5,c:78,g:0.6,t:[]},{n:'Pasta di semola',p:12.5,c:72,g:1.5,t:['glutine']},
     {n:'Farro',p:15,c:67,g:2.5,t:['glutine']},{n:'Patate',p:2,c:17,g:0.1,t:[]},
-    {n:'Patate dolci',p:1.6,c:20,g:0.1,t:[]},{n:'Pane integrale',p:9,c:45,g:2.5,t:['glutine']},
-    {n:"Fiocchi d'avena",p:13,c:60,g:7,t:['glutine']},{n:'Gallette di riso',p:8,c:80,g:3,t:[]},
+    {n:'Patate dolci',p:1.6,c:20,g:0.1,t:[]},{n:'Pane integrale',p:9,c:45,g:2.5,t:['glutine','nichel']},
+    {n:"Fiocchi d'avena",p:13,c:60,g:7,t:['glutine','nichel']},{n:'Gallette di riso',p:8,c:80,g:3,t:[]},
     {n:'Quinoa',p:14,c:64,g:6,t:[]}],
   grassi:[
-    {n:'Olio EVO a crudo',p:0,c:0,g:100,t:[]},{n:'Mandorle',p:21,c:5,g:50,t:['frutta_guscio']},
-    {n:'Noci',p:15,c:5,g:65,t:['frutta_guscio']},{n:"Burro d'arachidi",p:25,c:12,g:50,t:[]},
-    {n:'Avocado',p:2,c:2,g:15,t:[]}],
+    {n:'Olio EVO a crudo',p:0,c:0,g:100,t:[]},{n:'Mandorle',p:21,c:5,g:50,t:['frutta_guscio','nichel']},
+    {n:'Noci',p:15,c:5,g:65,t:['frutta_guscio','nichel']},{n:"Burro d'arachidi",p:25,c:12,g:50,t:['frutta_guscio','nichel']},
+    {n:'Avocado',p:2,c:2,g:15,t:['nichel']}],
   frutta:[
-    {n:'Mela',p:0.3,c:10,g:0.2,t:[]},{n:'Banana',p:1.2,c:20,g:0.3,t:[]},{n:'Frutti di bosco',p:1,c:7,g:0.3,t:[]},
-    {n:'Kiwi',p:1,c:9,g:0.6,t:[]},{n:'Arancia',p:0.8,c:8.5,g:0.2,t:[]}],
+    {n:'Mela',p:0.3,c:10,g:0.2,t:['fruttosio']},{n:'Banana',p:1.2,c:20,g:0.3,t:['fruttosio']},{n:'Frutti di bosco',p:1,c:7,g:0.3,t:['fruttosio']},
+    {n:'Kiwi',p:1,c:9,g:0.6,t:['fruttosio','nichel']},{n:'Arancia',p:0.8,c:8.5,g:0.2,t:['fruttosio']}],
   verdura:[
     {n:'Verdure miste di stagione',p:1.5,c:3.5,g:0.2,t:[]},{n:'Insalata mista',p:1.3,c:2.5,g:0.2,t:[]},
     {n:'Zucchine',p:1.3,c:1.4,g:0.1,t:[]},{n:'Broccoli al vapore',p:3,c:3,g:0.4,t:[]}]
@@ -3243,10 +3254,13 @@ function rapEscludi(N){const ex={};const reg=N.regime||'onnivoro';
   if(reg==='pescetariano')ex.carne=1;
   const it=(N.intolleranze||[]).map(x=>String(x).toLowerCase());
   if(it.indexOf('lattosio')>=0)ex.latte=1;if(it.indexOf('glutine')>=0)ex.glutine=1;if(it.indexOf('uova')>=0)ex.uova=1;
-  if(it.indexOf('frutta a guscio')>=0)ex.frutta_guscio=1;if(it.indexOf('soia')>=0)ex.soia=1;
+  if(it.indexOf('frutta a guscio')>=0)ex.frutta_guscio=1;if(it.indexOf('soia')>=0)ex.soia=1;if(it.indexOf('nichel')>=0)ex.nichel=1;if(it.indexOf('fruttosio')>=0)ex.fruttosio=1;if(it.indexOf('crostacei')>=0)ex.crostacei=1;
   const parole=String(N.alimentiEsclusi||'').toLowerCase().split(/[,;\n]+/).map(s=>s.trim()).filter(s=>s.length>2);
+  [[/latticin/,'latte'],[/^carne|carni/,'carne'],[/^pesce/,'pesce'],[/frutta secca|frutta a guscio/,'frutta_guscio'],[/legum/,'legumi'],[/^uov/,'uova']].forEach(x=>{if(parole.some(w=>x[0].test(w)))ex[x[1]]=1;});
   return a=>!a.t.some(t=>ex[t])&&!parole.some(w=>a.n.toLowerCase().indexOf(w)>=0);}
-function rapDb(N){const ok=rapEscludi(N);const out={};Object.keys(RAP_DB).forEach(k=>{const l=RAP_DB[k].filter(ok);out[k]=l.length?l:RAP_DB[k].slice();});return out;}
+function rapDb(N){const ok=rapEscludi(N);const out={};Object.keys(RAP_DB).forEach(k=>{const l=RAP_DB[k].filter(ok);out[k]=l;});return out;}
+// categorie rimaste senza nessun alimento ammesso: il piano esce senza, e va detto al coach
+function rapMancano(N){const db=rapDb(N);return Object.keys(db).filter(k=>!db[k].length).map(k=>RAP_CAT[k].label.toLowerCase());}
 function rapCibo(db,cat,nome){return db[cat].find(a=>a.n===nome)||null;}
 // Grammi del pasto: gli slot fissi restano fissi, gli altri si risolvono a turno sul loro macro principale.
 function rapRisolvi(slots,t){const g=slots.map(s=>s.fisso||0);const auto=[];slots.forEach((s,i)=>{if(!s.fisso)auto.push(i);});
@@ -3258,7 +3272,7 @@ function rapGiorno(N,db,tgt){const nP=Math.max(2,Math.min(6,parseInt(N.nPasti,10
   const orari=String(N.orariPasti||'').split(/[·,;\s]+/).map(s=>s.trim()).filter(Boolean);
   const scelte=(N.rapido&&N.rapido.scelte)||{};
   return schema.map(([key,quota],mi)=>{const def=RAP_PASTI[key];const t={p:tgt.p*quota/100,c:tgt.c*quota/100,g:tgt.g*quota/100};
-    const slots=def.slots.map((s,si)=>{const slot=key+'.'+si;const pool=rapPool(db,s);const food=rapCibo(db,s.cat,scelte[slot])||rapCibo(db,s.cat,s.def)||pool[0]||db[s.cat][0];return Object.assign({},s,{slot,food,pool});});
+    const slots=def.slots.map((s,si)=>{const slot=key+'.'+si;const pool=rapPool(db,s);const food=rapCibo(db,s.cat,scelte[slot])||rapCibo(db,s.cat,s.def)||pool[0]||db[s.cat][0];return Object.assign({},s,{slot,food,pool});}).filter(s=>s.food);
     const gr=rapRisolvi(slots,t);
     const alimenti=[];const alternative=[];
     slots.forEach((s,i)=>{const g=gr[i];if(!(g>0))return;const f=s.food;const m=RAP_CAT[s.cat].macro;
@@ -3268,15 +3282,15 @@ function rapGiorno(N,db,tgt){const nP=Math.max(2,Math.min(6,parseInt(N.nPasti,10
     const tot=alimenti.reduce((a,x)=>({kcal:a.kcal+x.kcal,proteine:a.proteine+x.p,carboidrati:a.carboidrati+x.c,grassi:a.grassi+x.g}),{kcal:0,proteine:0,carboidrati:0,grassi:0});
     Object.keys(tot).forEach(k=>tot[k]=Math.round(tot[k]));
     return {nome:def.nome,orario:orari[mi]||'',alimenti,totali:tot,alternative:alternative.length?['Sostituzioni equivalenti: '+alternative.join(' · ')]:[]};});}
-function rapIntegrazione(N){return (N.integratori||[]).filter(it=>it.nome&&it.conteggia).map(it=>({nome:it.nome,dose:(it.dose||'')+(it.dose?(it.unita||''):''),timing:it.timing||'',kcal:num(it.kcal)||0,p:num(it.p)||0,c:num(it.c)||0,g:num(it.g)||0}));}
+function rapIntegrazione(N,tipo){return (N.integratori||[]).filter(it=>it.nome&&it.conteggia&&(!tipo||(it.freq!=='on'&&it.freq!=='off')||it.freq===tipo.toLowerCase())).map(it=>({nome:it.nome,dose:(it.dose||'')+(it.dose?(it.unita||''):''),timing:it.timing||'',kcal:num(it.kcal)||0,p:num(it.p)||0,c:num(it.c)||0,g:num(it.g)||0}));}
 function costruisciPianoRapido(cli,C){const N=cli.nutri||makeNutri();const db=rapDb(N);
-  const on={p:Math.max(0,C.foodProt),c:Math.max(0,C.foodCarb),g:Math.max(0,C.foodFat)};
-  const off=Object.assign({},on,{c:Math.max(0,(isNaN(C.carbOff)?C.carbG:C.carbOff)-C.sC)});
-  const integ=rapIntegrazione(N);
+  // gli integratori presi solo nei giorni ON (o OFF) si tolgono dai pasti solo in quei giorni
+  const cibo=(carb,tipo)=>{const s=rapIntegrazione(N,tipo).reduce((a,x)=>({p:a.p+x.p,c:a.c+x.c,g:a.g+x.g}),{p:0,c:0,g:0});return {p:Math.max(0,C.protG-s.p),c:Math.max(0,carb-s.c),g:Math.max(0,C.fatG-s.g)};};
+  const on=cibo(C.carbG,'ON');const off=cibo(N.carbCyc&&!isNaN(C.carbOff)?C.carbOff:C.carbG,'OFF');
   const mk=(t,tipo)=>{const pasti=rapGiorno(N,db,t);const tot=pasti.reduce((a,m)=>({kcal:a.kcal+m.totali.kcal,proteine:a.proteine+m.totali.proteine,carboidrati:a.carboidrati+m.totali.carboidrati,grassi:a.grassi+m.totali.grassi}),{kcal:0,proteine:0,carboidrati:0,grassi:0});
-    integ.forEach(x=>{tot.kcal+=x.kcal;tot.proteine+=x.p;tot.carboidrati+=x.c;tot.grassi+=x.g;});
+    const integ=rapIntegrazione(N,tipo);integ.forEach(x=>{tot.kcal+=x.kcal;tot.proteine+=x.p;tot.carboidrati+=x.c;tot.grassi+=x.g;});
     return {giorno:'',tipoGiorno:tipo,totali:tot,pasti,integrazione:integ};};
-  return [mk(on,'ON'),mk(N.carbCyc?off:on,'OFF')];}
+  return [mk(on,'ON'),mk(off,'OFF')];}
 // Opzioni del menu "sostituisci" di un alimento del piano rapido: quantità equivalenti sul macro principale.
 function rapSwapOpts(N,a){if(!a||!a.slot||!a.cat||!RAP_CAT[a.cat])return null;const db=rapDb(N);const key=a.slot.split('.');const def=RAP_PASTI[key[0]];const s=def&&def.slots[+key[1]];if(!s)return null;
   const pool=rapPool(db,s);const cur=rapCibo(db,a.cat,a.alimento)||RAP_DB[a.cat].find(x=>x.n===a.alimento);if(!cur)return null;const m=RAP_CAT[a.cat].macro;const g=num(a.grammi)||0;
@@ -3297,8 +3311,8 @@ const PLICO_FORMULAS=[
   {k:'dw4',label:'Durnin-Womersley 4 pliche',sites:{both:['Bicipite','Tricipite','Sottoscapolare','Sovrailliaca']}}
 ];
 function plicoSites(formula,sesso){const f=PLICO_FORMULAS.find(x=>x.k===formula)||PLICO_FORMULAS[0];if(f.sites.both)return f.sites.both;return f.sites[sesso==='F'?'F':'M'];}
-function ageFromDate(s){if(!s)return null;const m=String(s).match(/(\d{1,2})\D+(\d{1,2})\D+(\d{2,4})/);if(m){let y=+m[3];if(y<100)y+=(y>30?1900:2000);const bd=new Date(y,(+m[2])-1,+m[1]);if(!isNaN(bd.getTime())){const n=new Date();let a=n.getFullYear()-bd.getFullYear();const md=n.getMonth()-bd.getMonth();if(md<0||(md===0&&n.getDate()<bd.getDate()))a--;return (a>0&&a<120)?a:null;}}const ym=String(s).match(/(19|20)\d{2}/);if(ym){const a=new Date().getFullYear()-(+ym[0]);return (a>0&&a<120)?a:null;}return null;}
-function parseIT(s){const m=String(s||'').match(/(\d{1,2})\D+(\d{1,2})\D+(\d{2,4})/);if(!m)return null;let y=+m[3];if(y<100)y+=2000;const d=new Date(y,+m[2]-1,+m[1]);return isNaN(d.getTime())?null:d;}
+function ageFromDate(s){if(!s)return null;s=String(s).replace(/^\s*(\d{4})-(\d{1,2})-(\d{1,2}).*$/,'$3/$2/$1');const m=String(s).match(/(\d{1,2})\D+(\d{1,2})\D+(\d{2,4})/);if(m){let y=+m[3];if(y<100)y+=(y>30?1900:2000);const bd=new Date(y,(+m[2])-1,+m[1]);if(!isNaN(bd.getTime())){const n=new Date();let a=n.getFullYear()-bd.getFullYear();const md=n.getMonth()-bd.getMonth();if(md<0||(md===0&&n.getDate()<bd.getDate()))a--;return (a>0&&a<120)?a:null;}}const ym=String(s).match(/(19|20)\d{2}/);if(ym){const a=new Date().getFullYear()-(+ym[0]);return (a>0&&a<120)?a:null;}return null;}
+function parseIT(s){const m=String(s||'').replace(/^\s*(\d{4})-(\d{1,2})-(\d{1,2}).*$/,'$3/$2/$1').match(/(\d{1,2})\D+(\d{1,2})\D+(\d{2,4})/);if(!m)return null;let y=+m[3];if(y<100)y+=y>(new Date().getFullYear()%100)+20?1900:2000;const d=new Date(y,+m[2]-1,+m[1]);return isNaN(d.getTime())?null:d;}
 // ---- pagina cliente online: i carichi vanno al coach da soli ----
 // Codice ES5 che finisce dentro la pagina del cliente (vedi buildClientHTML).
 // Usa le funzioni della pagina: payload, pack, stamp, bar, writeAll, render, hhmm.
@@ -3407,6 +3421,9 @@ function makeEs(nW,g,nome){return {id:uid(),nome:nome||'',gruppo:g||GRUPPI[0],no
 function makeAtt(){return {id:uid(),tipoAtt:'Corsa',modo:'tempo',tempo:'',intervalliStruttura:'',intN:'',intLavAtt:'Corsa',intLavT:'',intRecAtt:'Camminata',intRecT:'',fcMin:'',fcMax:'',fcTipo:'zona',rpe:'',note:''};}
 function attModo(a){if(!a)return 'tempo';if(a.modo)return a.modo;return (a.intLavT||a.intRecT||a.intervalliStruttura)?'intervalli':'tempo';}
 function attIntStr(a){if(!a||attModo(a)!=='intervalli')return '';const n=String(a.intN||'').trim(),lt=String(a.intLavT||'').trim(),rt=String(a.intRecT||'').trim();if(!lt&&!rt)return String(a.intervalliStruttura||'');const lav=lt?lt+"' "+(a.intLavAtt||'Corsa'):'';const rec=rt?rt+"' "+(a.intRecAtt||'Camminata'):'';const cuore=[lav,rec].filter(Boolean).join(' + ');return (n?n+' × ':'')+(n&&cuore.indexOf('+')>=0?'('+cuore+')':cuore);}
+function attMinuti(a){if(attModo(a)==='intervalli')return (num(a.intN)||1)*((num(a.intLavT)||0)+(num(a.intRecT)||0));return num(a.tempo)||0;}
+function attTesto(a){return [a.tipoAtt,(a.tempo&&attModo(a)==='tempo')?a.tempo+' min':'',attIntStr(a),(a.fcMin||a.fcMax)?('FC '+(a.fcMin||'')+'-'+(a.fcMax||'')):'',a.rpe?'RPE '+a.rpe:'',a.note].filter(Boolean).join(' · ');}
+function attPiena(a){return !!(a&&(a.tempo||a.intLavT||a.intRecT||a.intervalliStruttura||a.fcMin||a.fcMax||a.rpe||a.note));}
 function makeCardioSett(){return {attivita:[makeAtt()]};}
 function makeCardioEs(nW){return {id:uid(),tipo:'cardio',nome:'Cardio',posizione:'separata',collapsed:false,settimane:Array.from({length:nW},makeCardioSett)};}
 function makeScheda(nome){return {id:uid(),nome:nome||'Scheda A',nW:8,esercizi:[makeEs(8)],cardio:[]};}
@@ -3424,20 +3441,26 @@ function serieMode(s){return s.caricoMode||(s.usePct?'pct':'kg');}
 // ---- Genera settimane da una regola: W1 + incrementi + scarico ogni N settimane ----
 const REGOLA_GEN={carico:'2.5',rip:'0',rpe:'0',deloadOgni:'4',deloadCarico:'40',deloadSerie:'1'};
 function gsFmt(n,step){const r=Math.round(n/step)*step;return String(Math.round(r*100)/100);}
-function gsAdd(v,d,min,max,step){const n=num(v);if(isNaN(n))return v==null?'':v;return gsFmt(Math.min(max,Math.max(min,n+d)),step);}
+function gsAdd(v,d,min,max,step){const n=num(v);if(isNaN(n)||!d)return v==null?'':v;return gsFmt(Math.min(max,Math.max(min,n+d)),step);}
 function gsIsDeload(wi,r){const d=parseInt(r.deloadOgni,10);return d>1&&(wi+1)%d===0;}
 function gsProgSerie(sr,k,r){const o=Object.assign({},clone(sr),{id:uid()});const c=(num(r.carico)||0)*k,rp=Math.round((num(r.rip)||0)*k),pe=(num(r.rpe)||0)*k;const m=serieMode(o);
-  if(m==='kg')o.kg=gsAdd(o.kg,c,0,Infinity,0.5);else if(m==='pct')o.pct=gsAdd(o.pct,c,0,100,0.5);
+  if(m==='kg')o.kg=gsAdd(o.kg,c,0,Infinity,0.25);else if(m==='pct')o.pct=gsAdd(o.pct,c,0,100,0.5);
   if(o.tipo==='range'){o.ripMin=gsAdd(o.ripMin,rp,1,Infinity,1);o.ripMax=gsAdd(o.ripMax,rp,1,Infinity,1);}else if(o.tipo==='fisso'||o.tipo==='emom')o.rip=gsAdd(o.rip,rp,1,Infinity,1);
   o.rpe=gsAdd(o.rpe,pe,1,10,0.5);return o;}
-function gsScarica(o,r){const f=1-(num(r.deloadCarico)||0)/100;const m=serieMode(o);const sc=v=>{const n=num(v);return isNaN(n)?v:gsFmt(n*f,0.5);};if(m==='kg')o.kg=sc(o.kg);else if(m==='pct')o.pct=sc(o.pct);return o;}
+function gsScarica(o,r){const f=1-(num(r.deloadCarico)||0)/100;if(f===1)return o;const m=serieMode(o);const sc=v=>{const n=num(v);return isNaN(n)?v:gsFmt(n*f,0.5);};if(m==='kg')o.kg=sc(o.kg);else if(m==='pct')o.pct=sc(o.pct);return o;}
 function gsGenera(settimane,r){const base=settimane[0];if(!base)return settimane;let k=0;return settimane.map((w,wi)=>{if(wi===0)return w;
   if(gsIsDeload(wi,r)){const n=Math.max(1,base.serie.length-Math.max(0,parseInt(r.deloadSerie,10)||0));return {deload:true,serie:base.serie.slice(0,n).map(sr=>gsScarica(gsProgSerie(sr,k,r),r))};}
   k++;return {serie:base.serie.map(sr=>gsProgSerie(sr,k,r))};});}
 function gsSintesi(w){const s=w.serie[0];if(!s)return '—';const m=serieMode(s);const car=m==='kg'?(s.kg?s.kg+'kg':''):m==='pct'?(s.pct?s.pct+'%':''):(s.rm?s.rm+'RM':'');const rip=s.tipo==='range'?((s.ripMin||'')+'-'+(s.ripMax||'')):(s.rip||'');return w.serie.length+'×'+(rip||'—')+(car?' @ '+car:'')+(s.rpe?' RPE'+s.rpe:'');}
 // ---- 🧭 Assistente progressione Over 40: regole interne, gratis e offline. Propone, il coach decide ----
+// i totali scritti nel piano non seguono le correzioni a mano: si rifanno dagli alimenti, come sullo schermo
+function pianoConti(P){if(!P||!Array.isArray(P.settimana))return P;const Q=clone(P);const ZERO=()=>({kcal:0,proteine:0,carboidrati:0,grassi:0});
+  const piu=(t,a)=>{t.kcal+=num(a.kcal)||0;t.proteine+=num(a.p)||0;t.carboidrati+=num(a.c)||0;t.grassi+=num(a.g)||0;};const tondo=t=>{Object.keys(t).forEach(k=>{t[k]=Math.round(t[k]);});return t;};
+  Q.settimana.forEach(d=>{const D=ZERO();(d.pasti||[]).forEach(m=>{const T=ZERO();(m.alimenti||[]).forEach(a=>{piu(T,a);piu(D,a);});if(T.kcal||!m.totali)m.totali=tondo(T);});
+    (d.integrazione||[]).forEach(x=>piu(D,x));if(D.kcal||!d.totali)d.totali=tondo(D);});
+  return Q;}
 // bot Telegram: il piano alimentare in forma breve (7 giorni, pasti con alimenti) per «pasti Michele»
-function tgPianoPasti(c){const P=c&&c.nutri&&c.nutri.piano;if(!P||!Array.isArray(P.settimana)||!P.settimana.length)return null;const r0=v=>{const n=num(v);return isNaN(n)?'':String(Math.round(n));};
+function tgPianoPasti(c){const P=pianoConti(c&&c.nutri&&c.nutri.piano);if(!P||!Array.isArray(P.settimana)||!P.settimana.length)return null;const r0=v=>{const n=num(v);return isNaN(n)?'':String(Math.round(n));};
   return P.settimana.slice(0,7).map(d=>({g:String(d.giorno||''),on:String(d.tipoGiorno||'').toUpperCase()==='ON',kcal:r0(d.totali&&d.totali.kcal),
     pasti:(d.pasti||[]).slice(0,8).map(m=>({n:String(m.nome||'Pasto'),o:String(m.orario||''),a:(m.alimenti||[]).slice(0,12).map(x=>String(x.alimento||'').trim()+(r0(x.grammi)?' '+r0(x.grammi)+' g':'')).filter(x=>x.trim()),alt:Array.isArray(m.alternative)&&m.alternative[0]?String(m.alternative[0]).slice(0,200):''}))}));}
 // bot Telegram: confronto nomi senza accenti e descrizione breve di una voce
@@ -3644,17 +3667,21 @@ var JPT_DB='jacopspt', JPT_STORE='stato', JPT_CHIAVE='jpt_dc_v1';
 var jptDbPromise=null;
 function jptDb(){
   if(jptDbPromise)return jptDbPromise;
-  jptDbPromise=new Promise(function(ok,no){
+  // un'apertura non riuscita non va tenuta buona: la volta dopo si riprova da capo
+  var scorda=function(){if(jptDbPromise===mia)jptDbPromise=null;};
+  var mia=new Promise(function(ok,no){
     try{
       if(!window.indexedDB){no(new Error('IndexedDB non disponibile'));return;}
       var req=indexedDB.open(JPT_DB,1);
       req.onupgradeneeded=function(){try{req.result.createObjectStore(JPT_STORE);}catch(e){}};
-      req.onsuccess=function(){ok(req.result);};
+      req.onsuccess=function(){try{req.result.onclose=scorda;req.result.onversionchange=function(){req.result.close();scorda();};}catch(e){}ok(req.result);};
       req.onerror=function(){no(req.error||new Error('apertura fallita'));};
       req.onblocked=function(){no(new Error('bloccato da un altra finestra'));};
+      setTimeout(function(){no(new Error('archivio lento a rispondere'));},12000);
     }catch(e){no(e);}
   });
-  return jptDbPromise;
+  jptDbPromise=mia;mia.catch(scorda);
+  return mia;
 }
 function jptDbLeggi(k){
   return jptDb().then(function(db){
@@ -3663,8 +3690,10 @@ function jptDbLeggi(k){
       var r=tx.objectStore(JPT_STORE).get(k||JPT_CHIAVE);
       r.onsuccess=function(){ok(r.result||null);};
       r.onerror=function(){no(r.error);};
+      tx.onabort=function(){no(tx.error||new Error('lettura interrotta'));};
+      setTimeout(function(){no(new Error('archivio lento a rispondere'));},20000);
     });
-  });
+  }).catch(function(e){jptDbPromise=null;throw e;});
 }
 function jptDbScrivi(k,v){
   return jptDb().then(function(db){
@@ -3679,12 +3708,31 @@ function jptDbScrivi(k,v){
 }
 // la lettura parte subito, prima che l'app venga montata: quando il componente
 // chiede i dati la risposta e' quasi sempre gia' pronta
-var jptAvvio=(function(){
-  try{
-    return jptDbLeggi().then(function(d){return d;}).catch(function(){return null;});
-  }catch(e){return Promise.resolve(null);}
-})();
+// «non sono riuscito a leggere» e «è vuoto» sono due cose diverse: se si confondono,
+// l'app parte vuota e al primo salvataggio copre l'archivio buono. {letto:false} vuol dire non si sa.
+function jptLeggiSicuro(tentativi){
+  var via;try{via=jptDbLeggi();}catch(e){via=Promise.reject(e);}
+  return via.then(function(d){return {letto:true,d:d};}).catch(function(e){
+    if(tentativi<=1)return {letto:false,err:e};
+    return new Promise(function(ok){setTimeout(ok,250);}).then(function(){return jptLeggiSicuro(tentativi-1);});
+  });
+}
+var jptAvvio=jptLeggiSicuro(3);
 
+
+// rimette un elemento tolto al posto che aveva
+function rimetti(L,i,x){const a=(L||[]).slice();a.splice(i<0?a.length:Math.min(i,a.length),0,x);return a;}
+// copia di una scheda con numeri nuovi: due programmi non devono dividersi gli stessi carichi
+function schedaNuova(s){const c=clone(s);c.id=uid();(c.esercizi||[]).forEach(e=>{e.id=uid();(e.settimane||[]).forEach(w=>(w.serie||[]).forEach(x=>{x.id=uid();}));});(c.cardio||[]).forEach(k=>{k.id=uid();(k.settimane||[]).forEach(w=>(w.attivita||[]).forEach(a=>{a.id=uid();}));});return c;}
+// le due liste di schede dicono la stessa cosa? (non contano numeri interni e riquadri chiusi)
+function schedeUguali(a,b){const t=(L)=>JSON.stringify((L||[]).map(s=>Object.assign({},s,{id:0,esercizi:(s.esercizi||[]).map(e=>Object.assign({},e,{collapsed:0})),cardio:(s.cardio||[]).map(e=>Object.assign({},e,{collapsed:0}))})));return t(a)===t(b);}
+// il diario di un programma, staccato dai numeri delle schede: 0 = prima scheda, 1 = seconda…
+const DIARIO_K=['logs','cardioLogs','segnal'];
+function diarioDi(st,schede){const d={clienteId:st.clienteId,note:{},logs:{},cardioLogs:{},segnal:{}};let n=0;
+  schede.forEach((s,i)=>DIARIO_K.forEach(k=>{const v=(st[k]||{})[s.id];if(v&&Object.keys(v).length){d[k][i]=clone(v);n++;}}));
+  Object.keys(st.noteSessione||{}).forEach(w=>{const t=st.noteSessione[w];if(t&&String(t).trim()){d.note[w]=t;n++;}});
+  return n?d:null;}
+function senzaDiario(st,schede){const o={noteSessione:{}};DIARIO_K.forEach(k=>{const m=Object.assign({},st[k]);schede.forEach(s=>{delete m[s.id];});o[k]=m;});return o;}
 function validScheda(s){return s&&typeof s==='object'&&Array.isArray(s.esercizi)&&s.esercizi.every(e=>e&&Array.isArray(e.settimane)&&e.settimane.every(w=>w&&Array.isArray(w.serie)))&&(!s.cardio||(Array.isArray(s.cardio)&&s.cardio.every(c=>Array.isArray(c.settimane)&&c.settimane.every(w=>w&&Array.isArray(w.attivita)))));}
 function jptStatoVuoto(){
   const def={tab:'dashboard',activeId:null,settimana:0,volMode:'forza',selGroup:null,panel:null,
@@ -3695,7 +3743,7 @@ function jptStatoVuoto(){
       volView:'confronto',cmpSel:{},cmpGroup:'all',
       nutriDay:0,nutriView:'piano',nutriTpls:[],promptOpen:false,genLoading:false,genErr:'',genProgress:null,genPromptCopy:'',
       tests:{},testTab:'extra',monit:{},monitPaste:'',
-      maxTests:{},mxForm:{data:'',es:'',gruppo:'Petto',tipo:'indiretto',kg:'',rip:'5'},mxFilter:'',rm1Sel:null,coachWa:'',online:{url:'',chiave:''},arriviOnline:{},onlineInfo:'',progInviato:null,progInArchivio:false,theme:'light',trackOpen:true,trackScope:'tutte',regolaGen:Object.assign({},REGOLA_GEN),gs:null,segnal:{},tgCoda:[],tgInfo:{attivo:false,ultimo:0,bot:'',collegato:false}};
+      maxTests:{},mxForm:{data:'',es:'',gruppo:'Petto',tipo:'indiretto',kg:'',rip:'5'},mxFilter:'',rm1Sel:null,coachWa:'',online:{url:'',chiave:''},arriviOnline:{},onlineInfo:'',progInviato:null,progInArchivio:false,progDaId:'',theme:'light',trackOpen:true,trackScope:'tutte',regolaGen:Object.assign({},REGOLA_GEN),gs:null,segnal:{},tgCoda:[],tgInfo:{attivo:false,ultimo:0,bot:'',collegato:false}};
     def.activeId=def.schede[0].id;def.clienteId=def.clienti[0].id;
     // Persistenza completa: clienti, schede di lavoro, log, note, storico programmi salvati, progressioni, modelli e DB esercizi restano in memoria.
   return def;
@@ -3713,6 +3761,10 @@ function jptApplica(p,def){
       if(p.benvFrase&&typeof p.benvFrase==='object')m.benvFrase=p.benvFrase;if(typeof p.benvPtr==='number')m.benvPtr=p.benvPtr;
       if(p.progInviato&&typeof p.progInviato==='object')m.progInviato=p.progInviato;
       m.progInArchivio=!!p.progInArchivio;
+      if(typeof p.progDaId==='string')m.progDaId=p.progDaId;
+      if(num(p.ciGg)>0)m.ciGg=num(p.ciGg);
+      if(num(p.inattivoGg)>0)m.inattivoGg=num(p.inattivoGg);
+      if(p.volHide&&typeof p.volHide==='object')m.volHide=p.volHide;
       if(p.trackScope==='tutte'||p.trackScope==='seduta')m.trackScope=p.trackScope;
       if(Array.isArray(p.schedeSalvate))m.schedeSalvate=p.schedeSalvate.filter(sv=>sv&&Array.isArray(sv.schede)&&sv.schede.every(validScheda));
       if(p.esDB&&typeof p.esDB==='object'&&GRUPPI.every(g=>Array.isArray(p.esDB[g])))m.esDB=p.esDB;
@@ -3935,27 +3987,50 @@ class Component extends DCLogic {
     const def=jptStatoVuoto();
     try{let raw=localStorage.getItem('jpt_dc_v1');let p=null;try{p=raw?(JSON.parse(raw)||null):null;}catch(e){p=null;}
       if(looksBlank(p)){try{const bak=localStorage.getItem('jpt_dc_v1_bak');if(bak){const pb=JSON.parse(bak);if(!looksBlank(pb))p=pb;}}catch(e){}}
-      if(p)return jptApplica(p,def);
+      if(p){this._seqCopia=Number(p._seq)||0;return jptApplica(p,def);}
     }catch(e){}
     return def;
   })();
   _caricaDaDb(){
     this._dbPronto=false;
     if(looksBlank(this.state)){const el=document.getElementById("__saveIndic");if(el){el.textContent="⟳ Carico i dati…";el.style.color="#9a6a08";el.style.opacity="1";}}
-    jptAvvio.then(d=>{
-      this._dbPronto=true;
-      if(d&&typeof d==="object"){
-        const suo=d._seq||0, mio=(this.state&&this.state._seq)||0;
-        if(looksBlank(this.state)||suo>mio){
-          this._seq=suo;this._daArchivio=true;
-          this.setState(Object.assign(jptApplica(d,jptStatoVuoto()),{theme:this.state.theme}),()=>{this._dirty=false;this._avvisaSalvataggio(true);});
-          return;
-        }
+    jptAvvio.then(x=>this._archivioLetto(x));
+  }
+  _archivioLetto(x){
+    if(!x.letto){this._archivioMuto();return;}
+    const d=x.d,incerto=this._dbIncerto;
+    this._dbPronto=true;this._dbIncerto=false;this._coperta(false);
+    if(d&&typeof d==="object"){
+      const suo=d._seq||0, mio=Math.max(this._seqCopia||0,this._dirty||incerto?(this._seq||0):0);
+      const quiVuoto=bkVuota(this.state), liVuoto=bkVuota(d);
+      // vince chi ha i dati; se li hanno tutti e due, chi ha salvato per ultimo
+      if(!(liVuoto&&!quiVuoto)&&((quiVuoto&&!liVuoto)||suo>=mio)){
+        if(incerto&&!quiVuoto&&this._toccato)this.onExport();
+        this._seq=suo;this._daArchivio=true;
+        this.setState(Object.assign(jptApplica(d,jptStatoVuoto()),{theme:this.state.theme}),()=>{this._dirty=false;this._avvisaSalvataggio(true);});
+        return;
       }
-      // archivio vuoto o piu vecchio: se qui ci sono dati, li porto su IndexedDB
-      if(!looksBlank(this.state)){this._dirty=true;this.persist();}
-      this._avvisaSalvataggio(true);
-    }).catch(()=>{this._dbPronto=true;});
+    }
+    // archivio vuoto o piu vecchio: se qui ci sono dati, li porto su IndexedDB
+    if(!looksBlank(this.state)){this._dirty=true;this.persist();}
+    this._avvisaSalvataggio(true);
+  }
+  // l'archivio c'è ma non risponde: niente scritture finché non si riesce a leggerlo, e si continua a provare
+  _archivioMuto(){
+    this._dbIncerto=true;
+    let ultimo=0;try{ultimo=Number(localStorage.getItem('jpt_seq'))||0;}catch(e){}
+    // con la copia veloce aggiornata si lavora lo stesso; se qui è vuoto o vecchio si aspetta
+    const buona=bkVuota(this.state)?(!ultimo&&!window.indexedDB):(this._seqCopia||0)>=ultimo;
+    if(buona){this._dbPronto=true;this._avvisaSalvataggio(false);}else this._coperta(true);
+    if(window.indexedDB)setTimeout(()=>jptLeggiSicuro(1).then(x=>this._archivioLetto(x)),4000);
+  }
+  _coperta(su){
+    const c=document.getElementById('jpt-muto');
+    if(!su){if(c)c.remove();return;}
+    if(c)return;
+    const o=document.createElement('div');o.id='jpt-muto';o.style.cssText='position:fixed;inset:0;background:rgba(22,41,63,.72);z-index:500;display:flex;align-items:center;justify-content:center;padding:16px;font-family:Inter,Arial,sans-serif';
+    o.innerHTML='<div style="background:#fff;color:#1c2127;border-radius:14px;max-width:440px;padding:22px 24px;box-shadow:0 20px 50px rgba(0,0,0,.35)"><div style="font-weight:800;font-size:18px;color:#1e3a5f;margin-bottom:8px">Il browser non risponde</div><div style="font-size:14px;line-height:1.5">Non riesco a leggere i tuoi dati in questo momento. <b>Non sono persi</b>: per sicurezza l\'app resta ferma e non scrive niente. Sto riprovando da sola.<br><br>Se questa finestra non sparisce entro un minuto, chiudi tutte le finestre di Chrome e riapri l\'app.</div></div>';
+    document.body.appendChild(o);
   }
   componentDidMount(){
     this._visto=this.state;
@@ -3981,7 +4056,7 @@ class Component extends DCLogic {
     try{const R=window.__resources||{};if(R.silhouetteUomo)document.querySelectorAll('img[data-body-img]').forEach(im=>{im.src=R.silhouetteUomo;});if(R.silhouetteDonna)document.querySelectorAll('img[data-body-img-f]').forEach(im=>{im.src=R.silhouetteDonna;});}catch(e){}
     this._flush=()=>{this.persist();};
     window.addEventListener('beforeunload',this._flush);window.addEventListener('pagehide',this._flush);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')this._flush();});}
-  persist(){try{const rest=Object.assign({},this.state);TRANSITORI.forEach(k=>{delete rest[k];});
+  persist(){if(this._dbPronto===false)return false;try{const rest=Object.assign({},this.state);TRANSITORI.forEach(k=>{delete rest[k];});
     // Guardia multi-finestra: non sovrascrivere dati salvati da un'istanza più recente
     let curSeq=0;try{const ex=JSON.parse(localStorage.getItem('jpt_dc_v1'));curSeq=Math.max((ex&&ex._seq)||0,Number(localStorage.getItem('jpt_seq'))||0);}catch(e){}
     if(curSeq>(this._seq||0)&&!this._dirty)return false;
@@ -3992,6 +4067,7 @@ class Component extends DCLogic {
     // 1) archivio principale: IndexedDB, dove lo spazio non manca
     let suDb=false;
     try{
+      if(this._dbIncerto)throw new Error('archivio non letto');
       jptDbScrivi(JPT_CHIAVE,rest).then(()=>{
         this._spazioPieno=0;this._dbKo=false;if(nuovi)this._bkTocca();
       }).catch(err=>{
@@ -4003,7 +4079,7 @@ class Component extends DCLogic {
     //    senza attese. Se non ci sta si libera, i dati sono gia' al sicuro.
     let suCache=false;
     const CACHE_MAX=900000;   // oltre questa soglia la copia veloce non serve
-    try{if(json.length<=CACHE_MAX){localStorage.setItem('jpt_dc_v1',json);suCache=true;}else{localStorage.removeItem('jpt_dc_v1');localStorage.removeItem('jpt_dc_v1_bak');}}
+    try{if(json.length<=CACHE_MAX){localStorage.setItem('jpt_dc_v1',json);suCache=true;}else if(!this._dbIncerto){localStorage.removeItem('jpt_dc_v1');localStorage.removeItem('jpt_dc_v1_bak');}}
     catch(err){
       try{localStorage.removeItem('jpt_dc_v1_bak');}catch(e2){}
       try{localStorage.setItem('jpt_dc_v1',json);suCache=true;}
@@ -4023,7 +4099,7 @@ class Component extends DCLogic {
     else{el.textContent='⚠ Non salvato — usa ⬇ Export';el.style.color='#c0392b';}
     el.style.opacity='1';
   }
-  componentDidUpdate(){if(this._dbPronto===false)return;this._syncVid();this._rpAgg();if(!this._datiCambiati())return;this._dirty=true;clearTimeout(this._sv);const el=document.getElementById('__saveIndic');if(el){el.textContent='⟳ Salvataggio…';el.style.color='#9a6a08';el.style.opacity='1';}this._sv=setTimeout(()=>{const okSave=this.persist();const e2=document.getElementById('__saveIndic');if(e2){if(okSave){const t=new Date();e2.textContent='✓ Salvato '+('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2);e2.style.color='#1e8e5a';}else{e2.textContent=this._spazioPieno?('⚠ Memoria del browser piena ('+this._spazioPieno+' KB) — usa ⬇ Export'):'⚠ Non salvato — usa Export';e2.style.color='#c0392b';}e2.style.opacity='1';}},600);}
+  componentDidUpdate(){if(this._dbPronto===false)return;this._syncVid();this._rpAgg();if(!this._datiCambiati())return;this._dirty=true;this._toccato=true;clearTimeout(this._sv);const el=document.getElementById('__saveIndic');if(el){el.textContent='⟳ Salvataggio…';el.style.color='#9a6a08';el.style.opacity='1';}this._sv=setTimeout(()=>{const okSave=this.persist();const e2=document.getElementById('__saveIndic');if(e2){if(okSave){const t=new Date();e2.textContent='✓ Salvato '+('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2);e2.style.color='#1e8e5a';}else{e2.textContent=this._spazioPieno?('⚠ Memoria del browser piena ('+this._spazioPieno+' KB) — usa ⬇ Export'):'⚠ Non salvato — usa Export';e2.style.color='#c0392b';}e2.style.opacity='1';}},600);}
 
   active(){return this.state.schede.find(s=>s.id===this.state.activeId)||this.state.schede[0];}
   mutA(fn){this.setState(st=>({schede:st.schede.map(s=>s.id!==st.activeId?fn(clone(s)):s).map(s=>s)}));}
@@ -4042,13 +4118,42 @@ class Component extends DCLogic {
     const st=this.state;
     if(!st.progInviato||!st.progInArchivio)return;
     if(!st.schede.some(s=>s.esercizi.some(x=>x.nome)))return;
-    const prec={schede:clone(st.schede),activeId:st.activeId,logs:clone(st.logs),
-      noteSessione:clone(st.noteSessione),progInviato:st.progInviato,progInArchivio:true};
+    // se dopo averlo aperto è stato cambiato, la copia in archivio non basta: non si svuota niente
+    const sv=this._inArchivio(st);
+    if(!sv){this.setState({progInArchivio:false});this._toast('Questo programma è diverso da quello in 📁 Salvate: l\'ho lasciato qui. Salvalo prima di iniziarne uno nuovo');return;}
+    const rip=this._riponiDiario(st);
+    if(diarioDi(st,st.schede)&&!rip)return;
+    const prec={};['schede','activeId','logs','cardioLogs','segnal','noteSessione','progInviato','progInArchivio','progDaId'].forEach(k=>{prec[k]=st[k];});
     const fresh=makeScheda('Scheda A');
     const a=st.progInviato.a;
-    this.setState({schede:[fresh],activeId:fresh.id,logs:{},noteSessione:{},progInviato:null,progInArchivio:false});
+    this.setState(Object.assign(senzaDiario(st,st.schede),rip||{},{schede:[fresh],activeId:fresh.id,progInviato:null,progInArchivio:false,progDaId:''}));
     this._toast('✨ Schede pronte per un nuovo programma'+(a?(' — quello per '+a+' è in 📁 Salvate'):' — il precedente è in 📁 Salvate'),
       ()=>this.setState(prec));
+  }
+  // il programma aperto è identico a uno in archivio? restituisce quello in archivio
+  _inArchivio(st){const L=st.schedeSalvate||[];const mio=L.find(x=>x.id===st.progDaId);
+    if(mio)return schedeUguali(mio.schede,st.schede)?mio:null;
+    const eq=L.filter(x=>schedeUguali(x.schede,st.schede));return eq.find(x=>x.clienteId===st.clienteId)||eq[0]||null;}
+  // rimette carichi, segnalazioni e note del programma aperto dentro il programma in archivio da cui viene
+  _riponiDiario(st){
+    const sv=(st.schedeSalvate||[]).find(x=>x.id===st.progDaId)||this._inArchivio(st);
+    if(!sv||(sv.clienteId&&sv.clienteId!==st.clienteId))return null;
+    const d=diarioDi(st,st.schede);if(!d)return null;
+    // le schede possono essere state spostate o tolte: si ritrovano dagli esercizi
+    const posto=st.schede.map((s,i)=>{const ids=(s.esercizi||[]).map(e=>e.id);const j=sv.schede.findIndex(x=>(x.esercizi||[]).some(e=>ids.indexOf(e.id)>=0));return j>=0?j:(schedeUguali([sv.schede[i]],[s])?i:-1);});
+    const n={clienteId:d.clienteId,note:d.note,logs:{},cardioLogs:{},segnal:{}};
+    for(const k of DIARIO_K)for(const i of Object.keys(d[k])){const j=posto[i];if(j<0||n[k][j])return null;n[k][j]=d[k][i];}
+    return {schedeSalvate:st.schedeSalvate.map(x=>x.id===sv.id?Object.assign({},x,{diario:n}):x)};
+  }
+  // prima di sostituire il programma aperto: il suo diario va in archivio. Se il programma non c'è e ha già dei carichi, ce lo mette
+  _primaDiSostituire(st,nome){
+    const vuote=senzaDiario(st,st.schede);const d=diarioDi(st,st.schede);
+    if(!d)return vuote;
+    const rip=this._riponiDiario(st);if(rip)return Object.assign(vuote,rip);
+    const cl=st.clienti.find(c=>c.id===st.clienteId);
+    const item={id:uid(),nome:nome,data:new Date().toLocaleDateString('it-IT'),schede:clone(st.schede),sesso:'',livello:'',clienteId:cl?cl.id:'',atleta:cl?cliLabel(cl):'',diario:d};
+    this._archiviato=item.nome;
+    return Object.assign(vuote,{schedeSalvate:(st.schedeSalvate||[]).concat([item])});
   }
   onNuovaSchedaOra=()=>{this.setState({progInviato:null},()=>this.onOpenSaveModal());};
   onIgnoraInviato=()=>this.setState({progInviato:null});
@@ -4069,15 +4174,15 @@ class Component extends DCLogic {
 
   // scheda
   onPickScheda=(e)=>this.setState({activeId:e.currentTarget.dataset.id});
-  onAddScheda=()=>{const n=makeScheda('Scheda '+String.fromCharCode(65+this.state.schede.length));this.setState(st=>({schede:st.schede.concat([n]),activeId:n.id}));};
-  onDelScheda=()=>{if(this.state.schede.length<=1){this._toast('Non puoi eliminare l\'unica scheda');return;}const cur=this.active();if(!confirm('Eliminare la scheda "'+(cur.nome||'Scheda')+'"?'))return;const snap=clone(cur);this.setState(st=>{const schede=st.schede.filter(s=>s.id!==st.activeId);return {schede,activeId:schede[0].id};});this._toast('Scheda eliminata',()=>this.setState(st=>({schede:st.schede.concat([snap]),activeId:snap.id})));};
-  onDupScheda=()=>{this.setState(st=>{const sc=st.schede.find(s=>s.id===st.activeId);if(!sc)return{};const cl=clone(sc);cl.id=uid();cl.nome=(sc.nome||'Scheda')+' (copia)';cl.esercizi.forEach(e2=>{e2.id=uid();e2.settimane.forEach(w=>w.serie.forEach(sr=>sr.id=uid()));});(cl.cardio||[]).forEach(c2=>{c2.id=uid();});return {schede:st.schede.concat([cl]),activeId:cl.id};});this._toast('Scheda duplicata');};
+  onAddScheda=()=>{const nomi=this.state.schede.map(s=>s.nome);let i=this.state.schede.length;while(i<26&&nomi.indexOf('Scheda '+String.fromCharCode(65+i))>=0)i++;const n=makeScheda('Scheda '+(i<26?String.fromCharCode(65+i):i+1));this.setState(st=>({schede:st.schede.concat([n]),activeId:n.id}));};
+  onDelScheda=()=>{if(this.state.schede.length<=1){this._toast('Non puoi eliminare l\'unica scheda');return;}const cur=this.active();if(!confirm('Eliminare la scheda "'+(cur.nome||'Scheda')+'"?'))return;const snap=clone(cur),ix=this.state.schede.findIndex(s=>s.id===cur.id);this.setState(st=>{const schede=st.schede.filter(s=>s.id!==st.activeId);return {schede,activeId:schede[0].id};});this._toast('Scheda eliminata',()=>this.setState(st=>({schede:rimetti(st.schede,ix,snap),activeId:snap.id})));};
+  onDupScheda=()=>{this.setState(st=>{const sc=st.schede.find(s=>s.id===st.activeId);if(!sc)return{};const cl=schedaNuova(sc);cl.nome=(sc.nome||'Scheda')+' (copia)';return {schede:st.schede.concat([cl]),activeId:cl.id};});this._toast('Scheda duplicata');};
   onSchedaWeek=(e)=>this.setState({schedaWeek:+e.currentTarget.dataset.w});
   onVolChart=(e)=>this.setState({volChart:e.currentTarget.dataset.k});
   onVolHide=(e)=>{const g=e.currentTarget.dataset.g;this.setState(st=>{const h=Object.assign({},st.volHide||{});if(h[g])delete h[g];else h[g]=true;return{volHide:h};});};
   parseBulk(t){t=(t||'').toLowerCase().trim();if(!t)return null;const m=t.match(/(\d+)\s*x\s*(\d+)(?:\s*-\s*(\d+))?/);if(!m)return null;const out={n:Math.min(12,Math.max(1,+m[1])),rip:m[2],ripMax:m[3]||null};
     const pc=t.match(/(\d+(?:[.,]\d+)?)\s*%/);const kg=t.match(/(\d+(?:[.,]\d+)?)\s*kg/);if(pc)out.pct=pc[1].replace(',','.');else if(kg)out.kg=kg[1].replace(',','.');
-    const rec=t.match(/\b(15|30|45|60|90)\s*s\b/)||t.match(/\b([2-5])\s*min\b/);if(rec)out.rec=rec[2]?rec[2]+'min':rec[1]+'s';
+    const mi=t.match(/\b(\d)\s*(?:minuti|min|m\b|')\s*(30)?/),se=t.match(/\b(\d{2,3})\s*(?:secondi|sec|s\b|")/);const sec=mi?+mi[1]*60+(+mi[2]||0):(se?+se[1]:0);const rec=Object.keys(RECSEC).find(k=>RECSEC[k]===sec);if(rec)out.rec=rec;
     const rpe=t.match(/rpe\s*(\d+(?:[.,]\d+)?)/);if(rpe)out.rpe=rpe[1].replace(',','.');
     return out;}
   _serieFrom(spec){const s=makeSerie();if(spec.rec&&RECUPERI.includes(spec.rec))s.rec=spec.rec;if(spec.rpe)s.rpe=spec.rpe;if(spec.ripMax){s.tipo='range';s.ripMin=spec.rip;s.ripMax=spec.ripMax;}else s.rip=spec.rip;if(spec.pct){s.caricoMode='pct';s.usePct=true;s.pct=spec.pct;}else if(spec.kg)s.kg=spec.kg;return s;}
@@ -4086,15 +4191,15 @@ class Component extends DCLogic {
   onAutoProg=(e)=>{const id=e.currentTarget.dataset.e;const v=prompt('Progressione automatica: incremento del carico per settimana (%).\nParte dalle serie di W1 e le propaga alle settimane successive aumentando kg o %1RM.','2.5');if(v===null)return;const p=num(v);if(isNaN(p)){this._toast('Valore non valido');return;}
     this.mutEs(id,x=>{const base=x.settimane[0];if(!base)return x;return Object.assign({},x,{settimane:x.settimane.map((st2,i)=>{if(i===0)return st2;return {serie:base.serie.map(sr=>{const o=Object.assign({},clone(sr),{id:uid()});const m=serieMode(o);if(m==='kg'&&o.kg){const k=num(o.kg);if(!isNaN(k))o.kg=String(Math.round(k*Math.pow(1+p/100,i)*2)/2);}else if(m==='pct'&&o.pct){const q=num(o.pct);if(!isNaN(q))o.pct=String(Math.min(100,Math.round((q+p*i)*10)/10));}return o;})};})});});this._toast('↗ Progressione +'+p+'%/settimana applicata');};
   onSchedaName=(e)=>{const v=e.target.value;this.mutAct(s=>Object.assign({},s,{nome:v}));};
-  onSetWeeks=(e)=>{const n=+e.currentTarget.dataset.n;this.mutAct(s=>Object.assign({},s,{nW:n,esercizi:s.esercizi.map(x=>resizeEs(x,n)),cardio:(s.cardio||[]).map(c=>resizeCardio(c,n))}));};
+  onSetWeeks=(e)=>{const n=+e.currentTarget.dataset.n;const prima=this.active();if(n<prima.nW)this._toast('Da '+prima.nW+' a '+n+(n===1?' settimana':' settimane'),()=>this.setState(st=>({schede:st.schede.map(s=>s.id===prima.id?prima:s)})));this.mutAct(s=>Object.assign({},s,{nW:n,esercizi:s.esercizi.map(x=>resizeEs(x,n)),cardio:(s.cardio||[]).map(c=>resizeCardio(c,n))}));};
 
   // esercizi
   onAddEx=()=>this.mutAct(s=>Object.assign({},s,{esercizi:s.esercizi.concat([makeEs(s.nW)])}));
-  onDelEx=(e)=>{const id=e.currentTarget.dataset.e;const ex=this.active().esercizi.find(x=>x.id===id);const snap=ex?clone(ex):null;this.mutAct(s=>Object.assign({},s,{esercizi:s.esercizi.filter(x=>x.id!==id)}));if(snap)this._toast('Esercizio eliminato',()=>this.mutAct(s=>Object.assign({},s,{esercizi:s.esercizi.concat([snap])})));};
+  onDelEx=(e)=>{const id=e.currentTarget.dataset.e;const sid=this.active().id,ix=this.active().esercizi.findIndex(x=>x.id===id),ex=this.active().esercizi[ix];const snap=ex?clone(ex):null;this.mutAct(s=>Object.assign({},s,{esercizi:s.esercizi.filter(x=>x.id!==id)}));if(snap)this._toast('Esercizio eliminato',()=>this.setState(st=>({schede:st.schede.map(s=>s.id===sid?Object.assign({},s,{esercizi:rimetti(s.esercizi,ix,snap)}):s)})));};
   onDupEx=(e)=>{const id=e.currentTarget.dataset.e;this.mutAct(s=>{const i=s.esercizi.findIndex(x=>x.id===id);if(i<0)return s;const cl=clone(s.esercizi[i]);cl.id=uid();cl.settimane.forEach(st=>st.serie.forEach(sr=>sr.id=uid()));const arr=s.esercizi.slice();arr.splice(i+1,0,cl);return Object.assign({},s,{esercizi:arr});});};
   onMoveEx=(e)=>{const id=e.currentTarget.dataset.e,dir=+e.currentTarget.dataset.dir;this.mutAct(s=>{const arr=s.esercizi.slice();const i=arr.findIndex(x=>x.id===id);const j=i+dir;if(i<0||j<0||j>=arr.length)return s;const t=arr[i];arr[i]=arr[j];arr[j]=t;return Object.assign({},s,{esercizi:arr});});};
   onCollapseEx=(e)=>{const id=e.currentTarget.dataset.e;this.mutEs(id,x=>Object.assign({},x,{collapsed:!x.collapsed}));};
-  onExField=(e)=>{const d=e.currentTarget.dataset;const f=d.f,v=e.target.value;this.mutEs(d.e,x=>{const o=Object.assign({},x);o[f]=v;if(f==='gruppo')o.nome='';if(f==='superset')o.ssRec='';if(f==='nome'&&!o.video)o.video=(this.state.videoDB||{})[v]||'';return o;});};
+  onExField=(e)=>{const d=e.currentTarget.dataset;const f=d.f,v=e.target.value;this.mutEs(d.e,x=>{const o=Object.assign({},x);o[f]=v;if(f==='gruppo')o.nome='';if(f==='superset')o.ssRec='';if(f==='nome'){const V=this.state.videoDB||{};if(!x.video||x.video===V[x.nome])o.video=V[v]||'';}if(f==='gruppo'&&x.video&&x.video===(this.state.videoDB||{})[x.nome])o.video='';return o;});};
   onExNote=(e)=>{const el=e.currentTarget;el.style.height='auto';el.style.height=el.scrollHeight+'px';this.onExField(e);};
   onExVideo=(e)=>{const d=e.currentTarget.dataset,v=e.target.value;this.setState(st=>{let nome='';const schede=st.schede.map(s=>s.id!==st.activeId?s:Object.assign({},s,{esercizi:s.esercizi.map(x=>{if(x.id!==d.e)return x;nome=x.nome;return Object.assign({},x,{video:v});})}));const upd={schede};if(nome&&v.trim())upd.videoDB=Object.assign({},st.videoDB,{[nome]:v.trim()});return upd;});};
   _exvKey(n){return 'exvid|'+n;}
@@ -4202,8 +4307,8 @@ class Component extends DCLogic {
   onTplSex=(e)=>this.setState({tplSex:e.currentTarget.dataset.v});onTplLiv=(e)=>this.setState({tplLiv:e.currentTarget.dataset.v});
   onTplNome=(e)=>this.setState({tplNome:e.target.value});
   _tplRen(arr){const n=(this.state.tplNome||'').trim();if(!n)return arr;return arr.map(s=>Object.assign({},s,{nome:arr.length>1?n+' · '+s.nome:n}));}
-  onTplLoad=(e)=>{const prev=this.state.schede;this.onLoadSalvata(e);this.setState(st=>st.schede===prev?{tplOpen:false}:{schede:this._tplRen(st.schede),tplOpen:false,tplNome:''});};
-  onTplAdd=(e)=>{const id=e.currentTarget.dataset.id;const sv=this.state.schedeSalvate.find(x=>x.id===id);if(!sv)return;this.setState(st=>{const cl=this._tplRen(sv.schede.map(s=>Object.assign({},clone(s),{id:uid()})));const keep=st.schede.filter(s=>!(s.id===st.activeId&&!s.esercizi.some(x=>x.nome)));return{schede:keep.concat(cl),activeId:cl[0].id,tplOpen:false,tplDismissId:cl[0].id,tplNome:''};});this._toast('✓ Aggiunto «'+sv.nome+'» alle schede');};
+  onTplLoad=(e)=>{const prev=this.state.schede;this.onLoadSalvata({currentTarget:e.currentTarget,nuovo:true});this.setState(st=>st.schede===prev?{tplOpen:false}:{schede:this._tplRen(st.schede),tplOpen:false,tplNome:''});};
+  onTplAdd=(e)=>{const id=e.currentTarget.dataset.id;const sv=this.state.schedeSalvate.find(x=>x.id===id);if(!sv)return;this.setState(st=>{const cl=this._tplRen(sv.schede.map(schedaNuova));if(!cl.length)return{};const keep=st.schede.filter(s=>!(s.id===st.activeId&&!s.esercizi.some(x=>x.nome)));return{schede:keep.concat(cl),activeId:cl[0].id,tplOpen:false,tplDismissId:cl[0].id,tplNome:''};});this._toast('✓ Aggiunto «'+sv.nome+'» alle schede');};
   onExQ=(e)=>this.setState({exQ:e.target.value});
   onExQKey=(e)=>{if(e.key==='Escape'){this.setState({exQ:''});return;}if(e.key!=='Enter')return;e.preventDefault();const q=(this.state.exQ||'').trim();if(!q)return;const m=this._exM||[];if(m[0])this._addExN(m[0].g,m[0].n);else this._addExN(GRUPPI[0],q);};
   onExQPick=(e)=>{const d=e.currentTarget.dataset;this._addExN(d.g,d.n);};
@@ -4211,7 +4316,7 @@ class Component extends DCLogic {
 
   // cardio
   onAddCardio=()=>this.mutAct(s=>Object.assign({},s,{cardio:(s.cardio||[]).concat([makeCardioEs(s.nW)])}));
-  onDelCardio=(e)=>{const id=e.currentTarget.dataset.c;this.mutAct(s=>Object.assign({},s,{cardio:(s.cardio||[]).filter(c=>c.id!==id)}));};
+  onDelCardio=(e)=>{const id=e.currentTarget.dataset.c;const sid=this.active().id,ix=(this.active().cardio||[]).findIndex(c=>c.id===id),snap=(this.active().cardio||[])[ix];if(snap)this._toast('Cardio eliminato',()=>this.setState(st=>({schede:st.schede.map(s=>s.id===sid?Object.assign({},s,{cardio:rimetti(s.cardio,ix,snap)}):s)})));this.mutAct(s=>Object.assign({},s,{cardio:(s.cardio||[]).filter(c=>c.id!==id)}));};
   onDupCardio=(e)=>{const id=e.currentTarget.dataset.c;this.mutAct(s=>{const arr=(s.cardio||[]).slice();const i=arr.findIndex(c=>c.id===id);if(i<0)return s;const cl=clone(arr[i]);cl.id=uid();arr.splice(i+1,0,cl);return Object.assign({},s,{cardio:arr});});};
   onCollapseCardio=(e)=>{const id=e.currentTarget.dataset.c;this.mutCardio(id,c=>Object.assign({},c,{collapsed:!c.collapsed}));};
   onCardioField=(e)=>{const d=e.currentTarget.dataset,f=d.f,v=e.target.value;this.mutCardio(d.c,c=>{const o=Object.assign({},c);o[f]=v;return o;});};
@@ -4416,7 +4521,9 @@ class Component extends DCLogic {
 
   _ensureMedia(key){const meta=(this.state.checkMedia||{})[key];this._mURL=this._mURL||{};this._mLoading=this._mLoading||{};
     if(!meta||this._mURL[key]||this._mLoading[key])return;this._mLoading[key]=true;
-    idbGet(key).then(b=>{delete this._mLoading[key];if(b){this._mURL[key]=URL.createObjectURL(b);this.forceUpdate();}else this.setState(st=>{const m=Object.assign({},st.checkMedia);delete m[key];return{checkMedia:m};});})
+    idbGet(key).then(b=>{delete this._mLoading[key];if(b){this._mURL[key]=URL.createObjectURL(b);this.forceUpdate();return;}
+      // foto di un ripristino ancora in arrivo: non si cancella dall'elenco
+      return this._bkLeggiCfg().catch(()=>null).then(cfg=>{if(cfg&&cfg.daScaricare&&cfg.daScaricare[key])return;this.setState(st=>{const m=Object.assign({},st.checkMedia);delete m[key];return{checkMedia:m};});});})
     .catch(()=>{delete this._mLoading[key];});}
 
   // volume
@@ -4464,7 +4571,7 @@ class Component extends DCLogic {
   onGenerate=()=>{const b=this.state.builder;const sess=b.sessioni.filter(s=>s.esercizi.length>0);if(!sess.length){this._toast('Aggiungi esercizi a una seduta');return;}const nW=b.settimane||8;
     const nuove=sess.map(s=>{const ordered=s.esercizi.slice();return Object.assign(makeScheda(s.nome||'Scheda'),{nW,esercizi:ordered.map(x=>makeEs(nW,x.gruppo,x.nome)),cardio:[]});});
     const hasWork=this.state.schede.some(s=>s.esercizi.some(x=>x.nome));if(hasWork&&!confirm('Le schede di lavoro attuali verranno sostituite dalla nuova split.\nSe vuoi tenerle, salvale prima come programma.\n\nProcedere?'))return;
-    this.setState({schede:nuove,activeId:nuove[0].id,tab:'schede',panel:null});this._toast(nuove.length+(nuove.length===1?' scheda creata':' schede create'));};
+    this._archiviato='';this.setState(st=>Object.assign(this._primaDiSostituire(st,'Programma del '+new Date().toLocaleDateString('it-IT')+' (con diario)'),{schede:nuove,activeId:nuove[0].id,tab:'schede',panel:null,progInviato:null,progInArchivio:false,progDaId:''}));this._toast(nuove.length+(nuove.length===1?' scheda creata':' schede create'));};
   onOpenSplitSave=()=>{const b=this.state.builder;const def=b.sessioni.map(s=>s.nome).filter(Boolean).join(' / ')||'Modello';this.setState({splitModal:true,splitName:def});};
   onCloseSplitSave=()=>this.setState({splitModal:false});
   onSplitName=(e)=>this.setState({splitName:e.target.value});
@@ -4525,7 +4632,7 @@ class Component extends DCLogic {
             if(c.recPrin)prin.settimane.forEach(w=>w.serie.forEach(sr=>{sr.rec=c.recPrin;}));}}
         const accs=sc.esercizi.filter(e=>e.gruppo===g&&e._srcNome!==c.prin);
         const p=num(c.accPct)||0;
-        if(p!==0&&accs.length){for(let w=0;w<sc.nW;w++){const cur=accs.filter(e=>e.settimane[w]);const tot=cur.reduce((a,e)=>a+e.settimane[w].serie.length,0);if(!tot)continue;
+        if(p!==0&&accs.length){for(let w=0;w<sc.nW;w++){const cur=accs.filter(e=>e.settimane[w]&&e.settimane[w].serie.length);const tot=cur.reduce((a,e)=>a+e.settimane[w].serie.length,0);if(!tot)continue;
           let delta=Math.max(cur.length,Math.round(tot*(1+p/100)))-tot;let guard=0;
           while(delta!==0&&guard++<200){if(delta>0){cur.sort((a,b)=>a.settimane[w].serie.length-b.settimane[w].serie.length);const arr=cur[0].settimane[w].serie;arr.push(Object.assign({},clone(arr[arr.length-1]),{id:uid()}));delta--;}
             else{cur.sort((a,b)=>b.settimane[w].serie.length-a.settimane[w].serie.length);const arr=cur[0].settimane[w].serie;if(arr.length>1){arr.pop();delta++;}else break;}}}
@@ -4536,8 +4643,9 @@ class Component extends DCLogic {
   onGwConfirm=()=>{const prop=this.gwProposal();if(!prop.length){this._toast('Nulla da generare');return;}
     const srcIds=prop.map(s=>s._srcId);
     const cleaned=prop.map(s=>{const s2=Object.assign({},s,{esercizi:s.esercizi.map(e=>{const o=Object.assign({},e);delete o._oldId;delete o._badges;delete o._srcNome;return o;})});delete s2._srcId;return s2;});
-    this.setState(st=>({schede:st.schede.map(s=>{const i=srcIds.indexOf(s.id);return i>=0?cleaned[i]:s;}).concat(cleaned.filter((c,i)=>!srcIds[i]||!st.schede.some(s=>s.id===srcIds[i]))),activeId:cleaned[0].id,tab:'schede',gw:null,genDefaults:Object.assign({},st.genDefaults,{accPct:(st.gw&&st.gw.accDef)||'10'})}));
-    this._toast('✓ '+cleaned.length+(cleaned.length===1?' scheda generata':' schede generate')+' — rivedi e correggi liberamente');};
+    const s0=this.state,prec={};['schede','activeId','logs','cardioLogs','segnal','noteSessione','progInviato','progInArchivio','progDaId','schedeSalvate','tab'].forEach(k=>{prec[k]=s0[k];});this._archiviato='';
+    this.setState(st=>Object.assign(this._primaDiSostituire(st,'Ciclo fino al '+new Date().toLocaleDateString('it-IT')),{settimana:0,progInviato:null,progInArchivio:false,progDaId:'',schede:st.schede.map(s=>{const i=srcIds.indexOf(s.id);return i>=0?cleaned[i]:s;}).concat(cleaned.filter((c,i)=>!srcIds[i]||!st.schede.some(s=>s.id===srcIds[i]))),activeId:cleaned[0].id,tab:'schede',gw:null,genDefaults:Object.assign({},st.genDefaults,{accPct:(st.gw&&st.gw.accDef)||'10'})}));
+    this._toast('✓ '+cleaned.length+(cleaned.length===1?' scheda generata':' schede generate')+(this._archiviato?' — il ciclo prima, con i carichi, è in 📁 Salvate':' — rivedi e correggi liberamente'),()=>this.setState(prec));};
 
   // salvate
   onOpenSaveModal=(e)=>{const mode=(e&&e.currentTarget&&e.currentTarget.dataset.mode)||'assegna';const sel={};this.state.schede.forEach(s=>sel[s.id]=true);this.setState({saveModal:true,saveMode:mode,saveSel:sel,saveName:'Le mie schede',saveSesso:'',saveLiv:'',saveClienteId:mode==='salva'?'':this.state.clienteId});};
@@ -4548,12 +4656,23 @@ class Component extends DCLogic {
   onCloseSaveModal=()=>this.setState({saveModal:false});
   onSaveName=(e)=>this.setState({saveName:e.target.value});
   onToggleSaveScheda=(e)=>{const id=e.currentTarget.dataset.id;this.setState(st=>({saveSel:Object.assign({},st.saveSel,{[id]:!st.saveSel[id]})}));};
-  onConfirmSave=()=>{if(this.state.saveMode==='assegna'&&!this.state.saveClienteId){this._toast('Scegli l\u2019atleta a cui assegnare il programma');return;}this.setState(st=>{const inc=st.schede.filter(s=>st.saveSel[s.id]);if(!inc.length)return {saveModal:false};const cid=st.saveClienteId||'';const cl=st.clienti.find(c=>c.id===cid);const item={id:uid(),nome:(st.saveName||'Schede').trim(),data:new Date().toLocaleDateString('it-IT'),schede:clone(inc),sesso:st.saveSesso||'',livello:st.saveLiv||'',clienteId:cid,atleta:cl?cliLabel(cl):''};const fresh=makeScheda('Scheda A');return {schedeSalvate:st.schedeSalvate.concat([item]),saveModal:false,schede:[fresh],activeId:fresh.id,logs:{},noteSessione:{},progInviato:null,progInArchivio:false};},()=>{const sv=this.state.schedeSalvate[this.state.schedeSalvate.length-1];this._toast(sv&&sv.atleta?('✓ Assegnato a '+sv.atleta+' — Schede svuotate, pronte per una nuova creazione'):'✓ Salvato in Schede salvate — pronte per una nuova creazione');});};
+  onConfirmSave=()=>{if(this.state.saveMode==='assegna'&&!this.state.saveClienteId){this._toast('Scegli l\u2019atleta a cui assegnare il programma');return;}this.setState(st=>{const inc=st.schede.filter(s=>st.saveSel[s.id]);if(!inc.length)return {saveModal:false};const cid=st.saveClienteId||'';const cl=st.clienti.find(c=>c.id===cid);const item={id:uid(),nome:(st.saveName||'Schede').trim(),data:new Date().toLocaleDateString('it-IT'),schede:clone(inc),sesso:st.saveSesso||'',livello:st.saveLiv||'',clienteId:cid,atleta:cl?cliLabel(cl):''};const dia=diarioDi(st,inc);if(dia)item.diario=dia;const fuori=st.schede.filter(s=>!st.saveSel[s.id]&&s.esercizi.some(x=>x.nome));const fresh=makeScheda('Scheda A');return {schedeSalvate:st.schedeSalvate.concat([item]),saveModal:false,...senzaDiario(st,inc),schede:fuori.length?fuori:[fresh],activeId:fuori.length?fuori[0].id:fresh.id,progInviato:null,progInArchivio:false,progDaId:''};},()=>{const sv=this.state.schedeSalvate[this.state.schedeSalvate.length-1];if(this.state.schede.some(s=>s.esercizi.some(x=>x.nome))){this._toast('✓ Salvato'+(sv&&sv.atleta?' per '+sv.atleta:'')+' — le schede che non hai scelto sono rimaste qui');return;}this._toast(sv&&sv.atleta?('✓ Assegnato a '+sv.atleta+' — Schede svuotate, pronte per una nuova creazione'):'✓ Salvato in Schede salvate — pronte per una nuova creazione');});};
   onUnassignSalvata=(e)=>{const id=e.currentTarget.dataset.id;const sv=this.state.schedeSalvate.find(x=>x.id===id);if(!sv)return;if(!confirm('Togliere "'+sv.nome+'" dalla cartella di questo atleta?\nIl programma resta tra le schede salvate (💾), non assegnato.'))return;
     this.setState(st=>({schedeSalvate:st.schedeSalvate.map(x=>x.id===id?Object.assign({},x,{clienteId:'',atleta:''}):x)}));this._toast('Programma tolto dalla cartella');};
   onAssignSalvata=(e)=>{const id=e.currentTarget.dataset.id;const cid=e.target.value;this.setState(st=>{const cl=st.clienti.find(c=>c.id===cid);const schedeSalvate=st.schedeSalvate.map(sv=>sv.id===id?Object.assign({},sv,{clienteId:cid,atleta:cl?cliLabel(cl):''}):sv);return {schedeSalvate};});};
-  onLoadSalvata=(e)=>{const id=e.currentTarget.dataset.id;const hasWork=this.state.schede.some(s=>s.esercizi.some(x=>x.nome));if(hasWork&&!confirm('Le schede di lavoro attuali verranno sostituite.\nSe non le hai salvate in 📁 Salvate andranno perse.\n\nContinuare?'))return;this.setState(st=>{const sv=st.schedeSalvate.find(x=>x.id===id);if(!sv)return {};const cl=sv.schede.map(s=>Object.assign({},clone(s),{id:uid()}));const upd={schede:cl,activeId:cl[0].id,tab:'schede',panel:null,progInArchivio:true,progInviato:null};if(sv.clienteId&&st.clienti.some(c=>c.id===sv.clienteId))upd.clienteId=sv.clienteId;return upd;});};
-  onDelSalvata=(e)=>{const id=e.currentTarget.dataset.id;const sv=this.state.schedeSalvate.find(x=>x.id===id);if(!sv)return;if(!confirm('Eliminare il programma salvato "'+sv.nome+'"?'))return;const snap=clone(sv);this.setState(st=>({schedeSalvate:st.schedeSalvate.filter(x=>x.id!==id)}));this._toast('Programma eliminato',()=>this.setState(st=>({schedeSalvate:st.schedeSalvate.concat([snap])})));};
+  onLoadSalvata=(e)=>{const id=e.currentTarget.dataset.id;const nuovo=e.nuovo===true;const s0=this.state;
+    const hasWork=s0.schede.some(s=>s.esercizi.some(x=>x.nome));
+    if(hasWork&&!this._inArchivio(s0)&&!confirm('Le schede di lavoro attuali verranno sostituite.\nSe non le hai salvate in 📁 Salvate andranno perse.\n\nContinuare?'))return;
+    this._archiviato='';
+    this.setState(st0=>{const st=Object.assign({},st0,this._primaDiSostituire(st0,'Programma del '+new Date().toLocaleDateString('it-IT')+' (con diario)'));
+      const sv=st.schedeSalvate.find(x=>x.id===id);if(!sv||!sv.schede.length)return {};
+      const cl=sv.schede.map(s=>nuovo?schedaNuova(s):Object.assign({},clone(s),{id:uid()}));
+      const cid=(sv.clienteId&&st.clienti.some(c=>c.id===sv.clienteId))?sv.clienteId:st.clienteId;
+      const upd={schede:cl,activeId:cl[0].id,tab:'schede',panel:null,settimana:0,progInArchivio:!nuovo,progInviato:null,progDaId:nuovo?'':sv.id,clienteId:cid,schedeSalvate:st.schedeSalvate,noteSessione:{},logs:st.logs,cardioLogs:st.cardioLogs,segnal:st.segnal};
+      // ritrova il diario, ma solo se è di questo atleta
+      const d=sv.diario;if(!nuovo&&d&&d.clienteId===cid){upd.noteSessione=clone(d.note||{});DIARIO_K.forEach(k=>{const m=Object.assign({},st[k]);cl.forEach((s,i)=>{const v=(d[k]||{})[i];if(v)m[s.id]=clone(v);});upd[k]=m;});}
+      return upd;},()=>{if(this._archiviato)this._toast('Il programma che avevi aperto aveva dei carichi: l\'ho messo in 📁 Salvate');});};
+  onDelSalvata=(e)=>{const id=e.currentTarget.dataset.id;const sv=this.state.schedeSalvate.find(x=>x.id===id);if(!sv)return;if(!confirm('Eliminare il programma salvato "'+sv.nome+'"?'+(sv.diario?'\n\nContiene anche il diario con i carichi.':'')))return;const snap=clone(sv),ix=this.state.schedeSalvate.findIndex(x=>x.id===id);this.setState(st=>({schedeSalvate:st.schedeSalvate.filter(x=>x.id!==id)}));this._toast('Programma eliminato',()=>this.setState(st=>({schedeSalvate:rimetti(st.schedeSalvate,ix,snap)})));};
 
   // progressioni
   onNewProg=()=>{const nW=this.active().nW;const pd={nome:'',desc:'',note:'',tipo:'mista',weeks:Array.from({length:nW},()=>({serie:[makeSerie(),makeSerie(),makeSerie()]}))};this._pdBase=JSON.stringify(pd);this.setState({progEditor:true,pd});};
@@ -4635,7 +4754,7 @@ class Component extends DCLogic {
     this.setState({qd:null});this._toast('📅 Data inserita · '+this._qdIt(q.val));};
 
   // io
-  onExport=()=>{const{theme,progInviato,saveModal,progEditor,pd,panel,saveSel,dbDraft,tab,activeId,settimana,volMode,selGroup,_pt,...rest}=this.state;const data={schede:rest.schede,logs:rest.logs,cardioLogs:rest.cardioLogs,cartella:rest.cartella,schedeSalvate:rest.schedeSalvate,noteSessione:rest.noteSessione,esDB:rest.esDB,videoDB:rest.videoDB,exVideo:rest.exVideo,clienti:rest.clienti,tests:rest.tests,maxTests:rest.maxTests,monit:rest.monit,benvFrase:rest.benvFrase,benvPtr:rest.benvPtr,checks:rest.checks,splitModels:rest.splitModels,genDefaults:rest.genDefaults,online:rest.online,segnal:rest.segnal,nutriTpls:rest.nutriTpls,regolaGen:rest.regolaGen,tgCoda:rest.tgCoda,tgInfo:rest.tgInfo};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='jacopspt_'+new Date().toISOString().slice(0,10)+'.json';a.click();};
+  onExport=()=>{const{theme,progInviato,saveModal,progEditor,pd,panel,saveSel,dbDraft,tab,activeId,settimana,volMode,selGroup,_pt,...rest}=this.state;const data={schede:rest.schede,logs:rest.logs,cardioLogs:rest.cardioLogs,cartella:rest.cartella,schedeSalvate:rest.schedeSalvate,noteSessione:rest.noteSessione,esDB:rest.esDB,videoDB:rest.videoDB,exVideo:rest.exVideo,clienti:rest.clienti,tests:rest.tests,maxTests:rest.maxTests,monit:rest.monit,benvFrase:rest.benvFrase,benvPtr:rest.benvPtr,checks:rest.checks,splitModels:rest.splitModels,genDefaults:rest.genDefaults,online:rest.online,segnal:rest.segnal,nutriTpls:rest.nutriTpls,regolaGen:rest.regolaGen,tgCoda:rest.tgCoda,tgInfo:rest.tgInfo,coachWa:rest.coachWa,ciGg:rest.ciGg,inattivoGg:rest.inattivoGg,trackOpen:rest.trackOpen,trackScope:rest.trackScope,progInArchivio:rest.progInArchivio,progDaId:rest.progDaId};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='jacopspt_'+isoOggi()+'.json';a.click();};
   _verificaSalvataggio(){
     const ok=this.persist();
     if(!ok){
@@ -4651,8 +4770,16 @@ class Component extends DCLogic {
     if(!nCli&&!nProg&&!nSalv&&!nSch){alert('Il file non contiene dati riconoscibili. Controlla di aver scelto il file jacopspt_….json giusto.');e.target.value='';return;}
     const riepilogo='Vuoi ripristinare questo backup?\n\n• '+nCli+' atleti\n• '+nProg+' progressioni\n• '+nSalv+' schede salvate\n• '+nSch+' schede di lavoro\n• '+nDB+' esercizi in archivio\n\nI dati attuali verranno sostituiti con quelli del file.';
     if(!confirm(riepilogo)){e.target.value='';return;}
-    const upd={};if(d.schede){upd.schede=d.schede;upd.activeId=d.schede[0]&&d.schede[0].id;}if(d.logs)upd.logs=d.logs;if(d.cardioLogs)upd.cardioLogs=d.cardioLogs;if(d.cartella)upd.cartella=d.cartella;if(d.schedeSalvate)upd.schedeSalvate=d.schedeSalvate;if(d.noteSessione)upd.noteSessione=d.noteSessione;if(d.esDB)upd.esDB=d.esDB;if(d.videoDB&&typeof d.videoDB==='object')upd.videoDB=d.videoDB;if(d.exVideo&&typeof d.exVideo==='object')upd.exVideo=d.exVideo;if(d.tests&&typeof d.tests==='object')upd.tests=d.tests;if(d.maxTests&&typeof d.maxTests==='object')upd.maxTests=d.maxTests;if(d.monit&&typeof d.monit==='object')upd.monit=d.monit;if(Array.isArray(d.clienti)&&d.clienti.length){upd.clienti=d.clienti.map(c=>Object.assign(makeCliente(),c,{id:c.id||uid()}));upd.clienteId=upd.clienti[0].id;}
-    if(d.benvFrase&&typeof d.benvFrase==='object')upd.benvFrase=d.benvFrase;if(d.segnal&&typeof d.segnal==='object')upd.segnal=d.segnal;if(Array.isArray(d.nutriTpls))upd.nutriTpls=d.nutriTpls.filter(t=>t&&t.id&&t.dati&&typeof t.dati==='object');if(d.regolaGen&&typeof d.regolaGen==='object')upd.regolaGen=Object.assign({},REGOLA_GEN,d.regolaGen);if(d.checks&&typeof d.checks==='object')upd.checks=d.checks;if(Array.isArray(d.splitModels))upd.splitModels=d.splitModels.filter(md=>md&&Array.isArray(md.sessioni));if(d.genDefaults&&typeof d.genDefaults==='object')upd.genDefaults=Object.assign({accPct:'10'},d.genDefaults);if(typeof d.benvPtr==='number')upd.benvPtr=d.benvPtr;if(d.online&&typeof d.online==='object'&&d.online.chiave)upd.online={url:String(d.online.url||''),chiave:String(d.online.chiave||'')};if(Array.isArray(d.tgCoda))upd.tgCoda=d.tgCoda.filter(x=>x&&x.id&&Array.isArray(x.voci));if(d.tgInfo&&typeof d.tgInfo==='object')upd.tgInfo={attivo:!!d.tgInfo.attivo,ultimo:Number(d.tgInfo.ultimo)||0,bot:String(d.tgInfo.bot||''),collegato:!!d.tgInfo.collegato};
+    // stessi controlli dell'avvio: quello che è rovinato non entra, il resto sì. Si toccano solo le voci presenti nel file
+    const m=jptApplica(d,jptStatoVuoto()),upd={};
+    Object.keys(d).forEach(k=>{if(k in m&&d[k]!=null&&['tab','theme','activeId','clienteId','settimana','panel','builder','online'].indexOf(k)<0&&TRANSITORI.indexOf(k)<0)upd[k]=m[k];});
+    ['ciGg','inattivoGg'].forEach(k=>{if(num(d[k])>0)upd[k]=num(d[k]);});
+    const buone=Array.isArray(d.schede)&&d.schede.length>0&&d.schede.every(validScheda);
+    if(buone){upd.activeId=m.activeId;upd.settimana=0;upd.progInviato=null;upd.progInArchivio=!!d.progInArchivio;upd.progDaId=typeof d.progDaId==='string'?d.progDaId:'';}else delete upd.schede;
+    if(nCli)upd.clienteId=m.clienteId;else delete upd.clienti;
+    if(d.online&&typeof d.online==='object'&&d.online.chiave)upd.online=m.online;
+    const scarti=nSalv-((upd.schedeSalvate||[]).length)+(nSch&&!buone?nSch:0);
+    if(scarti>0)alert(scarti+(scarti===1?' scheda del file è rovinata e non è stata caricata.':' schede del file sono rovinate e non sono state caricate.')+' Il resto è a posto.');
     this.setState(upd,()=>{try{this._verificaSalvataggio();}catch(e2){}});this._toast('✓ Ripristinato: '+nCli+' atleti · '+nProg+' progressioni · '+nSalv+' schede salvate');e.target.value='';}catch(err){alert('File non valido o danneggiato. Scegli un file jacopspt_….json esportato dall\'app.');e.target.value='';}};r.readAsText(f);};
 
   // ---- backup online cifrato ----
@@ -5023,8 +5150,8 @@ class Component extends DCLogic {
       esercizi:s.esercizi.filter(e=>e.nome).map(e=>{const rm=get1RM(e);const vid=e.video||(st.videoDB||{})[e.nome]||'';
         return {id:e.id,nome:e.nome,gruppo:e.gruppo,col:GCOL[e.gruppo]||'#1e3a5f',note:e.note||'',commento:e.commento||'',video:vid,rm:rm?Math.round(rm):null,tips:asTipsPrima(st.segnal,s.id,e.settimane.length,e.id),
           settimane:e.settimane.map(w=>w.serie.map(sr=>({tipo:TIPI_L[sr.tipo]||'',rec:sr.rec||'',rpe:sr.rpe||'',plan:planLoadTxt(sr,rm)+(sr.tut?' · TUT '+sr.tut:''),rip:ripStr(sr)})))};}),
-      cardio:(s.cardio||[]).map(c=>({nome:c.nome||'Cardio',settimane:c.settimane.map(w=>(w.attivita||[]).map(a=>[a.tipoAtt,(a.tempo&&attModo(a)==='tempo')?a.tempo+' min':'',attIntStr(a),(a.fcMin||a.fcMax)?('FC '+(a.fcMin||'')+'-'+(a.fcMax||'')):'',a.rpe?'RPE '+a.rpe:'',a.note].filter(Boolean).join(' · ')))}))}));
-    return {clienteId:cli.id,cliente:cliLabel(cli),coachWa:waNum(st.coachWa||''),coach:(cli.cover&&cli.cover.coach)||'JacopsPT',programma:(cli.cover&&cli.cover.programma)||'',data:new Date().toLocaleDateString('it-IT'),schede,logs:st.logs||{},online:online||null};}
+      cardio:(s.cardio||[]).map(c=>({nome:c.nome||'Cardio',settimane:c.settimane.map(w=>(w.attivita||[]).map(attTesto))}))}));
+    return {clienteId:cli.id,cliente:cliLabel(cli),coachWa:waNum(st.coachWa||''),coach:(cli.cover&&cli.cover.coach)||'JacopsPT',programma:(cli.cover&&cli.cover.programma)||'',data:new Date().toLocaleDateString('it-IT'),schede,logs:schede.reduce((o,s)=>{const v=(st.logs||{})[s.id];if(v)o[s.id]=v;return o;},{}),online:online||null};}
   buildClientHTML(online){const D=this.buildClientData(online);const json=JSON.stringify(D).replace(/</g,'\\u003c');const E=(t)=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
     const SO='<scr'+'ipt>',SC='</scr'+'ipt>';
     const css='*{box-sizing:border-box}body{font-family:Inter,sans-serif;margin:0;background:#f4f5f7;color:#1c2127;font-size:14px}'
@@ -5053,7 +5180,8 @@ class Component extends DCLogic {
       +"function jenc(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o))));}\n"
       +"function jdec(s){return JSON.parse(decodeURIComponent(escape(atob(s))));}\n"
       +"function esIdx(s,id){for(var i=0;i<s.esercizi.length;i++)if(s.esercizi[i].id===id)return i;return -1;}\n"
-      +"function pack(){var out=[];for(var si=0;si<DATA.schede.length;si++){var s=DATA.schede[si];var b=S.logs[s.id];if(!b)continue;for(var w in b){var a=b[w]||[];for(var k=0;k<a.length;k++){var l=a[k];if(!l||(!l.kg&&!l.rip&&!l.rpe))continue;var ei=esIdx(s,l.esId);if(ei<0)continue;out.push(si+'.'+w+'.'+ei+'.'+l.serieIdx+':'+(l.kg||'')+','+(l.rip||'')+','+(l.rpe||''));}}}return out.join(';');}\n"
+      +"function pul(v){return String(v||'').replace(/,/g,'.').replace(/[:;]/g,' ');}\n"
+      +"function pack(){var out=[];for(var si=0;si<DATA.schede.length;si++){var s=DATA.schede[si];var b=S.logs[s.id];if(!b)continue;for(var w in b){var a=b[w]||[];for(var k=0;k<a.length;k++){var l=a[k];if(!l||(!l.kg&&!l.rip&&!l.rpe))continue;var ei=esIdx(s,l.esId);if(ei<0)continue;out.push(si+'.'+w+'.'+ei+'.'+l.serieIdx+':'+pul(l.kg)+','+pul(l.rip)+','+pul(l.rpe));}}}return out.join(';');}\n"
       +"function unpack(str){var logs={};var recs=String(str||'').split(';');for(var i=0;i<recs.length;i++){var rec=recs[i];if(!rec)continue;var p=rec.split(':'),k=p[0].split('.'),v=(p[1]||'').split(',');var s=DATA.schede[+k[0]];if(!s)continue;var e=s.esercizi[+k[2]];if(!e)continue;var b=logs[s.id]||(logs[s.id]={});var a=b[k[1]]||(b[k[1]]=[]);a.push({esId:e.id,serieIdx:+k[3],kg:v[0]||'',rip:v[1]||'',rpe:v[2]||''});}return logs;}\n"
       +"function idbPut(val){try{var r=indexedDB.open('jptclient',1);r.onupgradeneeded=function(){try{r.result.createObjectStore('kv');}catch(e){}};r.onsuccess=function(){try{r.result.transaction('kv','readwrite').objectStore('kv').put(val,KEY);}catch(e){}};}catch(e){}}\n"
       +"function idbGet(cb){try{var r=indexedDB.open('jptclient',1);r.onupgradeneeded=function(){try{r.result.createObjectStore('kv');}catch(e){}};r.onsuccess=function(){try{var g=r.result.transaction('kv','readonly').objectStore('kv').get(KEY);g.onsuccess=function(){cb(g.result||null);};g.onerror=function(){cb(null);};}catch(e){cb(null);}};r.onerror=function(){cb(null);};}catch(e){cb(null);}}\n"
@@ -5361,13 +5489,14 @@ class Component extends DCLogic {
   // print
   buildPrint(tipo){const st=this.state;const sc=this.active();const nW=sc.nW;const WL=Array.from({length:nW},(_,i)=>'W'+(i+1));const get1RM=(e)=>e.oneRMauto?get1RMfromLogs(st.logs,e.id):(num(e.oneRM)||null);
     const css="*{box-sizing:border-box}body{font-family:Arial,sans-serif;font-size:9pt;color:#111;margin:0;padding:12px}.hdr{display:flex;justify-content:space-between;border-bottom:2.5px solid #1e3a5f;padding-bottom:8px;margin-bottom:12px}h2{font-size:12pt;margin:0 0 6px;color:#1e3a5f}h3{font-size:10pt;margin:9px 0 3px;border-bottom:1px solid #ccc;padding-bottom:2px}table{width:100%;border-collapse:collapse;margin-bottom:7px;font-size:8pt}th{background:#eef;font-weight:600;border:.5px solid #aaa;padding:3px;text-align:center}td{border:.5px solid #aaa;padding:3px;text-align:center;vertical-align:top}.sl{font-size:7.5pt;margin-bottom:1px}.bx{border:1px solid #ccc;height:14px;margin-top:1px}.ft{margin-top:14px;border-top:1px solid #eee;padding-top:5px;font-size:7pt;color:#999;text-align:center}";
+    const h=rpEsc;const cardioTab=(s)=>(s.cardio||[]).filter(c=>c.settimane.some(w=>(w.attivita||[]).some(attPiena))).map(c=>"<h3>"+h(c.nome||'Cardio')+" — Cardio</h3><table><thead><tr>"+c.settimane.slice(0,nW).map((w,i)=>"<th>W"+(i+1)+"</th>").join('')+"</tr></thead><tbody><tr>"+c.settimane.slice(0,nW).map(w=>"<td>"+((w.attivita||[]).filter(attPiena).map(a=>"<div class='sl'>"+h(attTesto(a))+"</div>").join('')||'—')+"</td>").join('')+"</tr></tbody></table>").join('');
     const hdr="<div class='hdr'><div><strong style='font-size:14pt;color:#1e3a5f'>JACOPSPT</strong><div style='font-size:7.5pt;color:#d4a017;font-weight:bold'>OVER 40 FITNESS</div></div><div style='text-align:right;font-size:8pt;color:#555'><strong>"+(tipo==='scheda'?'Scheda':'Diario')+"</strong><br>"+new Date().toLocaleDateString('it-IT')+"</div></div>";
     let b='';
     const ssOf2=(e,list)=>{if(!e.superset||e.superset==='—')return null;const grp=list.filter(x=>x.superset===e.superset);const i=grp.findIndex(x=>x.id===e.id);return{label:e.superset+(i+1),last:i===grp.length-1,next:(grp[i+1]&&(grp[i+1].nome||''))||''};};
-    if(tipo==='scheda'){b=hdr+"<h2>"+sc.nome+" — "+nW+" settimane</h2>";sc.esercizi.forEach(e=>{const rm=get1RM(e);const ss=ssOf2(e,sc.esercizi);
-      b+="<h3>"+(ss?"<span style='background:#d4a017;color:#1e3a5f;font-weight:bold;padding:0 5px;border-radius:3px;margin-right:5px'>"+ss.label+"</span>":'')+(e.nome||'—')+" — "+e.gruppo+(rm?" (1RM "+Math.round(rm)+"kg)":'')+"</h3>";
-      if(ss)b+="<div style='font-size:7.5pt;font-weight:bold;color:#8a5f07;background:#fdf3dc;padding:2px 6px;margin-bottom:3px'>SUPERSET "+e.superset+" · "+(ss.last?"ultimo esercizio dell'abbinamento":'abbinato a '+(ss.next||'esercizio successivo'))+" — rispetta il recupero indicato in tabella</div>";
-      b+="<table><thead><tr>";WL.forEach((w,wi)=>b+="<th>"+w+" ("+((e.settimane[wi]&&e.settimane[wi].serie.length)||0)+"s)</th>");b+="</tr></thead><tbody><tr>";e.settimane.forEach(st2=>{b+="<td>";st2.serie.forEach((s,si)=>{b+="<div class='sl'><b>S"+(si+1)+"</b> "+(caricoStr(s)||'—')+" "+(ripStr(s)?'x'+ripStr(s):'')+" <span style='color:#888'>"+(s.rec||'')+(s.rpe?' @'+s.rpe:'')+(s.tut?' TUT '+s.tut:'')+"</span><div class='bx'></div></div>";});b+="</td>";});b+="</tr></tbody></table>";if(e.commento)b+="<div style='font-size:7pt;color:#666'>"+e.commento+"</div>";const vid=e.video||(st.videoDB||{})[e.nome]||'';if(vid)b+="<div style='display:flex;align-items:center;gap:6px;margin:2px 0 4px'><img src='https://api.qrserver.com/v1/create-qr-code/?size=54x54&amp;data="+encodeURIComponent(vid)+"' width='54' height='54' style='border:1px solid #ddd'><span style='font-size:7pt;color:#1f6aa0;word-break:break-all'>&#9654; Video esecuzione (inquadra il QR):<br>"+vid+"</span></div>";});}
+    if(tipo==='scheda'){b=hdr+"<h2>"+h(sc.nome)+" — "+nW+" settimane</h2>";sc.esercizi.forEach(e=>{const rm=get1RM(e);const ss=ssOf2(e,sc.esercizi);
+      b+="<h3>"+(ss?"<span style='background:#d4a017;color:#1e3a5f;font-weight:bold;padding:0 5px;border-radius:3px;margin-right:5px'>"+h(ss.label)+"</span>":'')+h(e.nome||'—')+" — "+h(e.gruppo)+(rm?" (1RM "+Math.round(rm)+"kg)":'')+"</h3>";
+      if(ss)b+="<div style='font-size:7.5pt;font-weight:bold;color:#8a5f07;background:#fdf3dc;padding:2px 6px;margin-bottom:3px'>SUPERSET "+h(e.superset)+" · "+(ss.last?"ultimo esercizio dell'abbinamento":'abbinato a '+h(ss.next||'esercizio successivo'))+" — rispetta il recupero indicato in tabella</div>";
+      b+="<table><thead><tr>";WL.forEach((w,wi)=>b+="<th>"+w+" ("+((e.settimane[wi]&&e.settimane[wi].serie.length)||0)+"s)</th>");b+="</tr></thead><tbody><tr>";e.settimane.forEach(st2=>{b+="<td>";st2.serie.forEach((s,si)=>{b+="<div class='sl'><b>S"+(si+1)+"</b> "+(caricoStr(s)||'—')+" "+(ripStr(s)?'x'+ripStr(s):'')+" <span style='color:#888'>"+(s.rec||'')+(s.rpe?' @'+s.rpe:'')+(s.tut?' TUT '+s.tut:'')+"</span><div class='bx'></div></div>";});b+="</td>";});b+="</tr></tbody></table>";if(e.note)b+="<div style='font-size:7.5pt;color:#444;font-style:italic'>"+h(e.note)+"</div>";if(e.commento)b+="<div style='font-size:7pt;color:#666'>"+h(e.commento)+"</div>";const vid=e.video||(st.videoDB||{})[e.nome]||'';if(vid)b+="<div style='display:flex;align-items:center;gap:6px;margin:2px 0 4px'><img src='https://api.qrserver.com/v1/create-qr-code/?size=54x54&amp;data="+encodeURIComponent(vid)+"' width='54' height='54' style='border:1px solid #ddd'><span style='font-size:7pt;color:#1f6aa0;word-break:break-all'>&#9654; Video esecuzione (inquadra il QR):<br>"+h(vid)+"</span></div>";});b+=cardioTab(sc);}
     else{b=hdr+"<h2>Diario di Allenamento — "+nW+" settimane</h2>";WL.forEach((wl,wi)=>{b+="<div class='wk'"+(wi>0?" style='page-break-before:always'":"")+"><h2 style='margin-top:0;color:#1e3a5f;border-bottom:2px solid #d4a017;padding-bottom:3px'>Settimana "+(wi+1)+"</h2>";const note=st.noteSessione[wi];if(note)b+="<div style='font-size:8pt;color:#444;margin:0 0 6px;font-style:italic'>Note: "+note+"</div>";st.schede.forEach(s=>{b+="<h3>"+s.nome+"</h3>";s.esercizi.forEach(e=>{const rm=get1RM(e);const stt=e.settimane[wi];if(!stt)return;b+="<div style='font-weight:700;font-size:8.5pt;margin:5px 0 2px'>"+(e.nome||'—')+" — "+e.gruppo+(rm?" (1RM "+Math.round(rm)+"kg)":'')+"</div><table><thead><tr><th>S.</th><th>Tipo</th><th>Rec</th><th>RPE</th><th>Pianificato</th><th>kg</th><th>rip</th><th>RPE</th></tr></thead><tbody>";stt.serie.forEach((s2,si)=>{const cTxt=planLoadTxt(s2,rm);const log=this.getLog(s.id,wi,e.id,si);b+="<tr><td><b>S"+(si+1)+"</b></td><td>"+(TIPI_L[s2.tipo]||'')+"</td><td>"+(s2.rec||'')+"</td><td>"+(s2.rpe||'—')+"</td><td>"+cTxt+(ripStr(s2)?' '+ripStr(s2):'')+(s2.tut?' TUT '+s2.tut:'')+"</td><td>"+(log.kg||"<div class='bx'></div>")+"</td><td>"+(log.rip||"<div class='bx'></div>")+"</td><td>"+(log.rpe||"<div class='bx'></div>")+"</td></tr>";});b+="</tbody></table>";});});b+="</div>";});}
     return "<!DOCTYPE html><html lang='it' translate='no' class='notranslate'><head><meta name='google' content='notranslate'><meta charset='utf-8'><title>JacopsPT</title><style>"+css+"</style></head><body>"+b+"<div class='ft'>JacopsPT · Over 40 Fitness</div></body></html>";}
   buildDiarioParts(withCover){const st=this.state;const nW=Math.max(...st.schede.map(s=>s.nW));const cli=this.activeCli?this.activeCli():null;const atleta=cli&&cli.anag&&(cli.anag.nome||'')?cli.anag.nome:'';
@@ -5424,8 +5553,9 @@ body{font-family:'Inter',Arial,sans-serif;color:#1c2127;-webkit-print-color-adju
     for(let wi=0;wi<nW;wi++){
       let b=`<div class="hdr"><div class="logo">JACOPSPT<small>OVER 40 FITNESS · DIARIO DI ALLENAMENTO</small></div><div class="wktag">W${wi+1}</div></div>`;
       b+=`<div class="meta"><span>Atleta: <b>${atleta?esc(atleta):'<span class="wline">&nbsp;</span>'}</b></span><span>Settimana <b>${wi+1} / ${nW}</b></span><span>Dal <span class="wline">&nbsp;</span></span><span>Al <span class="wline">&nbsp;</span></span></div>`;
+      const cardioDi=(s)=>(s.cardio||[]).map(c=>{const A=((c.settimane[wi]||{}).attivita||[]).filter(attPiena);return A.length?`<div class="ex"><div class="exh"><span class="bar" style="background:#e67e22"></span><b>${esc(c.nome||'Cardio')}</b><span class="g" style="color:#444">Cardio</span></div><table><thead><tr><th>Attività</th><th style="width:16%">Fatto</th><th style="width:12%">RPE</th></tr></thead><tbody>${A.map(a=>`<tr><td class="pl">${esc(attTesto(a))}</td><td></td><td></td></tr>`).join('')}</tbody></table></div>`:'';}).join('');
       st.schede.forEach(s=>{
-        const exs0=s.esercizi.filter(e=>e.nome&&e.settimane[wi]&&e.settimane[wi].serie.length);if(!exs0.length)return;const exs=[],_done={};exs0.forEach(e=>{if(!ssOf(e,s.esercizi)){exs.push(e);return;}if(_done[e.superset])return;_done[e.superset]=1;exs0.forEach(x=>{if(x.superset===e.superset&&ssOf(x,s.esercizi))exs.push(x);});});
+        const exs0=s.esercizi.filter(e=>e.nome&&e.settimane[wi]&&e.settimane[wi].serie.length);if(!exs0.length&&!cardioDi(s))return;const exs=[],_done={};exs0.forEach(e=>{if(!ssOf(e,s.esercizi)){exs.push(e);return;}if(_done[e.superset])return;_done[e.superset]=1;exs0.forEach(x=>{if(x.superset===e.superset&&ssOf(x,s.esercizi))exs.push(x);});});
         b+=`<div class="sess"><div class="sessh"><span class="n">${esc(s.nome)}</span><span class="d">Data <span>&nbsp;</span> &nbsp; Durata <span style="min-width:14mm">&nbsp;</span></span></div>`;
         exs.forEach((e,ei)=>{const rm=get1RM(e);const col=GCOL[e.gruppo]||'#1e3a5f';const ss=ssOf(e,s.esercizi);
           const inSS=!!ss&&exs.filter(x=>x.superset===e.superset).length>1,prevSame=inSS&&ei>0&&exs[ei-1].superset===e.superset,nextSame=inSS&&ei<exs.length-1&&exs[ei+1].superset===e.superset;
@@ -5440,7 +5570,7 @@ body{font-family:'Inter',Arial,sans-serif;color:#1c2127;-webkit-print-color-adju
           b+=`</tbody></table></div>`;
           if(inSS&&nextSame){const r=String(e.ssRec||'').trim();b+=(r&&!/^0+\s*s?$/i.test(r))?`<div class="ssj" style="background:#fff3d6;color:#1e3a5f">↓ RECUPERA ${esc(/^\d+$/.test(r)?r+'s':r)}, POI ${esc(ssOf(exs[ei+1],s.esercizi).label)} ↓</div>`:`<div class="ssj">↓ SUBITO, SENZA PAUSA ↓</div>`;}
           if(inSS&&!nextSame)b+=`<div class="ssend">⟲ FINE GIRO · recupera e ricomincia da ${esc(e.superset)}1</div></div>`;});
-        b+=`</div>`;});
+        b+=cardioDi(s);b+=`</div>`;});
       const note=st.noteSessione[wi];
       b+=`<div class="wnote">Note della settimana${note?': <span style="color:#3a414c;font-style:italic">'+esc(note)+'</span>':' — sensazioni, dolori, sonno, alimentazione…'}</div>`;
       b+=`<div class="ft">JacopsPT · Over 40 Fitness — Settimana ${wi+1} di ${nW}</div>`;
@@ -5458,9 +5588,9 @@ body{font-family:'Inter',Arial,sans-serif;color:#1c2127;-webkit-print-color-adju
   activeCli(){return this.state.clienti.find(c=>c.id===this.state.clienteId)||this.state.clienti[0];}
   onPickCli=(e)=>this.setState({clienteId:e.currentTarget.dataset.id});
   onAddCli=()=>{const c=makeCliente();this.setState(st=>({clienti:st.clienti.concat([c]),clienteId:c.id}));};
-  onDelCli=()=>{const cur=this.activeCli();if(!confirm('Eliminare l\'atleta "'+cliLabel(cur)+'" con tutti i suoi dati?'))return;const snap=clone(cur);this.setState(st=>{if(st.clienti.length<=1){const fresh=makeCliente();return {clienti:[fresh],clienteId:fresh.id};}const clienti=st.clienti.filter(c=>c.id!==st.clienteId);return {clienti,clienteId:clienti[0].id};});this._toast('Atleta eliminato',()=>this.setState(st=>({clienti:st.clienti.concat([snap]),clienteId:snap.id})));};
+  onDelCli=()=>{const cur=this.activeCli();if(!confirm('Eliminare l\'atleta "'+cliLabel(cur)+'" con tutti i suoi dati?'))return;const snap=clone(cur),ix=this.state.clienti.findIndex(c=>c.id===cur.id);this.setState(st=>{if(st.clienti.length<=1){const fresh=makeCliente();return {clienti:[fresh],clienteId:fresh.id};}const clienti=st.clienti.filter(c=>c.id!==st.clienteId);return {clienti,clienteId:clienti[0].id};});this._toast('Atleta eliminato',()=>this.setState(st=>({clienti:rimetti(st.clienti,ix,snap),clienteId:snap.id})));};
   onDupCli=(e)=>{const id=e.currentTarget.dataset.id;this.setState(st=>{const c=st.clienti.find(x=>x.id===id);if(!c)return{};const cl=clone(c);cl.id=uid();cl.anag=Object.assign({},cl.anag,{nome:((cl.anag.nome||'')+' (copia)').trim()});cl.storico=[];return {clienti:st.clienti.concat([cl])};});this._toast('Atleta duplicato');};
-  onDupSalvata=(e)=>{const id=e.currentTarget.dataset.id;this.setState(st=>{const sv=st.schedeSalvate.find(x=>x.id===id);if(!sv)return{};const cl=clone(sv);cl.id=uid();cl.nome=sv.nome+' (copia)';cl.data=new Date().toLocaleDateString('it-IT');cl.schede.forEach(s=>{s.id=uid();});return {schedeSalvate:st.schedeSalvate.concat([cl])};});this._toast('Programma duplicato');};
+  onDupSalvata=(e)=>{const id=e.currentTarget.dataset.id;this.setState(st=>{const sv=st.schedeSalvate.find(x=>x.id===id);if(!sv)return{};const cl=clone(sv);cl.id=uid();cl.nome=sv.nome+' (copia)';cl.data=new Date().toLocaleDateString('it-IT');cl.schede=cl.schede.map(schedaNuova);delete cl.diario;return {schedeSalvate:st.schedeSalvate.concat([cl])};});this._toast('Programma duplicato');};
   mutCli(path,val){this.setState(st=>{const i=st.clienti.findIndex(c=>c.id===st.clienteId);if(i<0)return{};const arr=st.clienti.slice();const c=clone(arr[i]);setPath(c,path,val);arr[i]=c;return {clienti:arr};});}
   onCli=(e)=>this.mutCli(e.currentTarget.dataset.k,e.target.value);
   onCliSet=(e)=>{const d=e.currentTarget.dataset;this.mutCli(d.k,d.v);};
@@ -5528,11 +5658,11 @@ body{font-family:'Inter',Arial,sans-serif;color:#1c2127;-webkit-print-color-adju
   buildLista(settimana,N){const seen={};const agg={};
     settimana.forEach(d=>{(d.pasti||[]).forEach(m=>{(m.alimenti||[]).forEach(a=>{const key=(a.alimento||'').trim().toLowerCase();if(!key)return;const cat=catOf(a.alimento);agg[cat]=agg[cat]||{};agg[cat][key]=agg[cat][key]||{nome:a.alimento,g:0};agg[cat][key].g+=num(a.grammi)||0;});});});
     const integ=(N.integratori||[]).filter(it=>it.nome);if(integ.length){agg['Integratori']=agg['Integratori']||{};integ.forEach(it=>{const k=it.nome.toLowerCase();agg['Integratori'][k]={nome:it.nome+(it.dose?' '+it.dose+(it.unita||''):''),g:0};});}
-    const order=['Carne','Pesce','Uova','Latticini','Cereali & amidi','Verdura','Frutta','Frutta secca & semi','Grassi & condimenti','Integratori','Altro'];
-    const out=[];order.forEach(cat=>{if(!agg[cat])return;const voci=Object.keys(agg[cat]).map(k=>{const it=agg[cat][k];return it.g>0?it.nome+' — '+r0(it.g*7/1000*10)/10+' kg/sett':it.nome;});out.push({categoria:cat,voci});});
+    const sett=settimana.length?7/settimana.length:1;const qta=(g)=>g<1000?Math.max(5,Math.round(g/5)*5)+' g/sett':String(Math.round(g/100)/10).replace('.',',')+' kg/sett';const order=['Carne','Pesce','Uova','Latticini','Cereali & amidi','Legumi & soia','Verdura','Frutta','Frutta secca & semi','Grassi & condimenti','Integratori','Altro'];
+    const out=[];order.forEach(cat=>{if(!agg[cat])return;const voci=Object.keys(agg[cat]).map(k=>{const it=agg[cat][k];return it.g>0?it.nome+' — '+qta(it.g*sett):it.nome;});out.push({categoria:cat,voci});});
     return out;}
   onCopyPrompt=()=>{const cli=this.activeCli();const C=nutriCalc(cli,this.cliBFnow(cli));const req=(cli.nutri.genMode!=='archetipo')?'Genera l\'intera settimana (lun-dom) con i tipiGiorno ON/OFF indicati, sette giorni diversi tra loro, e per ogni pasto una variante completa nel campo "alternative".':'Genera un GIORNO-TIPO ON (allenamento) e un GIORNO-TIPO OFF (riposo) completi.';const full=NUTRI_SYS+"\n\n"+this.nutriPrompt(cli,C,req);
-    try{navigator.clipboard.writeText(full);this._toast('✓ Prompt copiato negli appunti');}catch(e){this.setState({genPromptCopy:full});this._toast('Prompt pronto qui sotto — copialo manualmente');}};
+    const amano=()=>{this.setState({genPromptCopy:full});this._toast('Prompt pronto qui sotto — copialo manualmente');};try{navigator.clipboard.writeText(full).then(()=>this._toast('✓ Prompt copiato negli appunti'),amano);}catch(e){amano();}};
   async onGenPiano(){const cli=this.activeCli();const C=nutriCalc(cli,this.cliBFnow(cli));
     if(isNaN(C.kcalTarget)){this._toast('Completa peso, altezza ed età per calcolare il target');return;}
     if(!(window.claude&&window.claude.complete)){this._toast('⚠ Generazione AI non disponibile qui — usa "Copia prompt"');return;}
@@ -5560,14 +5690,16 @@ body{font-family:'Inter',Arial,sans-serif;color:#1c2127;-webkit-print-color-adju
       this.setState(st=>{const i=st.clienti.findIndex(c=>c.id===st.clienteId);if(i<0)return{genLoading:false};const arr=st.clienti.slice();const c=clone(arr[i]);c.nutri=c.nutri||makeNutri();if(c.nutri.piano)c.nutri.pianiStorico=(c.nutri.pianiStorico||[]).concat([c.nutri.piano]).slice(-8);c.nutri.piano=piano;arr[i]=c;return{clienti:arr,genLoading:false,nutriDay:0,nutriView:'piano'};},()=>this._toast('✓ Piano alimentare generato'));
     }catch(e){this.setState({genLoading:false,genErr:String((e&&e.message)||e)});}}
   onRestorePiano=(e)=>{const idx=+e.currentTarget.dataset.i;this.setState(st=>{const i=st.clienti.findIndex(c=>c.id===st.clienteId);if(i<0)return{};const arr=st.clienti.slice();const c=clone(arr[i]);const h=c.nutri.pianiStorico||[];const p=h[idx];if(!p)return{};h.splice(idx,1);if(c.nutri.piano)h.push(c.nutri.piano);c.nutri.pianiStorico=h;c.nutri.piano=p;arr[i]=c;return{clienti:arr,nutriDay:0};});};
-  onDelPiano=()=>{if(!confirm('Eliminare il piano alimentare corrente?'))return;this.mutCli('nutri.piano',null);};
+  onDelPiano=()=>{if(!confirm('Eliminare il piano alimentare corrente?'))return;const prima=this.state.clienti;this.mutCli('nutri.piano',null);this._toast('Piano eliminato',()=>this.setState({clienti:prima}));};
   // ---- Piano rapido a template (senza AI) ----
   creaPianoRapido(nuovo,msg,prima){const cli=this.activeCli();if(isNaN(nutriCalc(cli,this.cliBFnow(cli)).kcalTarget)){this._toast('Completa peso, altezza ed età per calcolare il target');return;}
+    const aMano=!nuovo&&!!(cli.nutri&&cli.nutri.piano&&cli.nutri.piano.aMano);
     this.setState(st=>{const i=st.clienti.findIndex(c=>c.id===st.clienteId);if(i<0)return{};const arr=st.clienti.slice();const c=clone(arr[i]);c.nutri=c.nutri||makeNutri();c.nutri.rapido=c.nutri.rapido||{scelte:{}};
       if(prima)prima(c);const C=nutriCalc(c,this.cliBFnow(c));const settimana=this.replicateArche(costruisciPianoRapido(c,C),c.nutri);
-      const old=c.nutri.piano;if(nuovo&&old)c.nutri.pianiStorico=(c.nutri.pianiStorico||[]).concat([old]).slice(-8);
+      const old=c.nutri.piano;if((nuovo||(old&&old.aMano))&&old)c.nutri.pianiStorico=(c.nutri.pianiStorico||[]).concat([old]).slice(-8);
       c.nutri.piano={data:new Date().toLocaleDateString('it-IT'),ora:new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}),mode:'rapido',settimana,listaSpesa:this.buildLista(settimana,c.nutri),note:(old&&old.note)||''};
-      arr[i]=c;return nuovo?{clienti:arr,nutriView:'piano',nutriDay:0}:{clienti:arr};},()=>{if(msg!==false)this._toast(msg||'⚡ Piano rapido creato');});}
+      arr[i]=c;return nuovo?{clienti:arr,nutriView:'piano',nutriDay:0}:{clienti:arr};},()=>{const N=this.activeCli().nutri||makeNutri();const senza=rapMancano(N);if(senza.length)alert('Con le esclusioni di questo atleta non resta nessun alimento per: '+senza.join(', ')+'.\n\nIl piano è stato fatto senza: aggiungi tu gli alimenti adatti.');
+      if(aMano)this._toast('⇄ Fatto. Il piano con le tue correzioni a mano è fra le versioni precedenti');else if(msg!==false)this._toast(msg||'⚡ Piano rapido creato');});}
   onPianoRapido=()=>this.creaPianoRapido(true);
   onRapidoSwap=(e)=>{const slot=e.currentTarget.dataset.slot;const v=e.target.value;if(!slot||!v)return;this.creaPianoRapido(false,'⇄ '+v+' — quantità ricalcolate su tutta la settimana',c=>{c.nutri.rapido.scelte=Object.assign({},c.nutri.rapido.scelte,{[slot]:v});});};
   onSalvaTplNutri=()=>{const N=this.activeCli().nutri||makeNutri();const nome=prompt('Nome del template (es. Dimagrimento uomo 5 pasti):');if(!nome||!nome.trim())return;
@@ -5576,11 +5708,14 @@ body{font-family:'Inter',Arial,sans-serif;color:#1c2127;-webkit-print-color-adju
   onApplicaTplNutri=(e)=>{const t=(this.state.nutriTpls||[]).find(x=>x.id===e.currentTarget.dataset.id);if(!t)return;
     this.creaPianoRapido(true,'✓ Template «'+t.nome+'» applicato: quantità calcolate su questo cliente',c=>{Object.keys(t.dati).forEach(k=>{if(k!=='scelte')c.nutri[k]=t.dati[k];});c.nutri.rapido={scelte:clone(t.dati.scelte||{})};});};
   onDelTplNutri=(e)=>{const id=e.currentTarget.dataset.id;const t=(this.state.nutriTpls||[]).find(x=>x.id===id);if(!t||!confirm('Eliminare il template «'+t.nome+'»?'))return;this.setState(st=>({nutriTpls:(st.nutriTpls||[]).filter(x=>x.id!==id)}));};
-  onPianoFood=(e)=>{const d=e.currentTarget.dataset;this.mutCli('nutri.piano.settimana.'+d.day+'.pasti.'+d.m+'.alimenti.'+d.a+'.'+d.f,e.target.value);};
-  onPianoAddFood=(e)=>{const d=e.currentTarget.dataset;this.setState(st=>{const i=st.clienti.findIndex(c=>c.id===st.clienteId);if(i<0)return{};const arr=st.clienti.slice();const c=clone(arr[i]);c.nutri.piano.settimana[d.day].pasti[d.m].alimenti.push({alimento:'',grammi:'',kcal:'',p:'',c:'',g:''});arr[i]=c;return{clienti:arr};});};
-  onPianoDelFood=(e)=>{const d=e.currentTarget.dataset;this.setState(st=>{const i=st.clienti.findIndex(c=>c.id===st.clienteId);if(i<0)return{};const arr=st.clienti.slice();const c=clone(arr[i]);c.nutri.piano.settimana[d.day].pasti[d.m].alimenti.splice(+d.a,1);arr[i]=c;return{clienti:arr};});};
+  _mutPiano(fn){this.setState(st=>{const i=st.clienti.findIndex(c=>c.id===st.clienteId);if(i<0||!st.clienti[i].nutri||!st.clienti[i].nutri.piano)return{};const arr=st.clienti.slice();const c=clone(arr[i]);const P=c.nutri.piano;fn(P);P.aMano=true;c.nutri.piano=pianoConti(P);c.nutri.piano.listaSpesa=this.buildLista(P.settimana,c.nutri);arr[i]=c;return{clienti:arr};});}
+  onPianoFood=(e)=>{const d=Object.assign({},e.currentTarget.dataset),v=e.target.value;this._mutPiano(P=>{const a=P.settimana[d.day].pasti[d.m].alimenti[d.a];a[d.f]=v;
+    // per gli alimenti che l'app conosce, cambiando i grammi si aggiornano anche calorie e macro
+    if(d.f==='grammi'){const f=Object.keys(RAP_DB).reduce((x,k)=>x||RAP_DB[k].find(y=>y.n===a.alimento),null),g=num(v);if(f&&!isNaN(g))Object.assign(a,{kcal:Math.round((f.p*4+f.c*4+f.g*9)*g/100),p:rapR1(f.p*g/100),c:rapR1(f.c*g/100),g:rapR1(f.g*g/100)});}});};
+  onPianoAddFood=(e)=>{const d=Object.assign({},e.currentTarget.dataset);this._mutPiano(P=>{P.settimana[d.day].pasti[d.m].alimenti.push({alimento:'',grammi:'',kcal:'',p:'',c:'',g:''});});};
+  onPianoDelFood=(e)=>{const d=Object.assign({},e.currentTarget.dataset);this._mutPiano(P=>{P.settimana[d.day].pasti[d.m].alimenti.splice(+d.a,1);});};
   onPrintPiano=()=>{const cli=this.activeCli();if(!cli.nutri||!cli.nutri.piano){this._toast('Nessun piano da stampare');return;}const html=this.buildPianoPrint(cli);const w=window.open('','_blank');if(w){w.document.write(html);w.document.close();setTimeout(()=>{try{w.focus();w.print();}catch(e){}},350);}else{this._toast('Consenti i popup per stampare');}};
-  buildPianoPrint(cli){const P=cli.nutri.piano;const esc=(s)=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  buildPianoPrint(cli){const P=pianoConti(cli.nutri.piano);const spesa=this.buildLista(P.settimana||[],cli.nutri);const esc=(s)=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
     const atleta=cliLabel(cli);const logoUrl=(window.__resources&&window.__resources.icon)||(()=>{try{return new URL('assets/jacopspt-icon.png',location.href).href;}catch(e){return 'assets/jacopspt-icon.png';}})();
     const css="@page{size:A4;margin:12mm 11mm 13mm}*{box-sizing:border-box;margin:0;padding:0}body{font-family:'Inter',Arial,sans-serif;color:#1c2127;font-size:10pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}"
       +".pg{page-break-after:always}.cover{min-height:250mm;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}.cover img{width:70mm;height:70mm;object-fit:contain}.cover h1{font-family:'Barlow Condensed',Arial;font-weight:800;font-size:32pt;color:#1e3a5f;margin-top:12mm;line-height:.95}.cover .s{font-family:'Barlow Condensed';font-weight:700;letter-spacing:.26em;color:#d4a017;font-size:11pt;margin-top:5mm}.cover .r{width:58mm;height:3px;background:#d4a017;margin:8mm 0}.cover .m{font-size:11pt;color:#3a414c}"
@@ -5602,7 +5737,7 @@ body{font-family:'Inter',Arial,sans-serif;color:#1c2127;-webkit-print-color-adju
         d.integrazione.forEach(x=>{body+="<tr><td><b>"+esc(x.nome)+"</b> "+esc(x.dose||'')+"</td><td>"+esc(x.timing||'')+"</td><td class='n'>"+esc(x.kcal)+"</td><td class='n'>"+esc(x.p)+"</td><td class='n'>"+esc(x.c)+"</td><td class='n'>"+esc(x.g)+"</td></tr>";});body+="</table>";}
       const dt=d.totali||{};body+="<table style='margin-top:6px'><tr class='tot'><td><b>TOTALE GIORNATA</b></td><td class='n'>"+esc(dt.kcal)+" kcal</td><td class='n'>P "+esc(dt.proteine)+"</td><td class='n'>C "+esc(dt.carboidrati)+"</td><td class='n'>G "+esc(dt.grassi)+"</td></tr></table>";
       body+="<div class='ftr'>JacopsPT · Piano Alimentare · "+esc(atleta)+"</div></div>";});
-    if(P.listaSpesa&&P.listaSpesa.length){body+="<div class='pg'><h2>Lista della spesa</h2>";P.listaSpesa.forEach(c=>{body+="<div class='meal' style='margin-bottom:2px'>"+esc(c.categoria)+"</div><div style='font-size:9pt;color:#3a414c;margin-bottom:8px'>"+(c.voci||[]).map(esc).join(' · ')+"</div>";});if(P.note)body+="<div style='margin-top:10px;font-size:9pt;color:#3a414c'><b>Note:</b> "+esc(P.note)+"</div>";body+="</div>";}
+    if(spesa.length){body+="<div class='pg'><h2>Lista della spesa</h2>";spesa.forEach(c=>{body+="<div class='meal' style='margin-bottom:2px'>"+esc(c.categoria)+"</div><div style='font-size:9pt;color:#3a414c;margin-bottom:8px'>"+(c.voci||[]).map(esc).join(' · ')+"</div>";});if(P.note)body+="<div style='margin-top:10px;font-size:9pt;color:#3a414c'><b>Note:</b> "+esc(P.note)+"</div>";body+="</div>";}
     {const i=body.lastIndexOf("<div class='ftr'>"),j=body.lastIndexOf("<div class='pg'>");const at=i>j?i:(body.endsWith('</div>')?body.length-6:body.length);body=body.slice(0,at)+this._firmaHtml()+body.slice(at);}
     return "<!DOCTYPE html><html lang='it' translate='no' class='notranslate'><head><meta name='google' content='notranslate'><meta charset='utf-8'><title>Piano Alimentare — "+esc(atleta)+"</title><link href='https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;600;700;800&display=swap' rel='stylesheet'><style>"+css+"</style></head><body>"+body+"</body></html>";}
   onCliSearch=(e)=>this.setState({cliSearch:e.target.value});
@@ -5636,7 +5771,7 @@ body{font-family:'Inter',Arial,sans-serif;color:#1c2127;-webkit-print-color-adju
       else L.push(riga);
       L=L.sort((a,b)=>ciDate(a.data)-ciDate(b.data)).slice(-160);c.checkin=L;
       // il peso dell'ultimo check-in diventa il peso attuale (usato dal piano alimentare)
-      const ult=L[L.length-1];if(ult&&ciNum(ult.peso)!=null){c.antro=Object.assign({},c.antro,{pesoAttuale:String(ult.peso)});}
+      const ult=L[L.length-1];if(ult&&ult.data===riga.data&&ciNum(ult.peso)!=null){c.antro=Object.assign({},c.antro,{pesoAttuale:String(ult.peso)});}
       arr[i]=c;const all=Object.assign({},st.ciDraft||{});delete all[cid];return{clienti:arr,ciDraft:all};},
       ()=>this._toast(msg,()=>this.setState({clienti:prima})));};
   onCiEdit=(e)=>{const id=e.currentTarget.dataset.id;const c=this.activeCli();const r=((c&&c.checkin)||[]).find(x=>x.id===id);if(!r)return;
@@ -6054,7 +6189,7 @@ table{width:100%;border-collapse:collapse;font-size:9px}th{background:#1e3a5f;co
         dRpeCol:x.valido?(x.dRpe>=RIV_SOGLIE.salitaRpe?'#c0392b':(x.dRpe<0?'#27ae60':'#6a7280')):'#9aa0a8',
         tag:b.t,tagStyle:'display:inline-block;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:800;color:'+b.c+';background:'+b.c+'1a'};});
       out.rivEmpty=out.rivRows.length===0;}
-     const attMin=(a)=>{if(attModo(a)==='intervalli'){const n=num(a.intN)||1,l=num(a.intLavT)||0,r=num(a.intRecT)||0;return n*(l+r);}return num(a.tempo)||0;};
+     const attMin=attMinuti;
      let cMin=0,cSess=0;st.schede.forEach(s=>(s.cardio||[]).forEach(cb=>{const ws=cb.settimane||[];if(swv>=0){const w=ws[swv];if(w){const m=(w.attivita||[]).reduce((a,x)=>a+attMin(x),0);if(m>0){cMin+=m;cSess++;}}}
        else if(ws.length){const tot2=ws.reduce((a,w)=>a+((w.attivita||[]).reduce((b,x)=>b+attMin(x),0)),0);const avg=tot2/ws.length;if(avg>0){cMin+=avg;cSess++;}}}));
      out.cardioHas=cMin>0;out.cardioMin=Math.round(cMin)+"'";out.cardioW=Math.min(100,Math.round(cMin/150*100))+'%';
@@ -6270,7 +6405,7 @@ table{width:100%;border-collapse:collapse;font-size:9px}th{background:#1e3a5f;co
     else{out.gruppoChart=null;out.selGroupName='';out.selGroupColor='#1e3a5f';out.selGroupBorder='#e0e3e8';out.selGroupBg='#fff';}
     // cardio volume
     const cardW=Array.from({length:nW},()=>0);
-    st.schede.forEach(s=>(s.cardio||[]).forEach(c=>c.settimane.forEach((stt,w)=>{if(w>=nW)return;(stt.attivita||[]).forEach(a=>{cardW[w]+=num(a.tempo)||0;});})));
+    st.schede.forEach(s=>(s.cardio||[]).forEach(c=>c.settimane.forEach((stt,w)=>{if(w>=nW)return;(stt.attivita||[]).forEach(a=>{cardW[w]+=attMinuti(a);});})));
     out.hasCardioData=cardW.some(v=>v>0);out.noCardio=!out.hasCardioData;
     out.cardioChart=out.hasCardioData?this.chart(cardW.map((v,i)=>({label:'W'+(i+1),val:Math.round(v),color:'#e67e22'})),{h:200}):null;
 
@@ -6673,7 +6808,7 @@ table{width:100%;border-collapse:collapse;font-size:9px}th{background:#1e3a5f;co
       const N=cli.nutri||makeNutri();out.N=N;
       const plicoBF=this.cliBFnow(cli);
       const C=nutriCalc(cli,plicoBF);
-      const nn=(v,suf)=>v==null?'—':(v+(suf||''));
+      const nn=(v,suf)=>(v==null||v==='—'||v==='NaN')?'—':(v+(suf||''));
       out.nu={
         peso:nn(r1(C.peso),' kg'),pesoBase:cli.antro&&cli.antro.pesoAttuale?cli.antro.pesoAttuale+' kg':'—',
         bf:nn(r1(C.bf),' %'),bfSrc:(N.bf!==''&&!isNaN(num(N.bf)))?'override':(plicoBF!=null?'da plicometria':'—'),
@@ -6754,7 +6889,7 @@ table{width:100%;border-collapse:collapse;font-size:9px}th{background:#1e3a5f;co
           return {mi,day:di,nome:m.nome,orario:m.orario,alimenti:al,alt:(m.alternative||[]).join(' · '),totK:r0(k),totP:r0(p),totC:r0(c),totG:r0(g)};});
         const integ=(d.integrazione||[]).map(x=>{dK+=num(x.kcal)||0;dP+=num(x.p)||0;dC+=num(x.c)||0;dG+=num(x.g)||0;return {nome:x.nome,dose:x.dose,timing:x.timing,kcal:x.kcal,p:x.p,c:x.c,g:x.g};});
         out.nDay={giorno:d.giorno,on,tag:on?'ALLENAMENTO':'RIPOSO',tagStyle:'font-size:11px;font-weight:800;padding:3px 11px;border-radius:11px;color:#fff;background:'+(on?'#27ae60':'#9aa0a8'),pasti,integ,hasInteg:integ.length>0,dK:r0(dK),dP:r0(dP),dC:r0(dC),dG:r0(dG)};
-        out.nSpesa=P.listaSpesa||[];out.nPianoNote=P.note||'';
+        out.nSpesa=this.buildLista(P.settimana,N);out.nPianoNote=P.note||'';
       }else{out.nDayTabs=[];out.nSpesa=[];}
       out.nVersioni=(N.pianiStorico||[]).slice().reverse().map((p,ri)=>({i:(N.pianiStorico.length-1-ri),label:(p.data||'')+(p.ora?' '+p.ora:'')}));
       out.nHasVersioni=(N.pianiStorico||[]).length>0;
