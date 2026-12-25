@@ -438,7 +438,7 @@ html.jpt-dark img,html.jpt-dark video,html.jpt-dark iframe,html.jpt-dark canvas{
       <div>
         <div style="font-family:'Barlow Condensed';font-weight:800;font-size:23px;letter-spacing:.01em;line-height:.95"><span style="color:#1e3a5f">JACOPS</span><span style="color:#d4a017">PT</span></div>
         <div style="font-size:9.5px;font-weight:800;letter-spacing:.2em;color:#6a8a7a;margin-top:2px">OVER 40 FITNESS</div>
-        <div title="Versione dell'app: se non vedi questa data stai usando una copia vecchia" style="font-size:9px;font-weight:700;color:#9aa0a8;margin-top:2px">versione 20 dic 2026</div>
+        <div title="Versione dell'app: se non vedi questa data stai usando una copia vecchia" style="font-size:9px;font-weight:700;color:#9aa0a8;margin-top:2px">versione 25 dic 2026</div>
       </div>
     </div>
     <div style="flex:1"></div>
@@ -446,6 +446,7 @@ html.jpt-dark img,html.jpt-dark video,html.jpt-dark iframe,html.jpt-dark canvas{
       <span id="__saveIndic" style="font-size:11.5px;font-weight:800;color:#1e8e5a;letter-spacing:.01em;white-space:nowrap;margin-right:2px">✓ Salvato</span>
       <button sc-camel-on-click="{{ onTheme }}" title="Passa da chiaro a scuro" style="background:#fff;border:1px solid #d9dde3;color:#3a414c;border-radius:9px;padding:8px 12px;font-weight:700;font-size:12.5px;cursor:pointer">{{ themeLabel }}</button>
       <button sc-camel-on-click="{{ onInstall }}" style="background:#fff;border:1px solid #d9dde3;color:#3a414c;border-radius:9px;padding:8px 12px;font-weight:700;font-size:12.5px;cursor:pointer">⤓ Installa</button>
+      <button sc-camel-on-click="{{ onBk }}" data-a="apri" title="{{ bkTip }}" style="{{ bkStile }}">{{ bkEtichetta }}</button>
       <button sc-camel-on-click="{{ onExport }}" style="background:#fff;border:1px solid #d9dde3;color:#3a414c;border-radius:9px;padding:8px 12px;font-weight:700;font-size:12.5px;cursor:pointer">⬇ Export</button>
       <label style="background:#1e3a5f;border:1px solid #1e3a5f;color:#fff;border-radius:9px;padding:8px 13px;font-weight:800;font-size:12.5px;cursor:pointer;box-shadow:0 1px 3px rgba(30,58,95,.25)">⬆ Import (ripristina backup)<input type="file" accept="application/json" sc-camel-on-change="{{ onImport }}" style="display:none"></label>
     </div>
@@ -2814,6 +2815,23 @@ Distensioni Smith" style="flex:1;min-width:200px;min-height:62px;resize:vertical
   </div>
   </sc-if>
 
+  <!-- ============ MODAL: BACKUP ONLINE ============ -->
+  <sc-if value="{{ bkAperta }}" hint-placeholder-val="{{ false }}">
+  <div style="position:fixed;inset:0;z-index:110;background:rgba(20,30,45,.45);display:flex;align-items:center;justify-content:center;padding:20px">
+    <div data-bk="1" style="width:100%;max-width:560px;max-height:90vh;overflow-y:auto;background:#fff;border-radius:14px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.3)">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><div style="flex:1;font-family:'Barlow Condensed';font-weight:800;font-size:20px;color:#1e3a5f;letter-spacing:.02em">☁️ BACKUP ONLINE</div><button sc-camel-on-click="{{ onBk }}" data-a="chiudi" aria-label="Chiudi" title="Chiudi" style="width:30px;height:30px;background:#fff;border:1px solid #d9dde3;color:#6a7280;border-radius:8px;font-size:16px;line-height:1;cursor:pointer;font-weight:700">✕</button></div>
+      <sc-if value="{{ bkMCasaOff }}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;color:#3a414c;line-height:1.55;margin-bottom:12px">Una copia dei tuoi dati (clienti, schede, piani, diario, foto) si salva da sola online mentre lavori. Se il computer si rompe, la riprendi da un altro in pochi minuti.</div><div style="font-size:13px;color:#3a414c;line-height:1.55;margin-bottom:12px">🔒 I dati vengono <b>cifrati qui sul computer</b> con una password che scegli tu: online nessuno può leggerli. Finiscono nel tuo archivio Upstash (Stati Uniti).</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px"><button sc-camel-on-click="{{ onBk }}" data-a="vai" data-id="attiva" style="background:#1e8e5a;border:1px solid #1e8e5a;color:#fff;font-weight:800;border-radius:9px;padding:10px 14px;font-size:13px;cursor:pointer">☁️ Attiva il backup online</button><button sc-camel-on-click="{{ onBk }}" data-a="vai" data-id="ripristina" style="background:#fff;border:1px solid #d9dde3;color:#3a414c;font-weight:700;border-radius:9px;padding:10px 14px;font-size:13px;cursor:pointer">Ripristina da un backup online</button></div></sc-if>
+      <sc-if value="{{ bkMCasaOn }}" hint-placeholder-val="{{ false }}"><div style="{{ bkBoxStile }}"><div style="font-size:14px;font-weight:800">{{ bkTitolo }}</div><div style="font-size:12.5px;margin-top:3px;line-height:1.5">{{ bkSotto }}</div></div><sc-if value="{{ bkAppena }}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;color:#3a414c;line-height:1.55;margin-bottom:12px">📄 <b>Ultima cosa:</b> scarica il foglio di recupero, stampalo e scrivici la password a mano. Ti serve se il computer si rompe.</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px"><button sc-camel-on-click="{{ onBk }}" data-a="foglio"  style="background:#1e8e5a;border:1px solid #1e8e5a;color:#fff;font-weight:800;border-radius:9px;padding:10px 14px;font-size:13px;cursor:pointer">📄 Scarica il foglio di recupero</button></div><div style="height:12px"></div></sc-if><sc-if value="{{ bkConf }}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;color:#3a414c;line-height:1.55;margin-bottom:12px">Su questo sito c’è un backup più recente, fatto da un altro computer: <b>{{ bkConfTxt }}</b>. Scegli quali dati tenere: finché non scegli, qui il backup automatico resta fermo.</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px"><button sc-camel-on-click="{{ onBk }}" data-a="ripristina" data-id="{{ bkConfId }}" style="background:#1e3a5f;border:1px solid #1e3a5f;color:#fff;border-radius:9px;padding:10px 14px;font-weight:800;font-size:13px;cursor:pointer">Prendi quelli dell’altro computer</button><button sc-camel-on-click="{{ onBk }}" data-a="tieni"  style="background:#fff;border:1px solid #d9dde3;color:#3a414c;font-weight:700;border-radius:9px;padding:10px 14px;font-size:13px;cursor:pointer">Tieni quelli di questo computer</button></div><div style="height:12px"></div></sc-if><sc-if value="{{ bkConLista }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:6px;max-height:300px;overflow-y:auto;margin-bottom:12px"><sc-for list="{{ bkLista }}" as="v" hint-placeholder-count="0"><div style="display:flex;align-items:center;gap:10px;border:1px solid #e6e9ee;border-radius:9px;padding:9px 12px"><div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:800;color:#1c2127">{{ v.quando }}</div><div style="font-size:11.5px;color:#6a7280">{{ v.dettagli }}</div></div><button sc-camel-on-click="{{ onBk }}" data-a="ripristina" data-id="{{ v.id }}" style="background:#fff;border:1px solid #1e3a5f;color:#1e3a5f;border-radius:8px;padding:7px 11px;font-weight:800;font-size:12px;cursor:pointer">Ripristina</button></div></sc-for></div></sc-if><sc-if value="{{ bkSenzaLista }}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px"><button sc-camel-on-click="{{ onBk }}" data-a="ora"  style="background:#1e3a5f;border:1px solid #1e3a5f;color:#fff;font-weight:800;border-radius:9px;padding:10px 14px;font-size:13px;cursor:pointer">Fai un backup adesso</button><button sc-camel-on-click="{{ onBk }}" data-a="versioni"  style="background:#fff;border:1px solid #d9dde3;color:#3a414c;font-weight:700;border-radius:9px;padding:10px 14px;font-size:13px;cursor:pointer">Vedi i backup salvati</button><sc-if value="{{ bkNonAppena }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ onBk }}" data-a="foglio"  style="background:#fff;border:1px solid #d9dde3;color:#3a414c;font-weight:700;border-radius:9px;padding:10px 14px;font-size:13px;cursor:pointer">📄 Foglio di recupero</button></sc-if><button sc-camel-on-click="{{ onBk }}" data-a="vai" data-id="password" style="background:#fff;border:1px solid #d9dde3;color:#3a414c;font-weight:700;border-radius:9px;padding:10px 14px;font-size:13px;cursor:pointer">Cambia password</button></div></sc-if></sc-if>
+      <sc-if value="{{ bkMAttiva }}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;color:#3a414c;line-height:1.55;margin-bottom:12px">Scegli una password di almeno 10 caratteri. Va bene una frase facile da ricordare per te.</div><label style="display:block;font-size:11.5px;font-weight:700;color:#6a7280;margin-bottom:10px">Password del backup<input id="bk_p1" type="password" autocomplete="off" spellcheck="false"  style="display:block;width:100%;margin-top:4px;background:#fff;border:1px solid #d9dde3;border-radius:8px;padding:10px;font-size:14px;font-weight:600;color:#1c2127"></label><label style="display:block;font-size:11.5px;font-weight:700;color:#6a7280;margin-bottom:10px">Ripeti la password<input id="bk_p2" type="password" autocomplete="off" spellcheck="false"  style="display:block;width:100%;margin-top:4px;background:#fff;border:1px solid #d9dde3;border-radius:8px;padding:10px;font-size:14px;font-weight:600;color:#1c2127"></label><label style="display:block;font-size:11.5px;font-weight:700;color:#6a7280;margin-bottom:10px">Indirizzo del tuo sito<input id="bk_url" type="text" autocomplete="off" spellcheck="false" placeholder="{{ bkSito }}" style="display:block;width:100%;margin-top:4px;background:#fff;border:1px solid #d9dde3;border-radius:8px;padding:10px;font-size:14px;font-weight:600;color:#1c2127"></label><div style="font-size:13px;color:#3a414c;line-height:1.55;margin-bottom:12px">⚠️ <b>Scrivila su un foglio.</b> Se la perdi e il computer si rompe, il backup non si apre più: nessuno può recuperarla.</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px"><button sc-camel-on-click="{{ onBk }}" data-a="attiva"  style="background:#1e8e5a;border:1px solid #1e8e5a;color:#fff;font-weight:800;border-radius:9px;padding:10px 14px;font-size:13px;cursor:pointer">☁️ Attiva</button><button sc-camel-on-click="{{ onBk }}" data-a="indietro"  style="background:#fff;border:1px solid #d9dde3;color:#3a414c;font-weight:700;border-radius:9px;padding:10px 14px;font-size:13px;cursor:pointer">Indietro</button></div></sc-if>
+      <sc-if value="{{ bkMPassword }}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;color:#3a414c;line-height:1.55;margin-bottom:12px">La nuova password vale da subito, anche per i backup già fatti. Poi aggiorna il foglio di recupero.</div><label style="display:block;font-size:11.5px;font-weight:700;color:#6a7280;margin-bottom:10px">Nuova password<input id="bk_p1" type="password" autocomplete="off" spellcheck="false"  style="display:block;width:100%;margin-top:4px;background:#fff;border:1px solid #d9dde3;border-radius:8px;padding:10px;font-size:14px;font-weight:600;color:#1c2127"></label><label style="display:block;font-size:11.5px;font-weight:700;color:#6a7280;margin-bottom:10px">Ripeti la nuova password<input id="bk_p2" type="password" autocomplete="off" spellcheck="false"  style="display:block;width:100%;margin-top:4px;background:#fff;border:1px solid #d9dde3;border-radius:8px;padding:10px;font-size:14px;font-weight:600;color:#1c2127"></label><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px"><button sc-camel-on-click="{{ onBk }}" data-a="password"  style="background:#1e3a5f;border:1px solid #1e3a5f;color:#fff;font-weight:800;border-radius:9px;padding:10px 14px;font-size:13px;cursor:pointer">Cambia password</button><button sc-camel-on-click="{{ onBk }}" data-a="indietro"  style="background:#fff;border:1px solid #d9dde3;color:#3a414c;font-weight:700;border-radius:9px;padding:10px 14px;font-size:13px;cursor:pointer">Indietro</button></div></sc-if>
+      <sc-if value="{{ bkMRipristina }}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;color:#3a414c;line-height:1.55;margin-bottom:12px">Scrivi la password che avevi scelto quando hai attivato il backup. La trovi sul foglio di recupero.</div><label style="display:block;font-size:11.5px;font-weight:700;color:#6a7280;margin-bottom:10px">Password del backup<input id="bk_p1" type="password" autocomplete="off" spellcheck="false"  style="display:block;width:100%;margin-top:4px;background:#fff;border:1px solid #d9dde3;border-radius:8px;padding:10px;font-size:14px;font-weight:600;color:#1c2127"></label><label style="display:block;font-size:11.5px;font-weight:700;color:#6a7280;margin-bottom:10px">Indirizzo del tuo sito<input id="bk_url" type="text" autocomplete="off" spellcheck="false" placeholder="{{ bkSito }}" style="display:block;width:100%;margin-top:4px;background:#fff;border:1px solid #d9dde3;border-radius:8px;padding:10px;font-size:14px;font-weight:600;color:#1c2127"></label><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px"><button sc-camel-on-click="{{ onBk }}" data-a="cerca"  style="background:#1e3a5f;border:1px solid #1e3a5f;color:#fff;font-weight:800;border-radius:9px;padding:10px 14px;font-size:13px;cursor:pointer">Cerca i miei backup</button><button sc-camel-on-click="{{ onBk }}" data-a="indietro"  style="background:#fff;border:1px solid #d9dde3;color:#3a414c;font-weight:700;border-radius:9px;padding:10px 14px;font-size:13px;cursor:pointer">Indietro</button></div></sc-if>
+      <sc-if value="{{ bkMScegli }}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;color:#3a414c;line-height:1.55;margin-bottom:12px">Ecco i tuoi backup, dal più recente. Di solito va bene il primo.</div><div style="display:flex;flex-direction:column;gap:6px;max-height:300px;overflow-y:auto;margin-bottom:12px"><sc-for list="{{ bkLista }}" as="v" hint-placeholder-count="0"><div style="display:flex;align-items:center;gap:10px;border:1px solid #e6e9ee;border-radius:9px;padding:9px 12px"><div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:800;color:#1c2127">{{ v.quando }}</div><div style="font-size:11.5px;color:#6a7280">{{ v.dettagli }}</div></div><button sc-camel-on-click="{{ onBk }}" data-a="ripristina" data-id="{{ v.id }}" style="background:#fff;border:1px solid #1e3a5f;color:#1e3a5f;border-radius:8px;padding:7px 11px;font-weight:800;font-size:12px;cursor:pointer">Ripristina</button></div></sc-for></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px"><button sc-camel-on-click="{{ onBk }}" data-a="indietro"  style="background:#fff;border:1px solid #d9dde3;color:#3a414c;font-weight:700;border-radius:9px;padding:10px 14px;font-size:13px;cursor:pointer">Indietro</button></div></sc-if>
+      <sc-if value="{{ bkAttesa }}" hint-placeholder-val="{{ false }}"><div style="margin-top:12px;font-size:13px;font-weight:700;color:#9a6a08">⟳ Un momento…</div></sc-if>
+      <sc-if value="{{ bkErrore }}" hint-placeholder-val="{{ false }}"><div style="margin-top:12px;background:#fdecea;border:1px solid #e6a59d;color:#a93226;border-radius:9px;padding:10px 12px;font-size:12.5px;font-weight:700">{{ bkErrTxt }}</div></sc-if>
+    </div>
+  </div>
+  </sc-if>
+
   <!-- ============ MODAL: SALVA MODELLO SPLIT ============ -->
   <!-- ============ MODAL: GENERA SETTIMANE ============ -->
   <sc-if value="{{ gsOpen }}" hint-placeholder-val="{{ false }}">
@@ -3688,6 +3706,7 @@ function jptApplica(p,def){
       if(typeof p.trackOpen==='boolean')m.trackOpen=p.trackOpen;
       if(typeof p.coachWa==='string')m.coachWa=p.coachWa;
       if(p.online&&typeof p.online==='object')m.online={url:String(p.online.url||''),chiave:String(p.online.chiave||'')};
+      if(p.benvFrase&&typeof p.benvFrase==='object')m.benvFrase=p.benvFrase;if(typeof p.benvPtr==='number')m.benvPtr=p.benvPtr;
       if(p.progInviato&&typeof p.progInviato==='object')m.progInviato=p.progInviato;
       m.progInArchivio=!!p.progInArchivio;
       if(p.trackScope==='tutte'||p.trackScope==='seduta')m.trackScope=p.trackScope;
@@ -3714,6 +3733,42 @@ function jptApplica(p,def){
   return m;
 }
 
+// ---- backup online cifrato -------------------------------------------------
+// I dati si cifrano QUI, prima di partire: al sito arrivano solo dati illeggibili.
+// Una chiave casuale (dek) cifra i backup; la password del coach protegge la chiave.
+// Così cambiare password non obbliga a rimandare tutto, e da un computer nuovo
+// bastano l'indirizzo del sito e la password.
+const BK_CFG='jpt_backup', BK_SITO='https://training-app-delta-peach.vercel.app', BK_ITER=600000, BK_MAXFOTO=3000000;
+// cose dell'interfaccia: non contano come "dati cambiati"
+const BK_INTERFACCIA=['_seq','builder','tab','activeId','clienteId','settimana','volMode','volView','volChart','volHide','selGroup','cmpSel','cmpGroup','nutriDay','nutriView','testTab','schedaWeek','bulkGroup','saveName','splitName','mxForm','mxFilter','rm1Sel','trackOpen','trackScope','theme'];
+function bkB64(buf){const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s);}
+function bkDaB64(s){const b=atob(s);const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;}
+function bkUrlB64(buf){return bkB64(buf).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+function bkRnd(n){const u=new Uint8Array(n);crypto.getRandomValues(u);return u;}
+const bkTxt=(s)=>new TextEncoder().encode(s);
+async function bkGzip(u,giu){const st=new Blob([u]).stream().pipeThrough(giu?new DecompressionStream('gzip'):new CompressionStream('gzip'));return new Uint8Array(await new Response(st).arrayBuffer());}
+async function bkSha(u){return new Uint8Array(await crypto.subtle.digest('SHA-256',u));}
+// aad: lega il testo cifrato al suo nome, così due backup non si possono scambiare di posto
+async function bkCifra(chiave,dati,aad){const iv=bkRnd(12);const k=await crypto.subtle.importKey('raw',chiave,'AES-GCM',false,['encrypt']);const c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:bkTxt(aad)},k,dati));const o=new Uint8Array(12+c.length);o.set(iv);o.set(c,12);return bkB64(o);}
+async function bkApri(chiave,b64,aad){const u=bkDaB64(b64);const k=await crypto.subtle.importKey('raw',chiave,'AES-GCM',false,['decrypt']);return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.subarray(0,12),additionalData:bkTxt(aad)},k,u.subarray(12)));}
+// dalla password escono due cose separate: la chiave che apre (resta qui) e la prova per il sito
+async function bkDaPassword(pw,salt,iter){const k=await crypto.subtle.importKey('raw',bkTxt(String(pw).normalize('NFC').trim()),'PBKDF2',false,['deriveBits']);const b=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:bkDaB64(salt),iterations:iter},k,512));return {kek:b.slice(0,32),prova:bkB64(b.slice(32))};}
+async function bkKid(dek){return bkUrlB64(await bkSha(new Uint8Array([...dek,...bkTxt('kid')]))).slice(0,22);}
+async function bkBusta(pw,dek){const salt=bkB64(bkRnd(16));const d=await bkDaPassword(pw,salt,BK_ITER);return {salt,iter:BK_ITER,dek:await bkCifra(d.kek,dek,'dek'),kid:await bkKid(dek),prova:d.prova};}
+async function bkNomeFoto(dek,buf){const k=await crypto.subtle.importKey('raw',await bkSha(new Uint8Array([...dek,...bkTxt('foto')])),{name:'HMAC',hash:'SHA-256'},false,['sign']);return bkUrlB64(await crypto.subtle.sign('HMAC',k,await bkSha(buf))).slice(0,22);}
+function idbChiavi(){return idbO().then(db=>new Promise((res,rej)=>{const q=db.transaction('media').objectStore('media').getAllKeys();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>rej(q.error);}));}
+function bkPulisci(d){const o=Object.assign({},d);BK_INTERFACCIA.forEach(k=>{delete o[k];});return o;}
+// app appena aperta: c'è già una scheda con un esercizio senza nome, che non è un dato (looksBlank la conta)
+function bkVuota(d){const pieno=(k)=>Array.isArray(d[k])&&d[k].length;return !d||typeof d!=='object'||!(pieno('schedeSalvate')||pieno('cartella')||pieno('splitModels')||pieno('nutriTpls')||(d.clienti||[]).some(c=>c&&c.anag&&(c.anag.nome||c.anag.cognome))||(d.schede||[]).some(x=>(x&&x.esercizi||[]).some(e=>e&&e.nome)));}
+function bkConta(d){return {cli:(d.clienti||[]).filter(c=>c&&c.anag&&(c.anag.nome||c.anag.cognome)).length,sch:(d.schedeSalvate||[]).length};}
+function bkQuando(ts){if(!ts)return '';const d=new Date(ts);const h=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');return d.toDateString()===new Date().toDateString()?('oggi alle '+h):(d.toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'})+' alle '+h);}
+function bkComputer(){const u=navigator.userAgent;const s=/Windows/.test(u)?'Windows':/Android/.test(u)?'Android':/iPhone|iPad/.test(u)?'iPhone/iPad':/Mac/.test(u)?'Mac':'Computer';return s+' · '+(/Edg\//.test(u)?'Edge':/Firefox/.test(u)?'Firefox':/Chrome/.test(u)?'Chrome':/Safari/.test(u)?'Safari':'browser');}
+const BK_ERR={'password':'Password sbagliata. Controlla maiuscole e spazi e riprova.','troppi-tentativi':'Troppi tentativi sbagliati: riprova tra un\'ora.','chiave':'Il sito non riconosce questo computer. Se è un computer nuovo usa «Ripristina da un backup online».','non-attivo':'Su questo sito non c\'è ancora nessun backup.','archivio-mancante':'L\'archivio online non è attivo su Vercel.','esiste':'Su questo sito c\'è già un backup: usa «Ripristina da un backup online» con la tua password.','spazio':'Lo spazio online per le foto è pieno.','altra-chiave':'Il backup online è stato creato con un\'altra password: usa «Ripristina da un backup online».','dati':'Il backup è troppo grande o non valido.'};
+function bkErr(e){if(!e)return '';if(BK_ERR[e.message])return BK_ERR[e.message];if(e.stato===404||e.stato===405)return 'Il sito non ha ancora il servizio di backup: va aggiornato.';if(e.stato)return 'Il sito ha risposto con un errore ('+e.message+').';if(e.name==='OperationError')return 'Il backup non si apre: password sbagliata o dati rovinati.';if(e.name==='TypeError')return 'Nessuna connessione con il sito. Controlla internet e riprova.';return 'Non riuscito ('+e.message+').';}
+
+// campi dello stato che non si salvano (vedi persist): se cambiano solo questi non c'è niente di nuovo
+const TRANSITORI=['cardioProgEditor','pdc','saveModal','progEditor','pd','panel','saveSel','saveClienteId','dbDraft','storageOK','picker','pickerPos','bulkText','splitModal','cliSearch','bulkSerie','gw','cf','progFilter','_pt','genLoading','genErr','genProgress','promptOpen','genPromptCopy','monitPaste','monitPrev','qd','ciPaste','ciPasteOpen','respPaste','vidPlay','tplOpen','tplDismissId','arriviOnline','onlineInfo','exQ','tplNome','saveMode','gs','as','bk'];
+
 class Component extends DCLogic {
   state=(()=>{
     const def=jptStatoVuoto();
@@ -3731,7 +3786,7 @@ class Component extends DCLogic {
       if(d&&typeof d==="object"){
         const suo=d._seq||0, mio=(this.state&&this.state._seq)||0;
         if(looksBlank(this.state)||suo>mio){
-          this._seq=suo;
+          this._seq=suo;this._daArchivio=true;
           this.setState(Object.assign(jptApplica(d,jptStatoVuoto()),{theme:this.state.theme}),()=>{this._dirty=false;this._avvisaSalvataggio(true);});
           return;
         }
@@ -3742,8 +3797,11 @@ class Component extends DCLogic {
     }).catch(()=>{this._dbPronto=true;});
   }
   componentDidMount(){
+    this._visto=this.state;
     this._caricaDaDb();
     // carichi online: primo controllo poco dopo l'avvio, poi ogni 5 minuti
+    setTimeout(()=>this._bkAvvia(),6000);
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')this._aggiornaSeVecchia();});
     setTimeout(()=>this.controllaOnline(true),2500);this._onTimer=setInterval(()=>this.controllaOnline(true),300000);
     // chi scrive solo le cifre (15081980) se le ritrova formattate uscendo dal campo
     document.addEventListener('focusout',ev=>{
@@ -3762,18 +3820,19 @@ class Component extends DCLogic {
     try{const R=window.__resources||{};if(R.silhouetteUomo)document.querySelectorAll('img[data-body-img]').forEach(im=>{im.src=R.silhouetteUomo;});if(R.silhouetteDonna)document.querySelectorAll('img[data-body-img-f]').forEach(im=>{im.src=R.silhouetteDonna;});}catch(e){}
     this._flush=()=>{this.persist();};
     window.addEventListener('beforeunload',this._flush);window.addEventListener('pagehide',this._flush);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')this._flush();});}
-  persist(){try{const{cardioProgEditor,pdc,saveModal,progEditor,pd,panel,saveSel,saveClienteId,dbDraft,storageOK,picker,pickerPos,bulkText,splitModal,cliSearch,bulkSerie,gw,cf,progFilter,_pt,genLoading,genErr,genProgress,promptOpen,genPromptCopy,monitPaste,monitPrev,qd,ciPaste,ciPasteOpen,respPaste,vidPlay,tplOpen,tplDismissId,arriviOnline,onlineInfo,exQ,tplNome,saveMode,gs,as,...rest}=this.state;
+  persist(){try{const rest=Object.assign({},this.state);TRANSITORI.forEach(k=>{delete rest[k];});
     // Guardia multi-finestra: non sovrascrivere dati salvati da un'istanza più recente
-    let curSeq=0;try{const ex=JSON.parse(localStorage.getItem('jpt_dc_v1'));curSeq=(ex&&ex._seq)||0;}catch(e){}
+    let curSeq=0;try{const ex=JSON.parse(localStorage.getItem('jpt_dc_v1'));curSeq=Math.max((ex&&ex._seq)||0,Number(localStorage.getItem('jpt_seq'))||0);}catch(e){}
     if(curSeq>(this._seq||0)&&!this._dirty)return false;
-    this._seq=Math.max(curSeq,this._seq||0)+1;this._dirty=false;rest._seq=this._seq;
+    this._seq=Math.max(curSeq,this._seq||0)+1;const nuovi=this._dirty;this._dirty=false;rest._seq=this._seq;
+    try{localStorage.setItem('jpt_seq',String(this._seq));}catch(e){}   // il numero resta anche quando la copia veloce non ci sta
     const json=JSON.stringify(rest);
     this._ultimoJson=json;
     // 1) archivio principale: IndexedDB, dove lo spazio non manca
     let suDb=false;
     try{
       jptDbScrivi(JPT_CHIAVE,rest).then(()=>{
-        this._spazioPieno=0;this._dbKo=false;
+        this._spazioPieno=0;this._dbKo=false;if(nuovi)this._bkTocca();
       }).catch(err=>{
         this._dbKo=true;this._avvisaSalvataggio(false);
       });
@@ -3803,7 +3862,7 @@ class Component extends DCLogic {
     else{el.textContent='⚠ Non salvato — usa ⬇ Export';el.style.color='#c0392b';}
     el.style.opacity='1';
   }
-  componentDidUpdate(){if(this._dbPronto===false)return;this._syncVid();this._dirty=true;clearTimeout(this._sv);const el=document.getElementById('__saveIndic');if(el){el.textContent='⟳ Salvataggio…';el.style.color='#9a6a08';el.style.opacity='1';}this._sv=setTimeout(()=>{const okSave=this.persist();const e2=document.getElementById('__saveIndic');if(e2){if(okSave){const t=new Date();e2.textContent='✓ Salvato '+('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2);e2.style.color='#1e8e5a';}else{e2.textContent=this._spazioPieno?('⚠ Memoria del browser piena ('+this._spazioPieno+' KB) — usa ⬇ Export'):'⚠ Non salvato — usa Export';e2.style.color='#c0392b';}e2.style.opacity='1';}},600);}
+  componentDidUpdate(){if(this._dbPronto===false)return;this._syncVid();if(!this._datiCambiati())return;this._dirty=true;clearTimeout(this._sv);const el=document.getElementById('__saveIndic');if(el){el.textContent='⟳ Salvataggio…';el.style.color='#9a6a08';el.style.opacity='1';}this._sv=setTimeout(()=>{const okSave=this.persist();const e2=document.getElementById('__saveIndic');if(e2){if(okSave){const t=new Date();e2.textContent='✓ Salvato '+('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2);e2.style.color='#1e8e5a';}else{e2.textContent=this._spazioPieno?('⚠ Memoria del browser piena ('+this._spazioPieno+' KB) — usa ⬇ Export'):'⚠ Non salvato — usa Export';e2.style.color='#c0392b';}e2.style.opacity='1';}},600);}
 
   active(){return this.state.schede.find(s=>s.id===this.state.activeId)||this.state.schede[0];}
   mutA(fn){this.setState(st=>({schede:st.schede.map(s=>s.id!==st.activeId?fn(clone(s)):s).map(s=>s)}));}
@@ -4378,6 +4437,200 @@ class Component extends DCLogic {
     if(d.benvFrase&&typeof d.benvFrase==='object')upd.benvFrase=d.benvFrase;if(d.segnal&&typeof d.segnal==='object')upd.segnal=d.segnal;if(Array.isArray(d.nutriTpls))upd.nutriTpls=d.nutriTpls.filter(t=>t&&t.id&&t.dati&&typeof t.dati==='object');if(d.regolaGen&&typeof d.regolaGen==='object')upd.regolaGen=Object.assign({},REGOLA_GEN,d.regolaGen);if(d.checks&&typeof d.checks==='object')upd.checks=d.checks;if(Array.isArray(d.splitModels))upd.splitModels=d.splitModels.filter(md=>md&&Array.isArray(md.sessioni));if(d.genDefaults&&typeof d.genDefaults==='object')upd.genDefaults=Object.assign({accPct:'10'},d.genDefaults);if(typeof d.benvPtr==='number')upd.benvPtr=d.benvPtr;if(d.online&&typeof d.online==='object'&&d.online.chiave)upd.online={url:String(d.online.url||''),chiave:String(d.online.chiave||'')};if(Array.isArray(d.tgCoda))upd.tgCoda=d.tgCoda.filter(x=>x&&x.id&&Array.isArray(x.voci));if(d.tgInfo&&typeof d.tgInfo==='object')upd.tgInfo={attivo:!!d.tgInfo.attivo,ultimo:Number(d.tgInfo.ultimo)||0,bot:String(d.tgInfo.bot||''),collegato:!!d.tgInfo.collegato};
     this.setState(upd,()=>{try{this._verificaSalvataggio();}catch(e2){}});this._toast('✓ Ripristinato: '+nCli+' atleti · '+nProg+' progressioni · '+nSalv+' schede salvate');e.target.value='';}catch(err){alert('File non valido o danneggiato. Scegli un file jacopspt_….json esportato dall\'app.');e.target.value='';}};r.readAsText(f);};
 
+  // ---- backup online cifrato ----
+  _bkUi(p){this.setState(st=>({bk:Object.assign({},st.bk,p)}));}
+  _bkLeggiCfg(){return jptDbLeggi(BK_CFG);}
+  async _bkPost(dati,url){
+    const r=await fetch((url||this._onUrl()||BK_SITO)+'/api/backup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(dati)});
+    let j={};try{j=await r.json();}catch(e){}
+    if(!r.ok||!j.ok){const e=new Error(j.errore||('HTTP '+r.status));e.stato=r.status;e.dati=j;throw e;}
+    return j;}
+  // un giro alla volta, anche con più finestre aperte
+  async _bkSolo(fn){
+    if(navigator.locks)return navigator.locks.request('jpt_backup',fn);
+    while(this._bkOcc)await this._bkOcc.catch(()=>{});
+    const p=fn();this._bkOcc=p;try{return await p;}finally{this._bkOcc=null;}}
+  _bkAvvia(){
+    if(!(window.crypto&&crypto.subtle&&window.CompressionStream&&window.indexedDB)){this._bkUi({stato:'no',info:'Questo browser non può fare il backup online: apri l\'app con Chrome aggiornato.'});return;}
+    this._bkGiro(true);
+    setInterval(()=>this._bkGiro(),600000);
+    window.addEventListener('online',()=>this._bkGiro());
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&this._bkT)this._bkGiro();});
+  }
+  // chiamata a ogni salvataggio: il backup parte dopo un minuto, non a ogni tasto
+  _bkTocca(){if(this._bkT)return;const attesa=Math.max(60000,180000-(Date.now()-(this._bkUltimo||0)));this._bkT=setTimeout(()=>this._bkGiro(),attesa);}
+  async _bkGiro(verifica,forza){
+    clearTimeout(this._bkT);this._bkT=null;
+    try{return await this._bkSolo(async()=>{
+      const cfg=await this._bkLeggiCfg();
+      if(!cfg){this._bkUi({stato:'spento'});return false;}
+      this._bkUltimo=Date.now();
+      try{return await this._bkFai(cfg,verifica,forza);}
+      catch(e){this._bkUi({stato:e.name==='TypeError'?'offline':'errore',ultimo:cfg.ultimo,info:bkErr(e)});return false;}
+    });}catch(e){this._bkUi({stato:'errore',info:bkErr(e)});return false;}}
+  async _bkFai(cfg,verifica,forza){
+    const chiave=(this.state.online||{}).chiave;
+    const esito=()=>{this._bkUi({stato:cfg.conflitto?'conflitto':'ok',conflitto:cfg.conflitto||null,ultimo:cfg.ultimo,n:cfg.n,fotoMancanti:cfg.mancanti||0,saltate:cfg.saltate||0,info:''});return !cfg.conflitto;};
+    if(cfg.conflitto&&!forza)return esito();
+    if(!chiave){this._bkUi({stato:'errore',ultimo:cfg.ultimo,info:BK_ERR.chiave});return false;}
+    if(cfg.daScaricare)await this._bkScaricaFoto(cfg,{chiave});
+    // si copia quello che è scritto sul computer, non quello che ha in mente questa finestra
+    const d=await jptDbLeggi();
+    if(bkVuota(d)){this._bkUi({stato:'ok',ultimo:cfg.ultimo,n:cfg.n,info:'L\'app qui è vuota: non tocco il backup online.'});return false;}
+    if(verifica||!cfg.verificato||Date.now()-cfg.verificato>43200000){
+      const el=await this._bkPost({azione:'elenco',chiave});
+      if(el.kid!==cfg.kid)throw new Error('altra-chiave');
+      const u=el.versioni[0];
+      if(!u){cfg.base='';cfg.hash='';}
+      else if(u.id!==cfg.base&&(cfg.inviati||[]).includes(u.id))cfg.base=u.id;
+      cfg.verificato=Date.now();await jptDbScrivi(BK_CFG,cfg);
+    }
+    const dek=bkDaB64(cfg.dek);
+    const foto=await this._bkFoto(cfg,dek);
+    const corpo=JSON.stringify({dati:bkPulisci(d),foto});
+    const hash=bkB64(await bkSha(bkTxt(corpo)));
+    const ids=[...new Set(Object.values(foto).map(f=>f.m))];
+    if(hash!==cfg.hash||forza||cfg.mancanti){
+      this._bkUi({stato:'lavoro',ultimo:cfg.ultimo});
+      const invia=async(f)=>{const id=bkUrlB64(bkRnd(16));cfg.inviati=[id].concat(cfg.inviati||[]).slice(0,5);await jptDbScrivi(BK_CFG,cfg);
+        const n=bkConta(d);const dati=await bkCifra(dek,await bkGzip(bkTxt(corpo)),'stato|'+id);
+        return this._bkPost({azione:'salva',chiave,kid:cfg.kid,id,base:cfg.base,dati,foto:ids,n,disp:bkComputer(),forza:!!f});};
+      let j;const prima=(cfg.inviati||[]).slice();
+      try{j=await invia(forza);}
+      catch(e){
+        const u=e.dati&&e.dati.ultima;
+        if(e.message!=='altro-computer'||!u)throw e;
+        if(prima.includes(u.id)){cfg.base=u.id;j=await invia();} // era il nostro: si era persa la risposta
+        else{cfg.conflitto=u;await jptDbScrivi(BK_CFG,cfg);return esito();}
+      }
+      cfg.base=j.ultima.id;cfg.hash=hash;cfg.ultimo=j.ultima.ts;cfg.n=j.ultima.n;cfg.conflitto=null;cfg.mancanti=j.mancanti.length;
+      await jptDbScrivi(BK_CFG,cfg);
+      // le foto partono dopo i dati, una alla volta: se cade la linea si riprende da dove si era
+      const perId={};Object.keys(foto).forEach(k=>{perId[foto[k].m]=k;});
+      for(const m of j.mancanti){
+        this._bkUi({stato:'lavoro',info:'foto: ne mancano '+cfg.mancanti});
+        const b=await idbGet(perId[m]);if(!b)continue;
+        try{await this._bkPost({azione:'foto',chiave,kid:cfg.kid,m,dati:await bkCifra(dek,new Uint8Array(await b.arrayBuffer()),'foto|'+m)});cfg.mancanti--;}
+        catch(e){await jptDbScrivi(BK_CFG,cfg);if(e.message==='spazio')break;throw e;}
+      }
+    }
+    await jptDbScrivi(BK_CFG,cfg);
+    return esito();}
+  // elenco delle foto di questo computer con il loro nome cifrato (calcolato una volta sola)
+  async _bkFoto(cfg,dek){
+    const viste={};let saltate=0;const out={};
+    for(const k of await idbChiavi()){
+      const b=await idbGet(k);if(!(b instanceof Blob))continue;
+      if(/^video/.test(b.type)||b.size>BK_MAXFOTO){saltate++;continue;}
+      const gia=(cfg.foto||{})[k];
+      viste[k]=gia&&gia.s===b.size?gia:{m:await bkNomeFoto(dek,new Uint8Array(await b.arrayBuffer())),s:b.size,t:b.type||'image/jpeg'};
+      out[k]={m:viste[k].m,t:viste[k].t};
+    }
+    cfg.foto=viste;cfg.saltate=saltate;
+    // foto di un ripristino non ancora scaricate: restano nel backup
+    Object.keys(cfg.daScaricare||{}).forEach(k=>{if(!out[k])out[k]=cfg.daScaricare[k];});
+    return out;}
+  async _bkScaricaFoto(cfg,chi){
+    const dek=bkDaB64(cfg.dek);const L=Object.keys(cfg.daScaricare||{});let i=0;
+    for(const k of L){const f=cfg.daScaricare[k];i++;
+      this._bkUi({stato:'lavoro',info:'scarico le foto: '+i+' di '+L.length});
+      const mia=(cfg.foto||{})[k];if(mia&&mia.m===f.m&&(await idbGet(k))){delete cfg.daScaricare[k];continue;}
+      try{const j=await this._bkPost(Object.assign({azione:'prendi',m:f.m},chi));
+        const blob=new Blob([await bkApri(dek,j.dati,'foto|'+f.m)],{type:f.t});await idbPut(k,blob);cfg.foto=cfg.foto||{};cfg.foto[k]={m:f.m,s:blob.size,t:f.t};
+        this._mURL=this._mURL||{};if(this._mURL[k]){URL.revokeObjectURL(this._mURL[k]);delete this._mURL[k];}
+        delete cfg.daScaricare[k];
+      }catch(e){if(e.stato===404)delete cfg.daScaricare[k];else{await jptDbScrivi(BK_CFG,cfg);throw e;}}}
+    cfg.daScaricare=null;await jptDbScrivi(BK_CFG,cfg);this.forceUpdate();}
+  _bkVal(id){const e=document.getElementById(id);return e?e.value:'';}
+  _bkSito(){let u=this._bkVal('bk_url').trim()||this._onUrl()||BK_SITO;if(!/^https?:\/\//i.test(u))u='https://'+u;return u.replace(/\/+$/,'').replace(/\/(index\.html)?$/,'');}
+  _bkPwNuova(){const a=this._bkVal('bk_p1').normalize('NFC').trim(),b=this._bkVal('bk_p2').normalize('NFC').trim();
+    if(a.length<10){this._bkUi({err:'La password deve avere almeno 10 caratteri. Va bene anche una frase, per esempio quattro parole a caso.'});return '';}
+    if(a!==b){this._bkUi({err:'Le due password non sono uguali.'});return '';}
+    return a;}
+  // esegue un pulsante della finestra mostrando attesa ed eventuale errore
+  async _bkPremi(fn){if((this.state.bk||{}).attesa)return;this._bkUi({attesa:true,err:''});try{await fn();}catch(e){this._bkUi({err:bkErr(e)});}finally{this._bkUi({attesa:false});}}
+  onBk=(e)=>{const a=e.currentTarget.dataset.a,id=e.currentTarget.dataset.id;const bk=this.state.bk||{};
+    if(a==='apri'){this._bkUi({modo:'casa',err:'',versioni:null,vedi:false});return;}
+    if(a==='chiudi'){this._bkAcc=null;this._bkUi({modo:'',err:'',versioni:null});return;}
+    if(a==='indietro'){this._bkAcc=null;this._bkUi({modo:'casa',err:'',versioni:null});return;}
+    if(a==='vai'){this._bkUi({modo:id,err:''});return;}
+    if(a==='foglio'){this._bkFoglio();return;}
+    if(a==='attiva'){const pw=this._bkPwNuova();if(!pw)return;const url=this._bkSito();this._bkPremi(()=>this._bkAttiva(pw,url));return;}
+    if(a==='ora'){this._bkPremi(async()=>{await this._bkGiro(true);});return;}
+    if(a==='password'){const pw=this._bkPwNuova();if(!pw)return;this._bkPremi(async()=>{const cfg=await this._bkLeggiCfg();const b=await bkBusta(pw,bkDaB64(cfg.dek));
+      await this._bkPost(Object.assign({azione:'password',chiave:(this.state.online||{}).chiave},b));this._bkUi({modo:'casa'});this._toast('✓ Password del backup cambiata');});return;}
+    if(a==='cerca'){const pw=this._bkVal('bk_p1');const url=this._bkSito();this._bkPremi(()=>this._bkCerca(pw,url));return;}
+    if(a==='versioni'){this._bkPremi(async()=>{const j=await this._bkPost({azione:'elenco',chiave:(this.state.online||{}).chiave});this._bkUi({versioni:j.versioni});});return;}
+    if(a==='ripristina'){const v=(bk.versioni||[]).find(x=>x.id===id)||bk.conflitto;if(!v)return;
+      const qui=bkVuota(this.state)?'':'\n\nI dati che vedi adesso su questo computer verranno sostituiti (prima ne salvo una copia).';
+      if(!confirm('Ripristinare il backup di '+bkQuando(v.ts)+'?\n\n• '+v.n.cli+' clienti\n• '+v.n.sch+' schede salvate\n• '+v.n.foto+' foto'+qui))return;
+      this._bkPremi(()=>this._bkRipristina(v));return;}
+    if(a==='tieni'){if(!confirm('Usare i dati di questo computer?\n\nDiventano loro il backup più recente. Quello dell\'altro computer resta comunque nell\'elenco dei backup.'))return;
+      this._bkPremi(async()=>{await this._bkGiro(false,true);});return;}
+  };
+  async _bkAttiva(pw,url){
+    if(bkVuota(this.state))throw new Error('l\'app è vuota, non c\'è niente da copiare');
+    const inf=await this._bkPost({azione:'info'},url);
+    if(inf.esiste)throw new Error('esiste');
+    const chiave=this._onChiave();
+    await new Promise(ok=>this.setState(st=>({online:Object.assign({},st.online,{chiave,url:url})}),ok));
+    this._dirty=true;this.persist();
+    const dek=bkRnd(32);const b=await bkBusta(pw,dek);
+    await this._bkSolo(async()=>{
+      await this._bkPost(Object.assign({azione:'attiva',chiave},b),url);
+      await jptDbScrivi(BK_CFG,{dek:bkB64(dek),kid:b.kid,base:'',hash:'',ultimo:0,foto:{},inviati:[]});});
+    const ok=await this._bkGiro();
+    this._bkUi({modo:'casa',appena:true});if(ok)this._toast('☁️ Backup online attivo');}
+  async _bkCerca(pw,url){
+    const inf=await this._bkPost({azione:'info'},url);
+    if(!inf.esiste)throw new Error('non-attivo');
+    const d=await bkDaPassword(pw,inf.salt,inf.iter);
+    const j=await this._bkPost({azione:'entra',prova:d.prova},url);
+    this._bkAcc={url,prova:d.prova,kid:j.kid,dek:await bkApri(d.kek,j.dek,'dek')};
+    this._bkUi({versioni:j.versioni,modo:'scegli'});}
+  async _bkRipristina(v){
+    let acc=this._bkAcc;const mia=await this._bkLeggiCfg();
+    if(!acc){if(!mia)throw new Error('non-attivo');acc={url:this._onUrl(),chiave:(this.state.online||{}).chiave,kid:mia.kid,dek:bkDaB64(mia.dek)};}
+    const chi=acc.prova?{prova:acc.prova}:{chiave:acc.chiave};
+    const j=await this._bkPost(Object.assign({azione:'leggi',id:v.id},chi),acc.url);
+    const tutto=JSON.parse(new TextDecoder().decode(await bkGzip(await bkApri(acc.dek,j.dati,'stato|'+v.id),true)));
+    if(!tutto||bkVuota(tutto.dati))throw new Error('il backup è vuoto');
+    // prima di sostituire, i dati di adesso finiscono anche loro nell'elenco dei backup
+    if(!bkVuota(this.state)){if(mia&&mia.kid===acc.kid){this.persist();if(!(await this._bkGiro(false,!!mia.conflitto)))throw new Error('prima non sono riuscito a mettere al sicuro i dati di adesso');}else this.onExport();}
+    const ultime=acc.prova?(await this._bkPost({azione:'entra',prova:acc.prova},acc.url)).versioni:(await this._bkPost({azione:'elenco',chiave:acc.chiave},acc.url)).versioni;
+    const prima=this.state;
+    const d=tutto.dati;const nuovo=jptApplica(d,jptStatoVuoto());
+    nuovo.online=Object.assign({},nuovo.online,{url:acc.url,chiave:(d.online&&d.online.chiave)||(prima.online||{}).chiave||''});
+    nuovo.theme=prima.theme;
+    await this._bkSolo(async()=>{
+      const cfg=Object.assign({foto:{},inviati:[]},mia&&mia.kid===acc.kid?mia:{},{dek:bkB64(acc.dek),kid:acc.kid,base:(ultime[0]||v).id,hash:'',conflitto:null,ultimo:(ultime[0]||v).ts,n:(ultime[0]||v).n,verificato:Date.now(),daScaricare:tutto.foto||{}});
+      await new Promise(ok=>this.setState(nuovo,ok));
+      this._dirty=true;this.persist();await jptDbLeggi();
+      await jptDbScrivi(BK_CFG,cfg);});
+    this._bkAcc=null;
+    this._bkUi({modo:'casa',versioni:null,vedi:false});
+    this._toast('✓ Ripristinato: '+v.n.cli+' clienti · '+v.n.sch+' schede salvate');
+    await this._bkGiro();}
+  _bkFoglio(){
+    const t='JACOPSPT - COME RECUPERARE I DATI SE IL COMPUTER SI ROMPE\r\n\r\nStampa questo foglio e tienilo lontano dal computer.\r\n\r\n1. Dal computer nuovo apri con Chrome il file JacopsPT.html\r\n   (se non ce l\'hai, apri l\'indirizzo qui sotto).\r\n2. In alto premi "Backup online", poi "Ripristina da un backup online".\r\n3. Controlla l\'indirizzo del sito e scrivi la password, poi "Cerca i miei backup".\r\n4. Accanto al backup piu\' recente premi "Ripristina".\r\n\r\nIndirizzo del sito:  '+(this._onUrl()||BK_SITO)+'\r\n\r\nPassword del backup (scrivila A MANO dopo la stampa):\r\n\r\n______________________________________________\r\n\r\nSenza la password il backup non si apre: nessuno puo\' recuperarla per te.\r\nFinche\' il computer funziona, puoi cambiarla da "Backup online" > "Cambia password".\r\n';
+    const x=document.createElement('a');x.href=URL.createObjectURL(new Blob([t],{type:'text/plain;charset=utf-8'}));x.download='JacopsPT - recupero dati.txt';x.click();}
+  // un'altra finestra ha salvato dopo di me e qui non c'è niente di nuovo: mi aggiorno
+  async _aggiornaSeVecchia(){
+    if(this._dbPronto!==true||this._dirty)return;
+    let mio=this._seq||0,s=0;try{s=Number(localStorage.getItem('jpt_seq'))||0;}catch(e){}
+    if(s<=mio)return;
+    const d=await jptDbLeggi().catch(()=>null);
+    if(!d||(d._seq||0)<=(this._seq||0)||this._dirty||bkVuota(d))return;
+    this._seq=d._seq;this._daArchivio=true;
+    const st=this.state;const n=jptApplica(d,jptStatoVuoto());
+    this.setState(Object.assign(n,{theme:st.theme,tab:st.tab,builder:st.builder,clienteId:n.clienti.some(c=>c.id===st.clienteId)?st.clienteId:n.clienteId,activeId:n.schede.some(c=>c.id===st.activeId)?st.activeId:n.activeId}));}
+  // è cambiato qualcosa da salvare, o solo roba di passaggio (avvisi, finestre)?
+  _datiCambiati(){
+    const st=this.state,p=this._visto;this._visto=st;
+    if(this._daArchivio){this._daArchivio=false;return false;}
+    if(!p)return true;
+    return Object.keys(st).some(k=>st[k]!==p[k]&&!TRANSITORI.includes(k)&&!((k==='tgInfo'||k==='tgCoda')&&JSON.stringify(st[k])===JSON.stringify(p[k])));}
+
   // ---- app per il cliente online (link + carichi che arrivano da soli) ----
   _onUrl(){let u=String((this.state.online||{}).url||'').trim();if(!u)return '';if(!/^https?:\/\//i.test(u))u='https://'+u;return u.replace(/\/+$/,'').replace(/\/(index\.html)?$/,'');}
   _onChiave(){const o=this.state.online||{};if(o.chiave)return o.chiave;let k='';const a='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';try{const r=new Uint32Array(32);crypto.getRandomValues(r);r.forEach(x=>k+=a[x%a.length]);}catch(e){for(let i=0;i<32;i++)k+=a[Math.floor(Math.random()*a.length)];}this.setState({online:Object.assign({},o,{chiave:k})});return k;}
@@ -4404,7 +4657,7 @@ class Component extends DCLogic {
     const num=waNum(cli.anag.telefono);const nm=cli.anag.nome||'';
     const testo='Ciao '+nm+'! 💪 Ecco la tua scheda: '+link+'\n\nAprila dal telefono, salvala tra i preferiti e segna kg e ripetizioni dopo ogni allenamento: io li ricevo da solo, non devi mandarmi niente. Jacops – Over 40 Fitness';
     if(confirm('✓ Link pronto e copiato:\n'+link+'\n\nVuoi mandarlo adesso a '+cliLabel(cli)+' su WhatsApp?'))window.open('https://wa.me/'+(num||'')+'?text='+encodeURIComponent(testo),'_blank');};
-  controllaOnline=async(silenzio)=>{this._tgRitira(true);const url=this._onUrl();const chiave=(this.state.online||{}).chiave;
+  controllaOnline=async(silenzio)=>{await this._aggiornaSeVecchia();this._tgRitira(true);const url=this._onUrl();const chiave=(this.state.online||{}).chiave;
     const cl=(this.state.clienti||[]).filter(c=>c.online&&c.online.t);
     if(!url||!chiave||!cl.length){if(!silenzio)this._toast(cl.length?'Prima crea un link con 🌐 Link cliente':'Nessun cliente ha ancora il link online: crealo con 🌐 Link cliente nella scheda');return;}
     let j;try{j=await this._onPost('/api/ricevi',{chiave,t:cl.map(c=>c.online.t)});}
@@ -6030,6 +6283,18 @@ table{width:100%;border-collapse:collapse;font-size:9px}th{background:#1e3a5f;co
      out.onDashVuoto=!this._onUrl()?'Crea il link di un cliente con 🌐 Link cliente nella scheda: i carichi che segna dal telefono compariranno qui.':!conLink?'Nessun cliente ha ancora il link online: crealo con 🌐 Link cliente nella scheda.':'Nessun carico nuovo da mettere nel Diario. 👍';
      out.onDashSub=conLink?(conLink+(conLink===1?' cliente usa':' clienti usano')+' il link online'+(st.onlineInfo?' · '+st.onlineInfo:'')):'I clienti segnano i carichi dal telefono e li trovi qui, senza WhatsApp';
      out.onControllaOnline=this.onControllaOnline;out.onImpostaOnline=this.onImpostaOnline;out.onImportaOnline=this.onImportaOnline;}
+    {const bk=st.bk||{};const s=bk.stato||'';const modo=bk.modo||'';const acceso=!!s&&s!=='spento'&&s!=='no';
+     const T={ok:['☁️ Backup ✓','#1e8e5a','#e8f7ef','#9fd8b8','✓ I tuoi dati sono al sicuro online'],lavoro:['☁️ Salvo online…','#1f6aa0','#eaf4fb','#b3d4ea','⟳ Sto salvando online'],offline:['☁️ In attesa di internet','#9a6a08','#fff8e6','#f0d58a','In attesa di internet'],errore:['⚠️ Backup fermo','#a93226','#fdecea','#e6a59d','⚠️ Il backup online è fermo'],conflitto:['⚠️ Backup: scegli','#a93226','#fdecea','#e6a59d','⚠️ C’è un backup più recente di un altro computer']}[s]||['☁️ Backup online','#9a6a08','#fff8e6','#f0d58a',''];
+     out.onBk=this.onBk;out.bkEtichetta=T[0];out.bkTip=acceso?(bk.ultimo?'Ultimo backup online: '+bkQuando(bk.ultimo):'Backup online'):'Metti al sicuro i dati online';
+     out.bkStile='background:'+T[2]+';border:1px solid '+T[3]+';color:'+T[1]+';border-radius:9px;padding:8px 12px;font-weight:800;font-size:12.5px;cursor:pointer;white-space:nowrap';
+     out.bkBoxStile='background:'+T[2]+';border:1px solid '+T[3]+';color:'+T[1]+';border-radius:10px;padding:11px 13px;margin-bottom:12px';
+     out.bkTitolo=T[4];
+     const desc=(v)=>v.n?(v.n.cli+(v.n.cli===1?' cliente · ':' clienti · ')+v.n.sch+(v.n.sch===1?' scheda salvata · ':' schede salvate · ')+v.n.foto+' foto'):'';
+     out.bkSotto=[bk.info,bk.ultimo?('Ultimo backup: '+bkQuando(bk.ultimo)+(bk.n?' ('+desc({n:bk.n})+')':'')+'.'):'',bk.fotoMancanti?(bk.fotoMancanti+' foto non ancora salvate online.'):'',bk.saltate?(bk.saltate+(bk.saltate===1?' video o file grande resta':' video o file grandi restano')+' solo su questo computer: troppo pesanti per l’archivio gratuito.'):''].filter(Boolean).join(' ');
+     out.bkAperta=!!modo;out.bkMCasaOff=modo==='casa'&&!acceso;out.bkMCasaOn=modo==='casa'&&acceso;out.bkMAttiva=modo==='attiva';out.bkMPassword=modo==='password';out.bkMRipristina=modo==='ripristina';out.bkMScegli=modo==='scegli';
+     out.bkAppena=!!bk.appena;out.bkNonAppena=!bk.appena;out.bkConf=s==='conflitto'&&!!bk.conflitto;out.bkConfTxt=bk.conflitto?(bkQuando(bk.conflitto.ts)+', '+bk.conflitto.disp+', '+desc(bk.conflitto)):'';out.bkConfId=bk.conflitto?bk.conflitto.id:'';
+     out.bkLista=(bk.versioni||[]).map(v=>({id:v.id,quando:bkQuando(v.ts),dettagli:desc(v)+(v.disp?' · '+v.disp:'')}));out.bkConLista=!!bk.versioni;out.bkSenzaLista=!bk.versioni&&s!=='conflitto';
+     out.bkSito=this._onUrl()||BK_SITO;out.bkAttesa=!!bk.attesa;out.bkErrore=!!bk.err||(s==='no'&&!!modo);out.bkErrTxt=bk.err||bk.info||'';}
     {const coda=st.tgCoda||[];const info=st.tgInfo||{};const att=this.activeCli();const nW=Math.max(1,...(st.schede||[]).map(s=>Math.max(0,...(s.esercizi||[]).map(e=>(e.settimane||[]).length))));
      const hm=(t)=>{const d=new Date(t);return d.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'})+' alle '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
      out.tgDash=coda.slice().reverse().map(m=>{const cli=(st.clienti||[]).find(c=>c.id===m.cid);const w=this._tgWeek(m);const sens=m.voci.some(v=>v.tipo!=='misura'&&v.tipo!=='foto'&&v.tipo!=='pasti');const aperto=!!cli&&att&&att.id===cli.id;
