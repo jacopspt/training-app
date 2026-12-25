@@ -100,3 +100,13 @@ BACKUP ONLINE (versione 25 dic 2026)
   e scegli la data. Restano: gli ultimi 10, uno al giorno per 2 settimane e
   uno a settimana per 3 mesi.
 - L'Export a mano c'e' sempre: fallo ogni tanto e tienilo su una chiavetta.
+
+REPORT PRIMA E DOPO (versione 25 dic 2026 b)
+- Apri il cliente > scheda Atleta > "Report prima e dopo". L'app prende da sola
+  foto, peso, massa grassa e magra, pliche, circonferenze, test massimali e check-in.
+- A sinistra scegli date, foto e sezioni e scrivi il tuo commento; a destra vedi
+  il report. Trascina una foto per centrarla, rotella per ingrandirla.
+- Quello che manca e' scritto in arancione sotto ogni sezione. Per il confronto
+  servono i valori di inizio E di fine (pliche e circonferenze: colonne Inizio e Fine).
+- "Salva PDF" > destinazione "Salva come PDF" > Salva. Poi "Scrivi su WhatsApp"
+  e alleghi il file.
