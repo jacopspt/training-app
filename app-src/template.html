@@ -438,7 +438,7 @@ html.jpt-dark img,html.jpt-dark video,html.jpt-dark iframe,html.jpt-dark canvas{
       <div>
         <div style="font-family:'Barlow Condensed';font-weight:800;font-size:23px;letter-spacing:.01em;line-height:.95"><span style="color:#1e3a5f">JACOPS</span><span style="color:#d4a017">PT</span></div>
         <div style="font-size:9.5px;font-weight:800;letter-spacing:.2em;color:#6a8a7a;margin-top:2px">OVER 40 FITNESS</div>
-        <div title="Versione dell'app: se non vedi questa data stai usando una copia vecchia" style="font-size:9px;font-weight:700;color:#9aa0a8;margin-top:2px">versione 25 dic 2026</div>
+        <div title="Versione dell'app: se non vedi questa data stai usando una copia vecchia" style="font-size:9px;font-weight:700;color:#9aa0a8;margin-top:2px">versione 25 dic 2026 (b)</div>
       </div>
     </div>
     <div style="flex:1"></div>
@@ -895,6 +895,7 @@ Distensioni Smith" style="flex:1;min-width:200px;min-height:62px;resize:vertical
       <button sc-camel-on-click="{{ onGoClienti }}" style="background:#fff;border:1px solid #d9dde3;color:#1e3a5f;border-radius:8px;padding:8px 13px;font-weight:700;font-size:12.5px;cursor:pointer">🗂 Tutti i clienti</button>
       <button sc-camel-on-click="{{ onAddCli }}" style="background:#fff;border:1px dashed #c7ccd3;color:#6a7280;border-radius:8px;padding:8px 13px;font-weight:700;font-size:12.5px;cursor:pointer">+ Nuovo atleta</button>
       <div style="flex:1;min-width:8px"></div>
+      <button sc-camel-on-click="{{ onRpOpen }}" style="background:#d4a017;border:1px solid #d4a017;color:#16293f;border-radius:8px;padding:8px 14px;font-weight:800;font-size:12.5px;cursor:pointer">📊 Report prima e dopo</button>
       <button sc-camel-on-click="{{ onPrintCliente }}" style="background:#1e3a5f;border:1px solid #1e3a5f;color:#fff;border-radius:8px;padding:8px 14px;font-weight:700;font-size:12.5px;cursor:pointer">🖨 Stampa scheda cliente</button>
       <button sc-camel-on-click="{{ onDelCli }}" style="background:#fff;border:1px solid #e0e3e8;color:#b0454b;border-radius:8px;padding:8px 13px;font-weight:700;font-size:12.5px;cursor:pointer">Elimina</button>
     </div>
@@ -2587,6 +2588,9 @@ Distensioni Smith" style="flex:1;min-width:200px;min-height:62px;resize:vertical
   </div>
   </sc-if>
 
+  <!-- ============ REPORT PRIMA E DOPO ============ -->
+  {{ rpModalEl }}
+
   <!-- ============ MODAL: GENERA PROSSIMA SCHEDA ============ -->
   <sc-if value="{{ gwOpen }}" hint-placeholder-val="{{ false }}">
   <div style="position:fixed;inset:0;z-index:120;background:rgba(20,30,45,.5);display:flex;align-items:center;justify-content:center;padding:14px">
@@ -3766,8 +3770,165 @@ function bkComputer(){const u=navigator.userAgent;const s=/Windows/.test(u)?'Win
 const BK_ERR={'password':'Password sbagliata. Controlla maiuscole e spazi e riprova.','troppi-tentativi':'Troppi tentativi sbagliati: riprova tra un\'ora.','chiave':'Il sito non riconosce questo computer. Se è un computer nuovo usa «Ripristina da un backup online».','non-attivo':'Su questo sito non c\'è ancora nessun backup.','archivio-mancante':'L\'archivio online non è attivo su Vercel.','esiste':'Su questo sito c\'è già un backup: usa «Ripristina da un backup online» con la tua password.','spazio':'Lo spazio online per le foto è pieno.','altra-chiave':'Il backup online è stato creato con un\'altra password: usa «Ripristina da un backup online».','dati':'Il backup è troppo grande o non valido.'};
 function bkErr(e){if(!e)return '';if(BK_ERR[e.message])return BK_ERR[e.message];if(e.stato===404||e.stato===405)return 'Il sito non ha ancora il servizio di backup: va aggiornato.';if(e.stato)return 'Il sito ha risposto con un errore ('+e.message+').';if(e.name==='OperationError')return 'Il backup non si apre: password sbagliata o dati rovinati.';if(e.name==='TypeError')return 'Nessuna connessione con il sito. Controlla internet e riprova.';return 'Non riuscito ('+e.message+').';}
 
+// ---- report prima e dopo ----------------------------------------------------
+// rpDati raccoglie i valori di inizio e fine programma, rpHTML li impagina in A4.
+// Le pagine senza dati non si stampano: nel report non compaiono mai spazi vuoti o trattini a caso.
+const RP_PRIMA='#8a9db4',RP_DOPO='#1e3a5f',RP_ORO='#d4a017';
+const RP_SEZ=[{k:'foto',lab:'Foto'},{k:'corpo',lab:'Peso e composizione'},{k:'pliche',lab:'Plicometria'},{k:'circ',lab:'Circonferenze'},{k:'forza',lab:'Test massimali'},{k:'diario',lab:'Carichi del Diario'},{k:'stile',lab:'Sonno, energia, piano'}];
+const RP_CIRC={'Gamba Media':'Coscia media','Gamba Alta':'Coscia alta','Gamba Bassa':'Coscia bassa','Braccio (contr.)':'Braccio contratto','Braccio (ril.)':'Braccio rilassato','Ossa Circo':'Ossa'};
+function rpEsc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function rpN(v,d){if(v==null||isNaN(v))return '';const k=Math.pow(10,d==null?1:d);const r=Math.round(v*k)/k;return String(r===0?0:r).replace('-','−').replace('.',',');}
+function rpF(v,d){return v==null||isNaN(v)?'':v.toFixed(d==null?1:d).replace('-','−').replace('.',',');}
+function rpD(v,d){const t=rpN(v,d);return t===''?'':(t!=='0'&&v>0?'+':'')+t;}
+function rpVal(v){const n=num(v);return isNaN(n)||n<=0?null:n;}
+// le date nell'app sono scritte sia gg/mm/aaaa sia aaaa-mm-gg
+function rpData(s){s=String(s||'').trim();if(!s)return null;return /^\d{4}-/.test(s)?ciDate(s):parseIT(s);}
+function rpGiorno(d){return d?d.toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'}):'';}
+function rpBreve(d){return d?d.toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'}):'';}
+function rpPiu(d,g){const x=new Date(d);x.setDate(x.getDate()+g);return x;}
+// primo valore utile: l'ultimo preso nelle due settimane prima dell'inizio, altrimenti il primo dopo
+function rpEstremi(serie,da){if(!serie.length)return {i:null,f:null,s:[]};let k=0;if(da)serie.forEach((p,i)=>{if(p.d<=da)k=i;});const s=serie.slice(k);return {i:s[0],f:s.length>1?s[s.length-1]:null,s};}
+function rpFotoFonti(c,checks,media){const out=[];const pref=c.id+'|';(checks||[]).forEach(k=>{const f={};CHECK_SLOTS.slice(0,4).forEach(s=>{const key=pref+k.n+'|'+s.slot;if((media||{})[key])f[s.slot]=key;});
+    if(Object.keys(f).length)out.push({k:'c'+k.n,data:rpData(k.data),lab:'Check '+(k.n+1)+(k.data?' · '+k.data:''),f});});
+  checkinOf(c).forEach(r=>{(r.foto||[]).forEach((key,i)=>out.push({k:'i'+r.id+'_'+i,data:ciDate(r.data),lab:'Check-in '+ciFmt(r.data,true)+((r.foto.length>1)?' · foto '+(i+1):''),f:{front:key}}));});
+  return out;}
+function rpPeriodo(c,mx,checks){const L=[];const add=(d)=>{if(d&&!isNaN(d))L.push(d);};(c.storico||[]).forEach(r=>add(rpData(r.data)));checkinOf(c).forEach(r=>add(ciDate(r.data)));(mx||[]).forEach(r=>add(rpData(r.data)));(checks||[]).forEach(r=>add(rpData(r.data)));
+  add(rpData((c.testInizio||{}).data));add(rpData((c.testFine||{}).data));L.sort((a,b)=>a-b);const oggi=new Date();oggi.setHours(0,0,0,0);
+  const ini=rpData(c.cover&&c.cover.dataInizio)||L[0]||null;const ult=L[L.length-1];return {da:ini,a:(ult&&(!ini||ult>ini))?ult:oggi};}
+function rpForza(c,mx,da,fine){const g={};const nuovo=(n,gr)=>g[n.trim().toLowerCase()]||(g[n.trim().toLowerCase()]={nome:n.trim(),gruppo:gr||'',s:[]});
+  (mx||[]).forEach(r=>{const d=rpData(r.data),rm=rpVal(r.rm);if(!d||!r.es||rm==null||(da&&d<rpPiu(da,-14))||d>rpPiu(fine,1))return;nuovo(r.es,r.gruppo).s.push({d,rm,kg:num(r.kg),rip:num(r.rip),t:r.tipo==='diretto'?'diretto':'indiretto'});});
+  // test di inizio/fine della scheda cliente: valgono solo se l'esercizio non ha già lo storico dei massimali
+  const righe=(b)=>((b||{}).righe||[]);righe(c.testInizio).forEach((r,k)=>{const q=righe(c.testFine)[k]||{};const a=brzycki(r.carico,r.rip),b=brzycki(q.carico,q.rip);if(!a||!b)return;const n=(r.es||q.es||r.parte||'').trim();if(!n)return;
+    const e=nuovo(n,r.parte);if(e.s.length>1)return;if(r.es&&q.es&&r.es.trim().toLowerCase()!==q.es.trim().toLowerCase())return;const t=(x)=>num(x.rip)===1?'diretto':'indiretto';
+    e.s=[{d:rpData(c.testInizio.data)||da,rm:a,kg:num(r.carico),rip:num(r.rip),t:t(r)},{d:rpData(c.testFine.data)||fine,rm:b,kg:num(q.carico),rip:num(q.rip),t:t(q)}];});
+  return Object.keys(g).map(k=>{const e=g[k];e.s.sort((a,b)=>a.d-b.d);const x=rpEstremi(e.s,da);e.s=x.s;e.i=x.i;e.f=x.f;e.pct=e.f?(e.f.rm-e.i.rm)/e.i.rm*100:null;return e;}).filter(e=>e.f).sort((a,b)=>b.pct-a.pct);}
+// carichi segnati nel Diario: migliore serie della prima e dell'ultima settimana compilata
+function rpDiario(schede,logs){const g={};(schede||[]).forEach(s=>(s.esercizi||[]).forEach(e=>{if(!e.nome)return;const b=(logs||{})[s.id]||{};Object.keys(b).forEach(w=>(b[w]||[]).forEach(l=>{if(l.esId!==e.id)return;const kg=num(l.kg),rip=num(l.rip);if(!(kg>0)||!(rip>=1)||rip>12)return;const rm=brzycki(kg,rip);if(!rm)return;
+    const x=g[e.nome]||(g[e.nome]={nome:e.nome,gruppo:e.gruppo,w:{}});const k=+w;if(!x.w[k]||rm>x.w[k].rm)x.w[k]={w:k,kg,rip,rm};}));}));
+  return Object.keys(g).map(k=>{const e=g[k];const W=Object.keys(e.w).map(Number).sort((a,b)=>a-b);if(W.length<2)return null;e.i=e.w[W[0]];e.f=e.w[W[W.length-1]];e.pct=(e.f.rm-e.i.rm)/e.i.rm*100;return e;}).filter(Boolean).sort((a,b)=>b.pct-a.pct);}
+// il Diario contiene solo il programma aperto: è di questo cliente se coincide con uno assegnato a lui
+function rpDiarioSuo(c,schede,salvate){const f=(L)=>(L||[]).map(s=>(s.esercizi||[]).map(e=>e.nome).filter(Boolean).join('|')).filter(Boolean).sort().join('#');const q=f(schede);return !!q&&(salvate||[]).some(v=>v.clienteId===c.id&&f(v.schede)===q);}
+function rpDati(c,x){const o=c.report||{};const P=rpPeriodo(c,x.mx,x.checks);const da=rpData(o.da)||P.da,a=rpData(o.a)||P.a;const lim=(d)=>d&&(!da||d>=rpPiu(da,-14))&&d<=rpPiu(a,1);
+  const D={da,a,sesso:c.anag.sesso||'',nome:((c.anag.nome||'')+' '+(c.anag.cognome||'')).trim()||(c.cover&&c.cover.atleta)||'Atleta',primo:(c.anag.nome||'').trim().split(' ')[0],programma:(c.cover&&c.cover.programma)||'',coach:(c.cover&&c.cover.coach)||'Jacops',ob:(c.nutri&&c.nutri.obiettivo)||'',o};
+  D.titolo=o.titolo||D.programma;D.sett=(da&&a&&a>da)?Math.max(1,Math.round((a-da)/604800000)):null;
+  // peso: misurazioni + check-in, un valore per giorno
+  const pm={};const metti=(d,p,bf)=>{if(!lim(d))return;const k=+d;pm[k]=pm[k]||{d};if(p!=null)pm[k].v=p;if(bf!=null)pm[k].bf=bf;};
+  (c.storico||[]).forEach(r=>metti(rpData(r.data),rpVal(r.peso),rpVal(r.bf)));const CI=checkinOf(c).filter(r=>lim(ciDate(r.data)));CI.forEach(r=>metti(ciDate(r.data),rpVal(r.peso),null));
+  const pt=Object.keys(pm).map(Number).sort((q,w)=>q-w).map(k=>pm[k]);const W=rpEstremi(pt.filter(p=>p.v!=null),da);D.pesoS=W.s;let pI=W.i?W.i.v:null,pF=W.f?W.f.v:null;
+  if(pF==null){const m=(c.pesoMattino||[]).map(rpVal).filter(v=>v!=null);const att=rpVal(c.antro&&c.antro.pesoAttuale);if(m.length>1){pI=m[0];pF=m[m.length-1];}else if(pI!=null&&att!=null&&att!==pI)pF=att;}
+  if(rpVal(o.pesoI)!=null)pI=rpVal(o.pesoI);if(rpVal(o.pesoF)!=null)pF=rpVal(o.pesoF);D.pI=pI;D.pF=pF;
+  // massa grassa: plicometria con la formula scelta, altrimenti misurazioni registrate
+  const fo=c.plicoFormula||'jp7',eta=num(c.plicoEta)||ageFromDate(c.anag.dataNascita);const sites=plicoSites(fo,D.sesso);D.formula=(PLICO_FORMULAS.find(q=>q.k===fo)||{}).label||'';
+  const meas=(c.pliche||[]).filter(p=>!p.deriv);const req=meas.filter(p=>sites.indexOf(p.nome)>=0);const bf=(k)=>{if(req.length!==sites.length||!req.every(p=>num(p[k])>0))return null;return siriBF(bodyDensity(fo,D.sesso,eta,req.reduce((q,p)=>q+num(p[k]),0)));};
+  D.bfI=bf('inizio');D.bfF=bf('fine');D.bfDaPliche=D.bfI!=null&&D.bfF!=null;D.eta=eta;const B=rpEstremi(pt.filter(p=>p.bf!=null).map(p=>({d:p.d,v:p.bf})),da);D.bfS=B.s;
+  if(!D.bfDaPliche){D.bfI=B.f?B.i.v:null;D.bfF=B.f?B.f.v:null;}
+  if(D.bfI!=null&&D.bfF!=null&&pI!=null&&pF!=null){D.fmI=pI*D.bfI/100;D.fmF=pF*D.bfF/100;D.lmI=pI-D.fmI;D.lmF=pF-D.fmF;}
+  D.pliche=meas.map(p=>({nome:p.nome,i:rpVal(p.inizio),f:rpVal(p.fine),req:sites.indexOf(p.nome)>=0})).filter(p=>p.i!=null&&p.f!=null);
+  if(D.pliche.length>1){D.sumI=D.pliche.reduce((q,p)=>q+p.i,0);D.sumF=D.pliche.reduce((q,p)=>q+p.f,0);}
+  D.circ=(c.circonf||[]).map((p,i)=>{const n=CIRCONF_L[i]||p.nome;return {k:n,nome:RP_CIRC[n]||n,i:rpVal(p.inizio),f:rpVal(p.fine)};}).filter(p=>p.i!=null&&p.f!=null);
+  [['vita','Vita'],['fianchi','Fianchi'],['braccio','Braccio (contr.)','Braccio'],['coscia','Gamba Media','Coscia']].forEach(m=>{if(D.circ.some(q=>q.k===m[1]))return;const e=rpEstremi(CI.filter(r=>rpVal(r[m[0]])!=null).map(r=>({d:ciDate(r.data),v:rpVal(r[m[0]])})),da);if(e.f)D.circ.push({k:m[1],nome:m[2]||m[1],i:e.i.v,f:e.f.v});});
+  D.circ.sort((q,w)=>CIRCONF_L.indexOf(q.k)-CIRCONF_L.indexOf(w.k));D.vita=D.circ.find(q=>q.k==='Vita')||null;
+  D.alt=rpVal(c.antro&&c.antro.altezza);if(D.alt&&D.alt<3)D.alt*=100;
+  D.forza=rpForza(c,x.mx,da,a);D.diario=rpDiario(x.schede,x.logs);D.diarioSuo=rpDiarioSuo(c,x.schede,x.salvate);D.dataTest=!!(x.mx||[]).length;
+  D.stile=CI_SCALE.map(s=>{const L=CI.map(r=>rpVal(r[s.k])).filter(v=>v!=null);if(L.length<2)return null;const n=L.length>=4?2:1;const m=(l)=>l.reduce((q,w)=>q+w,0)/l.length;return {lab:s.lab,L,i:m(L.slice(0,n)),f:m(L.slice(-n)),n};}).filter(Boolean);
+  // foto: di partenza il primo e l'ultimo check, a scelta altri
+  const F=rpFotoFonti(c,x.checks,x.media);D.fonti=F;const ck=F.filter(q=>q.k[0]==='c');const base=ck.length>1?ck:F;const A=F.find(q=>q.k===o.fa)||base[0]||null,Z=F.find(q=>q.k===o.fb)||(base.length>1?base[base.length-1]:null);D.fA=A;D.fB=Z;
+  D.foto=(A&&Z&&A!==Z)?CHECK_SLOTS.slice(0,4).filter(s=>A.f[s.slot]&&Z.f[s.slot]).map(s=>({slot:s.slot,lab:{front:'Fronte',back:'Schiena',latdx:'Lato destro',latsx:'Lato sinistro'}[s.slot],a:A.f[s.slot],b:Z.f[s.slot]})):[];
+  D.ha={foto:D.foto.length>0,corpo:(pI!=null&&pF!=null)||(D.bfI!=null&&D.bfF!=null),pliche:D.pliche.length>0,circ:D.circ.length>0,forza:D.forza.length>0,diario:D.diario.length>0,stile:D.stile.length>0};
+  D.on={};RP_SEZ.forEach(s=>{const v=(o.sez||{})[s.k];D.on[s.k]=D.ha[s.k]&&(v==null?(s.k!=='diario'||(D.diarioSuo&&!D.ha.forza)):v);});
+  D.sintesiAuto=rpSintesi(D);return D;}
+// verde solo se il cambiamento va verso l'obiettivo; negli altri casi il numero resta neutro
+function rpBuono(D,k,d){if(d==null||Math.abs(d)<0.05)return false;const massa=D.ob==='massa';if(k==='grasso')return d<0;if(k==='magra'||k==='forza')return d>0;if(k==='peso')return massa?d>0:(D.ob==='mantenimento'?false:d<0);if(k==='tronco')return massa?false:d<0;if(k==='arto')return d>0;return false;}
+function rpSintesi(D){const f=[];const S=(n,s,p)=>n===1?s:p;const kg=(v,d)=>rpN(Math.abs(v),d);const piatto=(v,t)=>Math.abs(v)<(t||0.05);
+  if(D.on.corpo&&D.pI!=null&&D.pF!=null){const d=D.pF-D.pI;const t=D.sett?'In '+D.sett+' '+S(D.sett,'settimana','settimane')+' il peso ':'Il peso ';f.push(t+(piatto(d)?'è rimasto stabile a '+rpN(D.pF)+' kg':'è passato da '+rpN(D.pI)+' a '+rpN(D.pF)+' kg ('+rpD(d)+' kg)')+'.');}
+  if(D.on.corpo&&D.bfI!=null&&D.bfF!=null){const d=D.bfF-D.bfI;let t=piatto(d)?'La massa grassa è rimasta al '+rpN(D.bfF)+'%':'La massa grassa è '+(d<0?'scesa':'salita')+' dal '+rpN(D.bfI)+'% al '+rpN(D.bfF)+'%';
+    if(D.fmI!=null){const g=D.fmF-D.fmI,m=D.lmF-D.lmI;t+=': '+kg(g)+' kg di grasso in '+(g<0?'meno':'più')+(piatto(m,0.3)?', con la massa magra stabile':' e '+kg(m)+' kg di massa magra in '+(m<0?'meno':'più'));}f.push(t+'.');}
+  if(D.on.circ&&D.vita){const d=D.vita.f-D.vita.i;if(!piatto(d))f.push('La vita '+(d<0?'si è ridotta':'è aumentata')+' di '+kg(d)+' cm.');}
+  if(D.on.forza){const m=rpMediaForza(D.forza);const b=D.forza[0];if(m>=0.5)f.push('La forza nei test è cresciuta in media del '+rpN(m,0)+'%'+(D.forza.length>1?', con il progresso maggiore su '+b.nome+' ('+rpD(b.pct,0)+'%)':'')+'.');}
+  return f.join(' ');}
+function rpMediaForza(L){return L.length?L.reduce((a,e)=>a+e.pct,0)/L.length:null;}
+function rpLinea(S,u,col,o){o=o||{};const W=o.w||640,H=o.h||190,pl=o.mini?8:36,pr=52,pt=20,pb=24;const v=S.map(p=>p.v);let lo=Math.min.apply(null,v),hi=Math.max.apply(null,v);const sp=Math.max(hi-lo,o.min||2);const st=[0.5,1,2,5,10,20,50].find(q=>sp/q<=4)||100;lo=Math.floor((lo-sp*0.12)/st)*st;hi=Math.ceil((hi+sp*0.12)/st)*st;
+  const t0=+S[0].d,t1=+S[S.length-1].d||t0+1;const X=(d)=>pl+(W-pl-pr)*((+d-t0)/((t1-t0)||1)),Y=(q)=>pt+(H-pt-pb)*(hi-q)/(hi-lo);let g='';
+  if(o.mini)g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(lo)+'" y2="'+Y(lo)+'" stroke="#dfe4ea"/>';else for(let q=lo;q<=hi+1e-6;q+=st)g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(q).toFixed(1)+'" y2="'+Y(q).toFixed(1)+'" stroke="#e9ecf0"/><text x="'+(pl-8)+'" y="'+(Y(q)+3.5).toFixed(1)+'" text-anchor="end" class="ax">'+rpN(q)+'</text>';
+  const P=S.map(p=>[X(p.d),Y(p.v)]);const n=S.length;const br=(d)=>d.toLocaleDateString('it-IT',{day:'numeric',month:'short'});const tk=[0];if(n>2&&!o.mini)for(let k=1;k<4;k++){const i=Math.round((n-1)*k/4);const l=tk[tk.length-1];if(P[i][0]-P[l][0]>70&&P[n-1][0]-P[i][0]>70)tk.push(i);}tk.push(n-1);
+  tk.forEach((i,k)=>{g+='<text x="'+P[i][0].toFixed(1)+'" y="'+(H-6)+'" text-anchor="'+(o.mini?(k?'end':'start'):'middle')+'" class="ax">'+br(S[i].d)+'</text>';});
+  g+='<polyline points="'+P.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')+'" fill="none" stroke="'+col+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+  [[0,RP_PRIMA],[n-1,col]].forEach(q=>{const p=P[q[0]];g+='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="4.5" fill="'+q[1]+'" stroke="#fff" stroke-width="2"/>';});
+  const su=(i)=>{if(o.mini)return -11;const j=i?n-2:1;return P[i][1]<=P[j][1]?-10:18;};g+='<text x="'+(P[0][0]-2).toFixed(1)+'" y="'+(P[0][1]+su(0)).toFixed(1)+'" class="v0">'+rpN(S[0].v)+'</text><text x="'+(P[n-1][0]+9).toFixed(1)+'" y="'+(P[n-1][1]+4).toFixed(1)+'" class="v1">'+rpN(S[n-1].v)+'</text>';
+  return '<svg viewBox="0 0 '+W+' '+H+'" class="svg" role="img" aria-label="Da '+rpN(S[0].v)+' a '+rpN(S[n-1].v)+' '+u+'">'+g+'</svg>';}
+const RP_CSS=`@page{size:A4;margin:0}*{box-sizing:border-box;margin:0;padding:0}html{background:#e7eaee}body{font-family:'Inter',Arial,sans-serif;color:#1c2733;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-size:10.5px;line-height:1.5}
+.pg{width:210mm;height:297mm;padding:15mm 17mm 14mm;background:#fff;position:relative;display:flex;flex-direction:column;overflow:hidden;page-break-after:always;break-after:page}.pg:last-of-type{page-break-after:auto;break-after:auto}
+@media screen{body{padding:18px 0}.pg{margin:0 auto 18px;box-shadow:0 2px 14px rgba(20,35,55,.13)}}
+@media print{html{background:#fff}body{zoom:1!important}.nop{display:none!important}}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:9px;color:#5d6b7b;padding-bottom:4mm}.top b{font-family:'Barlow Condensed',Arial;font-weight:800;font-size:14px;color:#1e3a5f}.top img{width:9mm;height:9mm;border-radius:50%;margin-right:3mm;vertical-align:middle}
+.ft{margin-top:auto;padding-top:4mm;display:flex;justify-content:space-between;font-size:8.5px;color:#7b8794}
+h1{font-family:'Barlow Condensed',Arial;font-weight:800;font-size:50px;line-height:.95;color:#1e3a5f}h2{font-family:'Barlow Condensed',Arial;font-weight:800;font-size:30px;line-height:1.05;color:#1e3a5f;margin:3mm 0 1.5mm}h3{font-family:'Inter',Arial;font-weight:700;font-size:11.5px;color:#1e3a5f;margin-bottom:2.5mm}
+.sub{font-size:11px;color:#5d6b7b;max-width:125mm}.sez{margin-top:9mm}
+.oro{width:13mm;height:3px;background:#d4a017;margin:4mm 0}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:3mm}.ph{position:relative;overflow:hidden;background:#edf0f3;border-radius:1.5mm}.ph img{width:100%;height:100%;object-fit:cover;display:block;user-select:none;-webkit-user-drag:none}.ph .t{position:absolute;left:0;bottom:0;padding:1.6mm 3mm;background:#fff;color:#1e3a5f;font-weight:700;font-size:10px;border-top-right-radius:1.5mm}.ph .t span{font-weight:400;color:#5d6b7b;margin-left:1.5mm}.ph.b .t{background:#1e3a5f;color:#fff}.ph.b .t span{color:#c8d3df}
+.kp{display:grid;grid-template-columns:repeat(var(--n),1fr)}.kp>div{padding:0 4mm;border-left:1px solid #dfe4ea}.kp>div:nth-child(1){padding-left:0;border-left:none}.kl{font-size:9.5px;color:#5d6b7b;white-space:nowrap}.kv{font-family:'Barlow Condensed',Arial;font-weight:800;font-size:31px;line-height:1.12;color:#1e3a5f;white-space:nowrap}.kv small{font-size:15px;font-weight:600;margin-left:1px}.kd{font-size:10px;font-weight:700;color:#3a4756;white-space:nowrap}.kd.ok,.ok{color:#17774a}.kd span{font-weight:400;color:#5d6b7b}
+table{width:100%;border-collapse:collapse}th{font-size:9px;font-weight:400;color:#5d6b7b;text-align:right;padding:0 0 1.6mm;border-bottom:1px solid #1e3a5f}th:first-child,td:first-child{text-align:left}td{padding:1.75mm 0;border-bottom:1px solid #eceff2;text-align:right;font-variant-numeric:tabular-nums;font-size:10.5px}td.n{font-weight:600}td.p{color:#5d6b7b}td.f{font-weight:700;color:#1e3a5f}td.d{font-weight:700;white-space:nowrap}td.g{padding-left:4mm}table.a td{padding:2.5mm 0}table.a td.g{padding-left:4mm}tr.tot td{border-bottom:none;font-weight:800;color:#1e3a5f}td .s{display:block;font-size:8.5px;color:#7b8794;font-weight:400}
+.svg{width:100%;height:auto;display:block}.ax{font:9px Inter,Arial;fill:#7b8794}.v0{font:700 12px Inter,Arial;fill:#5d6b7b}.v1{font:700 13px Inter,Arial;fill:#1e3a5f}
+.lg{display:flex;gap:5mm;font-size:9.5px;color:#3a4756;margin-bottom:3mm}.lg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.bar{display:block;height:5px;border-radius:0 3px 3px 0;margin:1.5px 0}
+.cmp{display:grid;grid-template-columns:18mm 1fr 20mm;align-items:center;gap:3mm;margin-bottom:2.5mm}.seg{display:flex;gap:2px;height:9mm}.seg div{border-radius:1mm;display:flex;align-items:center;padding-left:3mm;font-weight:700;font-size:11px;white-space:nowrap}
+.min{display:grid;grid-template-columns:repeat(3,1fr);gap:6mm 7mm}.min .t{font-weight:700;color:#1e3a5f;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.txt{font-size:12.5px;line-height:1.65;color:#28343f;white-space:pre-wrap;max-width:155mm}.note{font-size:8.5px;color:#6b7785;line-height:1.55}
+.st{display:grid;grid-template-columns:34mm 1fr 34mm;gap:5mm;align-items:center;padding:2.6mm 0;border-bottom:1px solid #eceff2}.dots{display:flex;gap:3px;align-items:flex-end;height:9mm}.dots i{flex:1;max-width:7mm;background:#1e3a5f;border-radius:2px 2px 0 0}`;
+function rpHTML(D,r){const e=rpEsc,o=D.o||{};const pagine=[];const per=(D.da?rpBreve(D.da)+' – ':'')+rpBreve(D.a);const vuoto='<span class="p">–</span>';
+  const top='<div class="top"><div>'+(r.logo?'<img src="'+e(r.logo)+'" alt="">':'')+'<b>JacopsPT</b> &nbsp;Over 40 Fitness</div><div>'+e(D.nome)+'</div></div>';
+  const pg=(h)=>pagine.push(h);const tit=(t,s)=>'<h2>'+t+'</h2>'+(s?'<div class="sub">'+s+'</div>':'');
+  const leg='<div class="lg"><span><i style="background:'+RP_PRIMA+'"></i>Prima</span><span><i style="background:'+RP_DOPO+'"></i>Dopo</span></div>';
+  const foto=(f,lato,h)=>{const key=f[lato],c=((o.crop||{})[key])||{x:50,y:50,z:1};const u=(r.url||{})[key]||'';const d=lato==='a'?D.fA.data:D.fB.data;const pos=c.x+'% '+c.y+'%';
+    return '<div class="ph '+lato+'" style="height:'+h+'" data-crop="'+e(key)+'">'+(u?'<img draggable="false" alt="'+(lato==='a'?'Prima':'Dopo')+', '+f.lab.toLowerCase()+'" src="'+e(u)+'" style="object-position:'+pos+';transform-origin:'+pos+';transform:scale('+c.z+')">':'')+'<div class="t">'+(lato==='a'?'Prima':'Dopo')+(d?'<span>'+rpBreve(d)+'</span>':'')+'</div></div>';};
+  // copertina
+  const K=[];const kp=(k,lab,i,f,u,dec,tipo,du)=>{if(i==null||f==null)return;const d=f-i;K.push({k,h:'<div><div class="kl">'+lab+'</div><div class="kv">'+rpN(f,dec)+'<small>'+u+'</small></div><div class="kd '+(rpBuono(D,tipo,d)?'ok':'')+'">'+(Math.abs(d)<0.05?'stabile':rpD(d,dec)+' '+(du||u))+' <span>da '+rpN(i,dec)+'</span></div></div>'});};
+  if(D.on.corpo){kp('peso','Peso',D.pI,D.pF,'kg',1,'peso');kp('bf','Massa grassa',D.bfI,D.bfF,'%',1,'grasso','punti');kp('lm','Massa magra',D.lmI,D.lmF,'kg',1,'magra');}
+  if(D.on.circ&&D.vita)kp('vita','Vita',D.vita.i,D.vita.f,'cm',1,'tronco');if(D.on.pliche&&D.sumI!=null)kp('sum','Somma pliche',D.sumI,D.sumF,'mm',1,'grasso');
+  if(D.on.forza){const m=rpMediaForza(D.forza);K.push({k:'forza',h:'<div><div class="kl">Forza nei test</div><div class="kv">'+rpD(m,0)+'<small>%</small></div><div class="kd"><span>'+(D.forza.length>1?'media di '+D.forza.length+' esercizi':e(D.forza[0].nome))+'</span></div></div>'});}
+  let kk=K;if(kk.length>5)kk=kk.filter(q=>q.k!=='sum');const kpi=kk.length?'<div class="kp" style="--n:'+Math.max(3,kk.length)+'">'+kk.map(q=>q.h).join('')+'</div>':'';
+  const sint=(o.sintesi!=null&&o.sintesi!=='')?o.sintesi:D.sintesiAuto;const hero=D.on.foto?D.foto[0]:null;
+  const intest='<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:8mm"><div><h1>'+e(D.nome)+'</h1></div><div style="text-align:right;font-size:10.5px;color:#5d6b7b;line-height:1.55;padding-bottom:1mm">'+(D.sett?'<b style="color:#1e3a5f;font-size:12px">'+D.sett+(D.sett===1?' settimana':' settimane')+'</b><br>':'')+per+'</div></div><div class="oro"></div><div style="font-size:13px;color:#3a4756;margin-bottom:5mm">Prima e dopo'+(D.titolo?' il programma <b style="color:#1e3a5f">'+e(D.titolo)+'</b>':'')+'</div>';
+  pg(intest+(hero?'<div class="duo">'+foto(hero,'a','134mm')+foto(hero,'b','134mm')+'</div>':'')+'<div style="margin-top:'+(hero?'7mm':'10mm')+'">'+kpi+'</div>'+(sint?'<div class="txt" style="margin-top:7mm;'+(hero?'font-size:11.5px;':'font-size:14px;')+'max-width:none">'+e(sint)+'</div>':''));
+  // altre foto
+  if(D.on.foto&&D.foto.length>1){const alt=D.foto.slice(1);const blocco=(f,h)=>'<div><h3 style="margin-bottom:1.5mm">'+f.lab+'</h3><div class="duo">'+foto(f,'a',h)+foto(f,'b',h)+'</div></div>';
+    const h=alt.length===3?blocco(alt[0],'112mm')+'<div style="display:grid;grid-template-columns:1fr 1fr;gap:7mm;margin-top:6mm">'+blocco(alt[1],'86mm')+blocco(alt[2],'86mm')+'</div>':alt.map(f=>blocco(f,alt.length===1?'140mm':'100mm')).join('<div style="height:6mm"></div>');pg(tit('Foto a confronto','Stessa posa, inizio e fine del programma.')+'<div style="margin-top:4mm">'+h+'</div>');}
+  // peso e composizione
+  if(D.on.corpo){let h=tit('Peso e composizione corporea',D.bfDaPliche?'La massa grassa è stimata dalle pliche, con la stessa formula all’inizio e alla fine.':'');
+    if(D.lmI!=null){const mx=Math.max(D.pI,D.pF);const riga=(l,fm,lm,p)=>'<div class="cmp"><b style="color:#1e3a5f">'+l+'</b><div class="seg" style="width:'+(p/mx*100).toFixed(1)+'%"><div style="flex:'+lm.toFixed(2)+' 0 0;min-width:0;background:'+RP_DOPO+';color:#fff">'+rpF(lm)+' kg</div><div style="flex:'+fm.toFixed(2)+' 0 0;min-width:0;background:'+RP_ORO+';color:#1c2733">'+(fm/mx>0.09?rpF(fm)+' kg':'')+'</div></div><div style="text-align:right;font-weight:700;color:#1e3a5f">'+rpF(p)+' kg</div></div>';
+      h+='<div class="sez"><h3>Di cosa è fatto il peso</h3><div class="lg"><span><i style="background:'+RP_DOPO+'"></i>Massa magra</span><span><i style="background:'+RP_ORO+'"></i>Massa grassa</span></div>'+riga('Prima',D.fmI,D.lmI,D.pI)+riga('Dopo',D.fmF,D.lmF,D.pF)+'</div>';}
+    if(D.pesoS.length>2)h+='<div class="sez"><h3>Andamento del peso (kg)</h3>'+rpLinea(D.pesoS,'kg',RP_DOPO)+'</div>';
+    if(D.bfS.length>2)h+='<div class="sez"><h3>Andamento della massa grassa (%)</h3>'+rpLinea(D.bfS,'%',RP_ORO,{h:150})+'</div>';
+    const R=[];const rg=(n,i,f,u,dec,t,s)=>{if(i==null||f==null||isNaN(i)||isNaN(f))return;const d=f-i;R.push('<tr><td class="n">'+n+(s?'<span class="s">'+s+'</span>':'')+'</td><td class="p">'+rpF(i,dec)+u+'</td><td class="f">'+rpF(f,dec)+u+'</td><td class="d '+(rpBuono(D,t,d)?'ok':'')+'">'+rpD(d,dec)+'</td></tr>');};
+    rg('Peso',D.pI,D.pF,' kg',1,'peso');rg('Massa grassa',D.bfI,D.bfF,' %',1,'grasso');rg('Massa grassa in kg',D.fmI,D.fmF,' kg',1,'grasso');rg('Massa magra in kg',D.lmI,D.lmF,' kg',1,'magra');
+    if(D.alt&&D.pI!=null&&D.pF!=null){const m=D.alt/100;rg('Indice di massa corporea',D.pI/m/m,D.pF/m/m,'',1,'');}if(D.alt&&D.vita&&D.on.circ)rg('Rapporto vita / altezza',D.vita.i/D.alt,D.vita.f/D.alt,'',2,'','valore di riferimento: sotto 0,5');
+    h+='<div class="sez"><table><thead><tr><th>Valori</th><th>Prima</th><th>Dopo</th><th>Differenza</th></tr></thead><tbody>'+R.join('')+'</tbody></table></div>';pg(h);}
+  // pliche e circonferenze
+  if(D.on.pliche||D.on.circ){const blocchi=[];
+    if(D.on.pliche){const mx=Math.max.apply(null,D.pliche.map(p=>Math.max(p.i,p.f)));blocchi.push('<div><h3>Pliche (mm)</h3>'+leg+'<table class="a"><thead><tr><th>Punto</th><th>Prima</th><th>Dopo</th><th>Diff.</th><th style="width:24mm"></th></tr></thead><tbody>'+D.pliche.map(p=>'<tr><td class="n">'+e(p.nome)+'</td><td class="p">'+rpN(p.i)+'</td><td class="f">'+rpN(p.f)+'</td><td class="d '+(rpBuono(D,'grasso',p.f-p.i)?'ok':'')+'">'+rpD(p.f-p.i)+'</td><td class="g"><i class="bar" style="width:'+(p.i/mx*100).toFixed(1)+'%;background:'+RP_PRIMA+'"></i><i class="bar" style="width:'+(p.f/mx*100).toFixed(1)+'%;background:'+RP_DOPO+'"></i></td></tr>').join('')+(D.sumI!=null?'<tr class="tot"><td>Somma</td><td>'+rpN(D.sumI)+'</td><td>'+rpN(D.sumF)+'</td><td class="d '+(D.sumF<D.sumI?'ok':'')+'">'+rpD(D.sumF-D.sumI)+'</td><td></td></tr>':'')+'</tbody></table></div>');}
+    if(D.on.circ){const mx=Math.max.apply(null,D.circ.map(p=>Math.abs(p.f-p.i)).concat([0.1]));const tr={Vita:1,Fianchi:1,Bacino:1,Collo:1};blocchi.push('<div><h3>Circonferenze (cm)</h3><div class="lg"><span>Le barre mostrano i centimetri persi o guadagnati</span></div><table class="a"><thead><tr><th>Punto</th><th>Prima</th><th>Dopo</th><th>Diff.</th><th style="width:24mm"></th></tr></thead><tbody>'+D.circ.map(p=>{const d=p.f-p.i,w=Math.abs(d)/mx*48;return '<tr><td class="n">'+e(p.nome)+'</td><td class="p">'+rpN(p.i)+'</td><td class="f">'+rpN(p.f)+'</td><td class="d '+(rpBuono(D,tr[p.k]?'tronco':'arto',d)?'ok':'')+'">'+rpD(d)+'</td><td class="g"><div style="position:relative;height:8px;border-left:1px solid #aeb8c4;margin-left:50%"><i style="position:absolute;top:1px;height:6px;background:'+RP_DOPO+';width:'+(w*2).toFixed(1)+'%;'+(d<0?'right:100%;border-radius:3px 0 0 3px':'left:0;border-radius:0 3px 3px 0')+'"></i></div></td></tr>';}).join('')+'</tbody></table></div>');}
+    pg(tit('Misure del corpo','Stessi punti di misura, inizio e fine del programma.')+'<div style="margin-top:8mm;display:grid;grid-template-columns:'+(blocchi.length>1?'1fr 1fr':'125mm')+';gap:11mm;align-items:start">'+blocchi.join('')+'</div>');}
+  // forza
+  const tabF=(L,mx,cel,th)=>'<table><thead><tr><th>Esercizio</th><th>'+th[0]+'</th><th>'+th[1]+'</th><th>Diff.</th><th style="width:52mm"></th></tr></thead><tbody>'+L.map(q=>{const d=q.f.rm-q.i.rm;return '<tr><td class="n">'+e(q.nome)+'</td><td class="p">'+cel(q.i)+'</td><td class="f">'+cel(q.f)+'</td><td class="d '+(d>0?'ok':'')+'">'+rpD(d)+' kg<span class="s">'+rpD(q.pct,0)+'%</span></td><td class="g"><i class="bar" style="width:'+(q.i.rm/mx*100).toFixed(1)+'%;background:'+RP_PRIMA+'"></i><i class="bar" style="width:'+(q.f.rm/mx*100).toFixed(1)+'%;background:'+RP_DOPO+'"></i></td></tr>';}).join('')+'</tbody></table>';
+  const maxRm=(L)=>Math.max.apply(null,L.map(q=>Math.max(q.i.rm,q.f.rm)));const pezzi=(L,n)=>{const out=[];for(let i=0;i<L.length;i+=n)out.push(L.slice(i,i+n));return out;};
+  if(D.on.forza){const cel=(p)=>rpN(p.rm)+' kg<span class="s">'+(p.t==='diretto'?'test diretto':rpN(p.kg)+' kg × '+rpN(p.rip,0))+'</span>';const mini=D.forza.filter(q=>q.s.length>2).slice(0,6);const S=pezzi(D.forza,16);
+    const gm=mini.length?'<div class="sez"><h3>Come è cresciuto il massimale (kg)</h3><div class="min">'+mini.map(q=>'<div><div class="t">'+e(q.nome)+'</div>'+rpLinea(q.s.map(p=>({d:p.d,v:p.rm})),'kg',RP_DOPO,{w:215,h:118,mini:1,min:5})+'</div>').join('')+'</div></div>':'';
+    S.forEach((L,i)=>pg(tit('Forza','Massimale su una ripetizione (1RM). Il test diretto è il carico sollevato davvero, quello indiretto è stimato da una serie di più ripetizioni.')+'<div style="margin-top:7mm">'+leg+tabF(L,maxRm(D.forza),cel,['Prima','Dopo'])+'</div>'+(i===S.length-1&&(L.length<=8||mini.length<4&&L.length<=11)?gm:'')));
+    if(gm&&!(S[S.length-1].length<=8||mini.length<4&&S[S.length-1].length<=11))pg(tit('Forza')+gm);}
+  if(D.on.diario){const cel=(p)=>rpN(p.kg)+' kg × '+rpN(p.rip,0)+'<span class="s">settimana '+(p.w+1)+' · 1RM stimato '+rpN(p.rm,0)+'</span>';pezzi(D.diario,17).forEach(L=>pg(tit('Carichi in allenamento','La serie migliore della prima e dell’ultima settimana segnate nel diario. Barre e differenza sono sul massimale stimato.')+'<div style="margin-top:7mm">'+leg+tabF(L,maxRm(D.diario),cel,['Prima','Dopo'])+'</div>'));}
+  // percorso
+  const firma='<div style="margin-top:9mm;font-size:11px;color:#3a4756">Il tuo coach<br><b style="font-family:\'Barlow Condensed\',Arial;font-size:20px;color:#1e3a5f">'+e(D.coach)+'</b></div>';
+  if(D.on.stile||(o.commento||'').trim()||(o.prossimo||'').trim()){let h=tit('Il percorso');
+    if(D.on.stile)h+='<div class="sez" style="margin-top:6mm"><h3>Dai check-in settimanali, da 1 a 5</h3>'+D.stile.map(s=>'<div class="st"><b>'+e(s.lab)+'</b><div class="dots">'+s.L.slice(-24).map(v=>'<i style="height:'+(v/5*100)+'%"></i>').join('')+'</div><div style="text-align:right"><span style="color:#5d6b7b">da '+rpN(s.i)+' a </span><b style="color:#1e3a5f;font-size:13px">'+rpN(s.f)+'</b></div></div>').join('')+'<div class="note" style="margin-top:2mm">Una barra per ogni check-in. I due valori sono la media dei primi e degli ultimi check-in.</div></div>';
+    if((o.commento||'').trim())h+='<div class="sez"><h3>Il commento del coach</h3><div class="txt">'+e(o.commento.trim())+'</div></div>';if((o.prossimo||'').trim())h+='<div class="sez"><h3>I prossimi obiettivi</h3><div class="txt">'+e(o.prossimo.trim())+'</div></div>';
+    if((o.commento||'').trim()||(o.prossimo||'').trim())h+=firma;pg(h);}
+  const met=[];if(D.on.corpo&&D.bfDaPliche)met.push('Massa grassa: '+e(D.formula)+' ed equazione di Siri. È una stima, con un margine di alcuni punti percentuali: conta il confronto tra due misure prese allo stesso modo.');if(D.on.forza&&D.forza.some(q=>q.i.t!=='diretto'||q.f.t!=='diretto')||D.on.diario)met.push('1RM indiretto: formula di Brzycki, peso / (1,0278 − 0,0278 × ripetizioni).');
+  if(met.length)pagine[pagine.length-1]+='<div class="note" style="margin-top:auto;padding-top:6mm">'+met.join('<br>')+'</div>';
+  const n=pagine.length;const body=pagine.map((h,i)=>'<section class="pg">'+top+h+'<div class="ft" '+(i===n-1&&met.length?'style="margin-top:0"':'')+'><span>Report prima e dopo, '+per+'</span><span>'+(i+1)+' / '+n+'</span></div></section>').join('');
+  return {body,pagine:n,titolo:'Report prima e dopo - '+D.nome};}
+
 // campi dello stato che non si salvano (vedi persist): se cambiano solo questi non c'è niente di nuovo
-const TRANSITORI=['cardioProgEditor','pdc','saveModal','progEditor','pd','panel','saveSel','saveClienteId','dbDraft','storageOK','picker','pickerPos','bulkText','splitModal','cliSearch','bulkSerie','gw','cf','progFilter','_pt','genLoading','genErr','genProgress','promptOpen','genPromptCopy','monitPaste','monitPrev','qd','ciPaste','ciPasteOpen','respPaste','vidPlay','tplOpen','tplDismissId','arriviOnline','onlineInfo','exQ','tplNome','saveMode','gs','as','bk'];
+const TRANSITORI=['cardioProgEditor','pdc','saveModal','progEditor','pd','panel','saveSel','saveClienteId','dbDraft','storageOK','picker','pickerPos','bulkText','splitModal','cliSearch','bulkSerie','gw','cf','progFilter','_pt','genLoading','genErr','genProgress','promptOpen','genPromptCopy','monitPaste','monitPrev','qd','ciPaste','ciPasteOpen','respPaste','vidPlay','tplOpen','tplDismissId','arriviOnline','onlineInfo','exQ','tplNome','saveMode','gs','as','bk','rp'];
 
 class Component extends DCLogic {
   state=(()=>{
@@ -3862,7 +4023,7 @@ class Component extends DCLogic {
     else{el.textContent='⚠ Non salvato — usa ⬇ Export';el.style.color='#c0392b';}
     el.style.opacity='1';
   }
-  componentDidUpdate(){if(this._dbPronto===false)return;this._syncVid();if(!this._datiCambiati())return;this._dirty=true;clearTimeout(this._sv);const el=document.getElementById('__saveIndic');if(el){el.textContent='⟳ Salvataggio…';el.style.color='#9a6a08';el.style.opacity='1';}this._sv=setTimeout(()=>{const okSave=this.persist();const e2=document.getElementById('__saveIndic');if(e2){if(okSave){const t=new Date();e2.textContent='✓ Salvato '+('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2);e2.style.color='#1e8e5a';}else{e2.textContent=this._spazioPieno?('⚠ Memoria del browser piena ('+this._spazioPieno+' KB) — usa ⬇ Export'):'⚠ Non salvato — usa Export';e2.style.color='#c0392b';}e2.style.opacity='1';}},600);}
+  componentDidUpdate(){if(this._dbPronto===false)return;this._syncVid();this._rpAgg();if(!this._datiCambiati())return;this._dirty=true;clearTimeout(this._sv);const el=document.getElementById('__saveIndic');if(el){el.textContent='⟳ Salvataggio…';el.style.color='#9a6a08';el.style.opacity='1';}this._sv=setTimeout(()=>{const okSave=this.persist();const e2=document.getElementById('__saveIndic');if(e2){if(okSave){const t=new Date();e2.textContent='✓ Salvato '+('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2);e2.style.color='#1e8e5a';}else{e2.textContent=this._spazioPieno?('⚠ Memoria del browser piena ('+this._spazioPieno+' KB) — usa ⬇ Export'):'⚠ Non salvato — usa Export';e2.style.color='#c0392b';}e2.style.opacity='1';}},600);}
 
   active(){return this.state.schede.find(s=>s.id===this.state.activeId)||this.state.schede[0];}
   mutA(fn){this.setState(st=>({schede:st.schede.map(s=>s.id!==st.activeId?fn(clone(s)):s).map(s=>s)}));}
@@ -4185,6 +4346,63 @@ class Component extends DCLogic {
     +'document.getElementById("cp").addEventListener("click",function(){var t=document.getElementById("code");t.select();t.setSelectionRange(0,999999);try{document.execCommand("copy");}catch(e){}if(navigator.clipboard)navigator.clipboard.writeText(t.value);this.textContent="Copiato ✓";});'
     +'document.getElementById("sh").addEventListener("click",function(){var v=document.getElementById("code").value;if(navigator.share)navigator.share({title:"Diario alimentare",text:v}).catch(function(){});else window.open("https://wa.me/?text="+encodeURIComponent(v),"_blank");});'
     +'render();'+E+'</body></html>';}
+
+  // ---- REPORT PRIMA E DOPO ----
+  // le scelte del report restano nella scheda del cliente (c.report), così entrano nel backup
+  onRpOpen=()=>this.setState({rp:{}});
+  onRpClose=()=>{this._rpHtml='';this._rpDoc=null;this.setState({rp:null});};
+  _rpSet(patch){this.setState(st=>({clienti:st.clienti.map(c=>c.id===st.clienteId?Object.assign({},c,{report:Object.assign({},c.report||{},patch)}):c)}));}
+  _rpD(){const st=this.state,c=this.activeCli();return rpDati(c,{mx:this._mxList(c.id),checks:this.checksOf(c.id),media:st.checkMedia,schede:st.schede,logs:st.logs,salvate:st.schedeSalvate});}
+  _rpFoto(key){this._mURL=this._mURL||{};this._rpLoad=this._rpLoad||{};if(this._mURL[key]||this._rpLoad[key])return;this._rpLoad[key]=1;idbGet(key).then(b=>{if(!b)return;this._mURL[key]=URL.createObjectURL(b);delete this._rpLoad[key];this.forceUpdate();}).catch(()=>{delete this._rpLoad[key];});}
+  // i caratteri sono già dentro l'app: li passo al report, che così è uguale anche senza internet
+  _rpFont(){if(this._rpFF==null){let s='';try{Array.from(document.styleSheets).forEach(ss=>{let r=[];try{r=Array.from(ss.cssRules||[]);}catch(e){}r.forEach(x=>{if(x.type===5)s+=x.cssText;});});}catch(e){}this._rpFF=s;}return this._rpFF;}
+  // aggiorna l'anteprima solo se è cambiata, senza perdere il punto in cui si stava guardando
+  _rpAgg(){if(!this.state.rp){this._rpDoc=null;return;}const fr=document.getElementById('jpt-report-frame');const doc=fr&&fr.contentDocument;if(!doc)return;const D=this._rpD();D.foto.forEach(f=>{this._rpFoto(f.a);this._rpFoto(f.b);});
+    const R=rpHTML(D,{url:this._mURL||{},logo:(window.__resources&&window.__resources.icon)||''});if(this._rpDoc!==doc){this._rpDoc=doc;this._rpHtml='';
+      doc.open();doc.write('<!DOCTYPE html><html lang="it" translate="no" class="notranslate"><head><meta name="google" content="notranslate"><meta charset="utf-8"><title></title><style>'+this._rpFont()+'</style><style>'+RP_CSS+'@media screen{.ph img{cursor:grab;touch-action:none}}</style></head><body></body></html>');doc.close();this._rpGesti(doc);}
+    if(this._rpTiene||R.body===this._rpHtml)return;this._rpHtml=R.body;doc.body.innerHTML=R.body;doc.title=R.titolo;this._rpTitolo=R.titolo;
+    const z=Math.min(1,(fr.clientWidth-24)/800);doc.body.style.zoom=z<1&&z>0?z:'';
+    const lunghe=[];Array.from(doc.querySelectorAll('.pg')).forEach((p,i)=>{if(p.scrollHeight>p.clientHeight+2)lunghe.push(i+1);});const av=document.getElementById('jpt-report-avviso');if(av){av.textContent=lunghe.length?'⚠ A pagina '+lunghe.join(', ')+' il testo non ci sta tutto: accorcialo.':'';av.style.display=lunghe.length?'block':'none';}}
+  // trascina = centra la foto, rotella = ingrandisci, doppio clic = torna com'era
+  _rpGesti(doc){const cropOf=(k)=>Object.assign({x:50,y:50,z:1},((this.activeCli().report||{}).crop||{})[k]);const metti=(im,c)=>{im.style.objectPosition=im.style.transformOrigin=c.x+'% '+c.y+'%';im.style.transform='scale('+c.z+')';};
+    const salva=(k,c)=>{this._rpTiene=false;const r=this.activeCli().report||{};this._rpSet({crop:Object.assign({},r.crop||{},{[k]:c})});};const box=(e)=>{const b=e.target&&e.target.closest?e.target.closest('[data-crop]'):null;const im=b&&b.querySelector('img');return im?{b,im,k:b.dataset.crop}:null;};const lim=(v,a,b)=>Math.round(Math.max(a,Math.min(b,v))*100)/100;let g=null,tw=null,rot=null;
+    const chiudiRotella=()=>{if(!rot)return;clearTimeout(tw);const q=rot;rot=null;salva(q.k,q.c);};
+    doc.addEventListener('pointerdown',e=>{const t=box(e);if(!t||e.button)return;e.preventDefault();chiudiRotella();this._rpTiene=true;const c=cropOf(t.k);const W=t.b.clientWidth,H=t.b.clientHeight,s=Math.max(W/(t.im.naturalWidth||W),H/(t.im.naturalHeight||H))*c.z;
+      g={t,c,x:e.clientX,y:e.clientY,x0:c.x,y0:c.y,sx:t.im.naturalWidth*s-W,sy:t.im.naturalHeight*s-H};try{t.im.setPointerCapture(e.pointerId);}catch(err){}});
+    doc.addEventListener('pointermove',e=>{if(!g)return;if(g.sx>1)g.c.x=lim(g.x0-(e.clientX-g.x)/g.sx*100,0,100);if(g.sy>1)g.c.y=lim(g.y0-(e.clientY-g.y)/g.sy*100,0,100);metti(g.t.im,g.c);});
+    const fine=()=>{if(!g)return;const q=g;g=null;if(q.c.x===q.x0&&q.c.y===q.y0){this._rpTiene=false;return;}salva(q.t.k,q.c);};doc.addEventListener('pointerup',fine);doc.addEventListener('pointercancel',fine);
+    doc.addEventListener('wheel',e=>{const t=box(e);if(!t||g)return;e.preventDefault();if(rot&&rot.k!==t.k)chiudiRotella();if(!rot)rot={k:t.k,c:cropOf(t.k)};this._rpTiene=true;rot.c.z=lim(rot.c.z*(e.deltaY<0?1.06:1/1.06),1,3);metti(t.im,rot.c);clearTimeout(tw);tw=setTimeout(chiudiRotella,450);},{passive:false});
+    doc.addEventListener('dblclick',e=>{const t=box(e);if(t)salva(t.k,{x:50,y:50,z:1});});}
+  onRpStampa=()=>{const fr=document.getElementById('jpt-report-frame');const w=fr&&fr.contentWindow;if(!w)return;this._rpAgg();
+    // il nome del file PDF proposto dal browser è il titolo della pagina
+    const prima=document.title;document.title=this._rpTitolo||prima;const torna=()=>{document.title=prima;};w.addEventListener('afterprint',torna,{once:true});setTimeout(torna,60000);w.focus();w.print();};
+  onRpWa=()=>{const c=this.activeCli();const t='Ciao'+(c.anag.nome?' '+c.anag.nome.trim().split(' ')[0]:'')+'! Ti mando il report del tuo percorso: foto, misure e forza, prima e dopo il programma. Guardalo con calma e poi ne parliamo insieme.';window.open('https://wa.me/'+waNum(c.anag.telefono)+'?text='+encodeURIComponent(t),'_blank','noopener');};
+  _rpModal(){const st=this.state;if(!st.rp)return null;const R=React.createElement;const c=this.activeCli(),o=c.report||{},D=this._rpD();const iso=(d)=>d?ciIso(d):'';
+    const lab={fontSize:11.5,fontWeight:700,color:'#3a414c',display:'block',marginBottom:4};const inp={width:'100%',boxSizing:'border-box',background:'#fff',border:'1px solid #d9dde3',borderRadius:8,padding:'8px 9px',fontSize:12.5,color:'#1c2127',fontFamily:'inherit'};
+    const campo=(l,el,k)=>R('label',{key:k||l,style:{display:'block',marginBottom:12,minWidth:0}},R('span',{style:lab},l),el);const due=(k,a,b)=>R('div',{key:k,style:{display:'grid',gridTemplateColumns:'1fr 1fr',gap:9}},a,b);
+    const testo=(k,ph,val)=>R('input',{style:inp,value:o[k]==null?(val||''):o[k],placeholder:ph,onChange:e=>this._rpSet({[k]:e.target.value})});const data=(k,d)=>R('input',{type:'date',style:inp,value:iso(d),onChange:e=>this._rpSet({[k]:e.target.value})});
+    const area=(k,ph,righe,val)=>R('textarea',{style:Object.assign({},inp,{resize:'vertical',lineHeight:1.5}),rows:righe,value:(o[k]==null||(k==='sintesi'&&o[k]===''))?(val||''):o[k],placeholder:ph,onChange:e=>this._rpSet({[k]:e.target.value})});
+    const sel=(k,val)=>R('select',{style:inp,value:val,onChange:e=>this._rpSet({[k]:e.target.value})},D.fonti.map(f=>R('option',{key:f.k,value:f.k},f.lab)));
+    const manca={foto:D.fonti.length<2?'servono foto di inizio e di fine (Check fotografici)':'le due date scelte non hanno la stessa posa',corpo:'servono peso o pliche di inizio e di fine',pliche:'compila le colonne Inizio e Fine',circ:'compila le colonne Inizio e Fine',forza:'servono due test dello stesso esercizio (Test › Massimali)',diario:'servono almeno due settimane segnate nel programma aperto',stile:'servono almeno due check-in con i voti'};
+    const nota={foto:D.foto.length===1?'1 posa':D.foto.length+' pose',corpo:D.lmI!=null?'peso, grasso, magro':(D.pF!=null?'solo peso':'solo massa grassa'),pliche:D.pliche.length+(D.pliche.length===1?' punto':' punti'),circ:D.circ.length+(D.circ.length===1?' misura':' misure'),forza:D.forza.length+(D.forza.length===1?' esercizio':' esercizi'),diario:D.diarioSuo?D.diario.length+(D.diario.length===1?' esercizio':' esercizi'):'controlla: il programma aperto non risulta assegnato a questo cliente',stile:'dai check-in'};
+    const sezioni=RP_SEZ.map(s=>{const ha=D.ha[s.k];return R('label',{key:s.k,style:{display:'flex',gap:9,alignItems:'flex-start',padding:'7px 0',borderBottom:'1px solid #eef0f3',cursor:ha?'pointer':'default'}},R('input',{type:'checkbox',checked:!!D.on[s.k],disabled:!ha,'data-rp':s.k,style:{marginTop:2},onChange:e=>this._rpSet({sez:Object.assign({},o.sez||{},{[s.k]:e.target.checked})})}),
+      R('span',{style:{minWidth:0}},R('span',{style:{display:'block',fontSize:12.5,fontWeight:700,color:ha?'#1c2127':'#8a929d'}},s.lab),R('span',{style:{display:'block',fontSize:11,lineHeight:1.4,color:ha?'#6a7280':'#a05a12'}},ha?nota[s.k]:manca[s.k])));});
+    const h=(t)=>R('div',{key:'h'+t,style:{fontFamily:"'Barlow Condensed'",fontWeight:800,fontSize:17,color:'#1e3a5f',margin:'18px 0 9px'}},t);
+    const bt=(k,t,f,bg,col,bd)=>R('button',{key:k,onClick:f,style:{background:bg,color:col,border:'1px solid '+(bd||bg),borderRadius:9,padding:'10px 16px',fontWeight:800,fontSize:13,cursor:'pointer',whiteSpace:'nowrap'}},t);
+    return R('div',{id:'jpt-report',style:{position:'fixed',inset:0,zIndex:120,background:'#16293f',display:'flex',flexDirection:'column'}},
+      R('div',{style:{display:'flex',alignItems:'center',gap:9,flexWrap:'wrap',padding:'11px 16px',color:'#fff'}},R('div',{style:{fontFamily:"'Barlow Condensed'",fontWeight:800,fontSize:21}},'Report prima e dopo'),R('div',{style:{fontSize:13,color:'#bcc9da'}},D.nome),R('div',{style:{flex:1}}),
+        bt('p','⬇ Salva PDF',this.onRpStampa,'#d4a017','#16293f'),bt('w','Scrivi su WhatsApp',this.onRpWa,'transparent','#fff','rgba(255,255,255,.35)'),bt('x','Chiudi',this.onRpClose,'transparent','#bcc9da','rgba(255,255,255,.35)')),
+      R('div',{style:{flex:1,minHeight:0,display:'flex',flexWrap:window.innerWidth<820?'wrap':'nowrap',overflow:window.innerWidth<820?'auto':'hidden'}},
+        R('div',{style:{width:window.innerWidth<820?'100%':340,flexShrink:0,boxSizing:'border-box',background:'#fff',overflowY:'auto',padding:'2px 16px 24px'}},
+          R('div',{id:'jpt-report-avviso',style:{display:'none',background:'#fdf3dc',color:'#7a5206',borderRadius:8,padding:'8px 10px',fontSize:12,fontWeight:700,marginTop:12}}),
+          h('Periodo'),due('d',campo('Inizio',data('da',D.da)),campo('Fine',data('a',D.a))),campo('Nome del programma',testo('titolo','es. Ricomposizione autunno',D.programma)),
+          due('pp',campo('Peso iniziale (kg)',testo('pesoI',D.pI!=null?rpN(D.pI):'kg')),campo('Peso finale (kg)',testo('pesoF',D.pF!=null?rpN(D.pF):'kg'))),
+          D.fonti.length>1?[h('Foto'),due('ff',campo('Prima',sel('fa',D.fA?D.fA.k:'')),campo('Dopo',sel('fb',D.fB?D.fB.k:''))),R('div',{key:'fh',style:{fontSize:11.5,color:'#6a7280',lineHeight:1.5}},'Nell’anteprima trascina una foto per centrarla e usa la rotella per ingrandirla. Doppio clic per tornare indietro.')]:null,
+          h('Cosa mettere nel report'),sezioni,
+          h('Testi'),campo('Riassunto in copertina',area('sintesi','',6,D.sintesiAuto),'s'),(o.sintesi!=null&&o.sintesi!=='')?R('button',{key:'rs',onClick:()=>this._rpSet({sintesi:null}),style:{background:'none',border:'none',padding:0,margin:'-6px 0 12px',color:'#1f6aa0',fontWeight:700,fontSize:12,cursor:'pointer'}},'Riscrivi dai dati'):null,
+          campo('Il tuo commento',area('commento','Cosa è andato bene, cosa ti ha colpito del suo percorso…',5),'c'),campo('Prossimi obiettivi',area('prossimo','Da dove ripartite',3),'n'),
+          R('div',{key:'fine',style:{fontSize:11.5,color:'#6a7280',lineHeight:1.5}},'«Salva PDF» apre la stampa del browser: come destinazione scegli «Salva come PDF». Poi su WhatsApp alleghi il file.')),
+        R('iframe',{id:'jpt-report-frame',title:'Anteprima del report',style:{flex:1,minWidth:window.innerWidth<820?'100%':0,height:window.innerWidth<820?'80vh':'auto',border:'none',background:'#e7eaee'}})));}
 
   // confronto foto prima/dopo
   _cfChecks(){const st=this.state;const pref=st.clienteId+'|';const withFoto={};Object.keys(st.checkMedia||{}).forEach(k=>{if(k.indexOf(pref)!==0)return;const parts=k.split('|');if(parts[2]==='video')return;withFoto[+parts[1]]=true;});
@@ -5997,6 +6215,7 @@ table{width:100%;border-collapse:collapse;font-size:9px}th{background:#1e3a5f;co
           has:!!meta&&!!url,imgs:(meta&&meta.t==='img'&&url)?[{url}]:[],
           vidEl:(meta&&meta.t==='vid'&&url)?React.createElement('video',{key:key+'|'+url,src:url,controls:true,playsInline:true,style:{width:'100%',height:110,borderRadius:6,background:'#000',objectFit:'cover',display:'block'}}):null,
           empty:!meta&&!loading,loading};})}));
+    out.onRpOpen=this.onRpOpen;out.rpModalEl=this._rpModal();
     // confronto foto prima/dopo
     out.onCmpFotoOpen=this.onCmpFotoOpen;out.onCmpFotoClose=this.onCmpFotoClose;out.onCmpFotoPose=this.onCmpFotoPose;out.onCmpFotoNav=this.onCmpFotoNav;out.onCmpFotoWeek=this.onCmpFotoWeek;
     const cf=st.cf;out.cfOpen=!!cf;
