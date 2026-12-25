@@ -84,3 +84,19 @@ BOT PER I CLIENTI (versione 20 dic 2026, in prova)
   La domenica sera chiede il check-in ai clienti.
 - Per togliere un cliente: scheda Atleta > "Scollega" (il bot lo avvisa),
   oppure il cliente scrive /scollega.
+
+BACKUP ONLINE (versione 25 dic 2026)
+- In alto premi "Backup online" > "Attiva il backup online", scegli una password
+  (almeno 10 caratteri, va bene una frase) e premi "Attiva". Si fa una volta sola.
+- Poi scarica il "foglio di recupero", stampalo e scrivici la password A MANO.
+  Senza password il backup non si apre: nessuno puo' recuperarla per te.
+- Da li' in poi fa tutto da solo: pochi minuti dopo ogni modifica i dati si copiano
+  online. Il pulsante in alto dice come va: "Backup" con la spunta = tutto al sicuro.
+- I dati partono gia' cifrati: online nessuno puo' leggerli.
+- Si salvano clienti, schede, piani, diario e foto. I video e i file oltre 3 MB no.
+- COMPUTER ROTTO O NUOVO: apri l'app, "Backup online" > "Ripristina da un backup
+  online", scrivi la password, "Cerca i miei backup", poi "Ripristina" sul primo.
+- HAI CANCELLATO QUALCOSA PER SBAGLIO: "Backup online" > "Vedi i backup salvati"
+  e scegli la data. Restano: gli ultimi 10, uno al giorno per 2 settimane e
+  uno a settimana per 3 mesi.
+- L'Export a mano c'e' sempre: fallo ogni tanto e tienilo su una chiavetta.

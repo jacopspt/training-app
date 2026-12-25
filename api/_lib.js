@@ -11,8 +11,15 @@ function conf() {
   return url && token ? { url: url.replace(/\/+$/, ""), token } : null;
 }
 
-async function redis(cmd) {
-  const c = conf();
+// Il backup può stare in un archivio a parte (per esempio in Europa): basta collegarne un altro
+// al progetto Vercel con prefisso BACKUP. Senza, usa lo stesso archivio di tutto il resto.
+function confBackup() {
+  const url = process.env.BACKUP_KV_REST_API_URL || "", token = process.env.BACKUP_KV_REST_API_TOKEN || "";
+  return url && token ? { url: url.replace(/\/+$/, ""), token } : conf();
+}
+const redis = (cmd) => redisSu(conf(), cmd);
+const redisBackup = (cmd) => redisSu(confBackup(), cmd);
+async function redisSu(c, cmd) {
   if (!c) { const e = new Error("archivio-mancante"); e.code = 503; throw e; }
   const r = await fetch(c.url, {
     method: "POST",
@@ -67,4 +74,4 @@ function wrap(fn) {
   };
 }
 
-module.exports = { redis, conf, send, body, okToken, coachOk, gz, ungz, wrap };
+module.exports = { redis, redisBackup, conf, send, body, okToken, coachOk, gz, ungz, wrap };

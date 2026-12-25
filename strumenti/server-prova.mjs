@@ -14,7 +14,12 @@ export async function avvia() {
       if (cmd === "PING") r = "PONG";
       else if (cmd === "GET") r = db.has(a[0]) ? db.get(a[0]) : null;
       else if (cmd === "SET") { if (a.includes("NX") && db.has(a[0])) r = null; else { db.set(a[0], a[1]); r = "OK"; } }
-      else if (cmd === "DEL") { r = db.delete(a[0]) ? 1 : 0; }
+      else if (cmd === "DEL") { r = a.filter((k) => db.delete(k)).length; }
+      else if (cmd === "EXPIRE") r = 1;
+      else if (cmd === "HSET") { const H = db.get(a[0]) || {}; H[a[1]] = a[2]; db.set(a[0], H); r = 1; }
+      else if (cmd === "HDEL") { const H = db.get(a[0]) || {}; a.slice(1).forEach((k) => delete H[k]); db.set(a[0], H); r = 1; }
+      else if (cmd === "HKEYS") r = Object.keys(db.get(a[0]) || {});
+      else if (cmd === "HVALS") r = Object.values(db.get(a[0]) || {});
       else if (cmd === "INCR") { r = (Number(db.get(a[0])) || 0) + 1; db.set(a[0], String(r)); }
       else if (cmd === "RPUSH") { const L = db.get(a[0]) || []; L.push(...a.slice(1)); db.set(a[0], L); r = L.length; }
       else if (cmd === "LRANGE" || cmd === "LTRIM") { const L = db.get(a[0]) || []; const n = L.length; let i = +a[1], j = +a[2]; if (i < 0) i = Math.max(0, n + i); if (j < 0) j = n + j; const sub = L.slice(i, j + 1); if (cmd === "LRANGE") r = sub; else { db.set(a[0], sub); r = "OK"; } }
@@ -27,7 +32,7 @@ export async function avvia() {
   process.env.KV_REST_API_URL = "http://127.0.0.1:" + kv.address().port;
   process.env.KV_REST_API_TOKEN = "prova";
   const fn = {};
-  for (const n of ["stato", "pubblica", "pagina", "carichi", "ricevi", "telegram", "tgcoach", "tgcron"]) fn[n] = require("../api/" + n + ".js");
+  for (const n of ["stato", "pubblica", "pagina", "carichi", "ricevi", "telegram", "tgcoach", "tgcron", "backup"]) fn[n] = require("../api/" + n + ".js");
   const api = http.createServer((req, res) => {
     const u = new URL(req.url, "http://x");
     let nome = null; const query = Object.fromEntries(u.searchParams);
