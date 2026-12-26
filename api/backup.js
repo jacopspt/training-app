@@ -11,6 +11,7 @@
 //   foto     {chiave, kid, m, dati}                -> carica una foto
 //   entra    {prova}                               -> {dek, kid, versioni}
 //   elenco   {chiave}                              -> {kid, versioni}
+//   ultima   {chiave}                              -> {ultima} (telefono e computer la guardano spesso)
 //   leggi    {chiave|prova, id}                    -> {dati}
 //   prendi   {chiave|prova, m}                     -> {dati} di una foto
 const crypto = require("crypto");
@@ -29,13 +30,15 @@ const leggiJ = async (k, vuoto) => { const v = await redis(["GET", k]); return v
 const errore = (code, msg) => { const e = new Error(msg); e.code = code; return e; };
 
 // Quali versioni restano: le ultime 10, l'ultima di ogni giorno per 14 giorni,
-// l'ultima di ogni settimana per 12 settimane, più quelle protette.
+// l'ultima di ogni settimana per 12 settimane, più quelle protette. Con telefono e computer insieme
+// le ultime 10 possono durare pochi minuti: resta anche una versione all'ora per 12 ore.
 function daTenere(indice, ora) {
-  const tieni = new Set(); const giorni = new Set(); const sett = new Set();
+  const tieni = new Set(); const giorni = new Set(); const sett = new Set(); const ore = new Set();
   const L = indice.slice().sort((a, b) => b.ts - a.ts);
   L.forEach((v, i) => {
     const eta = ora - v.ts; const g = Math.floor(v.ts / GIORNO); const s = Math.floor((g + 3) / 7);
     if (i < 10) tieni.add(v.id);
+    const h = Math.floor(v.ts / 3600000); if (eta < GIORNO / 2 && !ore.has(h)) { ore.add(h); tieni.add(v.id); }
     if (eta < 14 * GIORNO && !giorni.has(g)) { giorni.add(g); tieni.add(v.id); }
     if (eta < 84 * GIORNO && !sett.has(s)) { sett.add(s); tieni.add(v.id); }
   });
@@ -148,6 +151,7 @@ module.exports = wrap(async (req, res) => {
     await redis(["SET", K.cfgPrec, c]); await redis(["SET", K.cfg, nuovo]);
     return send(res, 200, { ok: true });
   }
+  if (b.azione === "ultima") return send(res, 200, { ok: true, ultima: (await leggiJ(K.indice, []))[0] || null });
   if (b.azione === "elenco") {
     const c = await leggiJ(K.cfg, null);
     return send(res, 200, { ok: true, kid: c ? c.kid : null, versioni: c ? await leggiJ(K.indice, []) : [] });

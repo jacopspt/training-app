@@ -428,6 +428,8 @@ html.jpt-dark img,html.jpt-dark video,html.jpt-dark iframe,html.jpt-dark canvas{
 </style>
 </helmet>
 <template id="__bundler_thumbnail"><svg xmlns="http://www.w3.org/2000/svg" sc-camel-view-box="0 0 100 100"><rect width="100" height="100" fill="#1e3a5f"></rect><circle cx="50" cy="42" r="22" fill="none" stroke="#d4a017" stroke-width="3"></circle><path d="M50 26 L50 58 M50 34 L40 44 M50 34 L60 44 M50 44 L42 52 M50 44 L58 52" stroke="#3fae8e" stroke-width="3" stroke-linecap="round" fill="none"></path><path d="M30 42 L42 42 L46 35 L50 49 L54 42 L70 42" stroke="#d4a017" stroke-width="2" fill="none" stroke-linecap="round"></path><text x="50" y="82" text-anchor="middle" font-family="Arial" font-weight="800" font-size="13" fill="#fff">JACOPS<tspan fill="#d4a017">PT</tspan></text></svg></template>
+<sc-if value="{{ vistaTel }}" hint-placeholder-val="{{ false }}">{{ telEl }}</sc-if>
+<sc-if value="{{ vistaPc }}" hint-placeholder-val="{{ true }}">
 <div style="min-height:100vh;background:#eef0f3;padding-bottom:50px">
   <div style="max-width:1320px;margin:0 auto;padding:0 14px">
 
@@ -438,7 +440,7 @@ html.jpt-dark img,html.jpt-dark video,html.jpt-dark iframe,html.jpt-dark canvas{
       <div>
         <div style="font-family:'Barlow Condensed';font-weight:800;font-size:23px;letter-spacing:.01em;line-height:.95"><span style="color:#1e3a5f">JACOPS</span><span style="color:#d4a017">PT</span></div>
         <div style="font-size:9.5px;font-weight:800;letter-spacing:.2em;color:#6a8a7a;margin-top:2px">OVER 40 FITNESS</div>
-        <div title="Versione dell'app: se non vedi questa data stai usando una copia vecchia" style="font-size:9px;font-weight:700;color:#9aa0a8;margin-top:2px">versione 25 dic 2026 (c)</div>
+        <div title="Versione dell'app: se non vedi questa data stai usando una copia vecchia" style="font-size:9px;font-weight:700;color:#9aa0a8;margin-top:2px">versione 26 dic 2026</div>
       </div>
     </div>
     <div style="flex:1"></div>
@@ -446,6 +448,7 @@ html.jpt-dark img,html.jpt-dark video,html.jpt-dark iframe,html.jpt-dark canvas{
       <span id="__saveIndic" style="font-size:11.5px;font-weight:800;color:#1e8e5a;letter-spacing:.01em;white-space:nowrap;margin-right:2px">✓ Salvato</span>
       <button sc-camel-on-click="{{ onTheme }}" title="Passa da chiaro a scuro" style="background:#fff;border:1px solid #d9dde3;color:#3a414c;border-radius:9px;padding:8px 12px;font-weight:700;font-size:12.5px;cursor:pointer">{{ themeLabel }}</button>
       <button sc-camel-on-click="{{ onInstall }}" style="background:#fff;border:1px solid #d9dde3;color:#3a414c;border-radius:9px;padding:8px 12px;font-weight:700;font-size:12.5px;cursor:pointer">⤓ Installa</button>
+      <sc-if value="{{ telTorna }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ onGy }}" data-a="vista" data-v="tel" style="background:#1e3a5f;border:1px solid #1e3a5f;color:#fff;border-radius:9px;padding:8px 12px;font-weight:800;font-size:12.5px;cursor:pointer">📱 Vista palestra</button></sc-if>
       <button sc-camel-on-click="{{ onBk }}" data-a="apri" title="{{ bkTip }}" style="{{ bkStile }}">{{ bkEtichetta }}</button>
       <button sc-camel-on-click="{{ onExport }}" style="background:#fff;border:1px solid #d9dde3;color:#3a414c;border-radius:9px;padding:8px 12px;font-weight:700;font-size:12.5px;cursor:pointer">⬇ Export</button>
       <label style="background:#1e3a5f;border:1px solid #1e3a5f;color:#fff;border-radius:9px;padding:8px 13px;font-weight:800;font-size:12.5px;cursor:pointer;box-shadow:0 1px 3px rgba(30,58,95,.25)">⬆ Import (ripristina backup)<input type="file" accept="application/json" sc-camel-on-change="{{ onImport }}" style="display:none"></label>
@@ -2590,6 +2593,7 @@ Distensioni Smith" style="flex:1;min-width:200px;min-height:62px;resize:vertical
 
   <!-- ============ REPORT PRIMA E DOPO ============ -->
   {{ rpModalEl }}
+  {{ syEl }}
 
   <!-- ============ MODAL: GENERA PROSSIMA SCHEDA ============ -->
   <sc-if value="{{ gwOpen }}" hint-placeholder-val="{{ false }}">
@@ -2825,7 +2829,8 @@ Distensioni Smith" style="flex:1;min-width:200px;min-height:62px;resize:vertical
     <div data-bk="1" style="width:100%;max-width:560px;max-height:90vh;overflow-y:auto;background:#fff;border-radius:14px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.3)">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><div style="flex:1;font-family:'Barlow Condensed';font-weight:800;font-size:20px;color:#1e3a5f;letter-spacing:.02em">☁️ BACKUP ONLINE</div><button sc-camel-on-click="{{ onBk }}" data-a="chiudi" aria-label="Chiudi" title="Chiudi" style="width:30px;height:30px;background:#fff;border:1px solid #d9dde3;color:#6a7280;border-radius:8px;font-size:16px;line-height:1;cursor:pointer;font-weight:700">✕</button></div>
       <sc-if value="{{ bkMCasaOff }}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;color:#3a414c;line-height:1.55;margin-bottom:12px">Una copia dei tuoi dati (clienti, schede, piani, diario, foto) si salva da sola online mentre lavori. Se il computer si rompe, la riprendi da un altro in pochi minuti.</div><div style="font-size:13px;color:#3a414c;line-height:1.55;margin-bottom:12px">🔒 I dati vengono <b>cifrati qui sul computer</b> con una password che scegli tu: online nessuno può leggerli. Finiscono nel tuo archivio Upstash (Stati Uniti).</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px"><button sc-camel-on-click="{{ onBk }}" data-a="vai" data-id="attiva" style="background:#1e8e5a;border:1px solid #1e8e5a;color:#fff;font-weight:800;border-radius:9px;padding:10px 14px;font-size:13px;cursor:pointer">☁️ Attiva il backup online</button><button sc-camel-on-click="{{ onBk }}" data-a="vai" data-id="ripristina" style="background:#fff;border:1px solid #d9dde3;color:#3a414c;font-weight:700;border-radius:9px;padding:10px 14px;font-size:13px;cursor:pointer">Ripristina da un backup online</button></div></sc-if>
-      <sc-if value="{{ bkMCasaOn }}" hint-placeholder-val="{{ false }}"><div style="{{ bkBoxStile }}"><div style="font-size:14px;font-weight:800">{{ bkTitolo }}</div><div style="font-size:12.5px;margin-top:3px;line-height:1.5">{{ bkSotto }}</div></div><sc-if value="{{ bkAppena }}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;color:#3a414c;line-height:1.55;margin-bottom:12px">📄 <b>Ultima cosa:</b> scarica il foglio di recupero, stampalo e scrivici la password a mano. Ti serve se il computer si rompe.</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px"><button sc-camel-on-click="{{ onBk }}" data-a="foglio"  style="background:#1e8e5a;border:1px solid #1e8e5a;color:#fff;font-weight:800;border-radius:9px;padding:10px 14px;font-size:13px;cursor:pointer">📄 Scarica il foglio di recupero</button></div><div style="height:12px"></div></sc-if><sc-if value="{{ bkConf }}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;color:#3a414c;line-height:1.55;margin-bottom:12px">Su questo sito c’è un backup più recente, fatto da un altro computer: <b>{{ bkConfTxt }}</b>. Scegli quali dati tenere: finché non scegli, qui il backup automatico resta fermo.</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px"><button sc-camel-on-click="{{ onBk }}" data-a="ripristina" data-id="{{ bkConfId }}" style="background:#1e3a5f;border:1px solid #1e3a5f;color:#fff;border-radius:9px;padding:10px 14px;font-weight:800;font-size:13px;cursor:pointer">Prendi quelli dell’altro computer</button><button sc-camel-on-click="{{ onBk }}" data-a="tieni"  style="background:#fff;border:1px solid #d9dde3;color:#3a414c;font-weight:700;border-radius:9px;padding:10px 14px;font-size:13px;cursor:pointer">Tieni quelli di questo computer</button></div><div style="height:12px"></div></sc-if><sc-if value="{{ bkConLista }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:6px;max-height:300px;overflow-y:auto;margin-bottom:12px"><sc-for list="{{ bkLista }}" as="v" hint-placeholder-count="0"><div style="display:flex;align-items:center;gap:10px;border:1px solid #e6e9ee;border-radius:9px;padding:9px 12px"><div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:800;color:#1c2127">{{ v.quando }}</div><div style="font-size:11.5px;color:#6a7280">{{ v.dettagli }}</div></div><button sc-camel-on-click="{{ onBk }}" data-a="ripristina" data-id="{{ v.id }}" style="background:#fff;border:1px solid #1e3a5f;color:#1e3a5f;border-radius:8px;padding:7px 11px;font-weight:800;font-size:12px;cursor:pointer">Ripristina</button></div></sc-for></div></sc-if><sc-if value="{{ bkSenzaLista }}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px"><button sc-camel-on-click="{{ onBk }}" data-a="ora"  style="background:#1e3a5f;border:1px solid #1e3a5f;color:#fff;font-weight:800;border-radius:9px;padding:10px 14px;font-size:13px;cursor:pointer">Fai un backup adesso</button><button sc-camel-on-click="{{ onBk }}" data-a="versioni"  style="background:#fff;border:1px solid #d9dde3;color:#3a414c;font-weight:700;border-radius:9px;padding:10px 14px;font-size:13px;cursor:pointer">Vedi i backup salvati</button><sc-if value="{{ bkNonAppena }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ onBk }}" data-a="foglio"  style="background:#fff;border:1px solid #d9dde3;color:#3a414c;font-weight:700;border-radius:9px;padding:10px 14px;font-size:13px;cursor:pointer">📄 Foglio di recupero</button></sc-if><button sc-camel-on-click="{{ onBk }}" data-a="vai" data-id="password" style="background:#fff;border:1px solid #d9dde3;color:#3a414c;font-weight:700;border-radius:9px;padding:10px 14px;font-size:13px;cursor:pointer">Cambia password</button></div></sc-if></sc-if>
+      <sc-if value="{{ bkMCasaOn }}" hint-placeholder-val="{{ false }}"><div style="{{ bkBoxStile }}"><div style="font-size:14px;font-weight:800">{{ bkTitolo }}</div><div style="font-size:12.5px;margin-top:3px;line-height:1.5">{{ bkSotto }}</div></div><sc-if value="{{ bkScelte }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ onSy }}" data-a="apri" style="width:100%;background:#a93226;border:none;color:#fff;border-radius:9px;padding:12px;font-weight:800;font-size:13.5px;cursor:pointer;margin-bottom:12px">Scegli quale tenere</button></sc-if><button sc-camel-on-click="{{ onBk }}" data-a="vai" data-id="telefono" style="width:100%;text-align:left;background:#f4f6f9;border:1px solid #d9dde3;color:#1e3a5f;border-radius:9px;padding:12px 13px;font-weight:800;font-size:13.5px;cursor:pointer;margin-bottom:12px">📱 Usa l’app dal telefono in palestra</button><sc-if value="{{ bkAppena }}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;color:#3a414c;line-height:1.55;margin-bottom:12px">📄 <b>Ultima cosa:</b> scarica il foglio di recupero, stampalo e scrivici la password a mano. Ti serve se il computer si rompe.</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px"><button sc-camel-on-click="{{ onBk }}" data-a="foglio"  style="background:#1e8e5a;border:1px solid #1e8e5a;color:#fff;font-weight:800;border-radius:9px;padding:10px 14px;font-size:13px;cursor:pointer">📄 Scarica il foglio di recupero</button></div><div style="height:12px"></div></sc-if><sc-if value="{{ bkConf }}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;color:#3a414c;line-height:1.55;margin-bottom:12px">Su questo sito c’è un backup più recente, fatto da un altro computer: <b>{{ bkConfTxt }}</b>. Scegli quali dati tenere: finché non scegli, qui il backup automatico resta fermo.</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px"><button sc-camel-on-click="{{ onBk }}" data-a="ripristina" data-id="{{ bkConfId }}" style="background:#1e3a5f;border:1px solid #1e3a5f;color:#fff;border-radius:9px;padding:10px 14px;font-weight:800;font-size:13px;cursor:pointer">Prendi quelli dell’altro computer</button><button sc-camel-on-click="{{ onBk }}" data-a="tieni"  style="background:#fff;border:1px solid #d9dde3;color:#3a414c;font-weight:700;border-radius:9px;padding:10px 14px;font-size:13px;cursor:pointer">Tieni quelli di questo computer</button></div><div style="height:12px"></div></sc-if><sc-if value="{{ bkConLista }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:6px;max-height:300px;overflow-y:auto;margin-bottom:12px"><sc-for list="{{ bkLista }}" as="v" hint-placeholder-count="0"><div style="display:flex;align-items:center;gap:10px;border:1px solid #e6e9ee;border-radius:9px;padding:9px 12px"><div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:800;color:#1c2127">{{ v.quando }}</div><div style="font-size:11.5px;color:#6a7280">{{ v.dettagli }}</div></div><button sc-camel-on-click="{{ onBk }}" data-a="ripristina" data-id="{{ v.id }}" style="background:#fff;border:1px solid #1e3a5f;color:#1e3a5f;border-radius:8px;padding:7px 11px;font-weight:800;font-size:12px;cursor:pointer">Ripristina</button></div></sc-for></div></sc-if><sc-if value="{{ bkSenzaLista }}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px"><button sc-camel-on-click="{{ onBk }}" data-a="ora"  style="background:#1e3a5f;border:1px solid #1e3a5f;color:#fff;font-weight:800;border-radius:9px;padding:10px 14px;font-size:13px;cursor:pointer">Fai un backup adesso</button><button sc-camel-on-click="{{ onBk }}" data-a="versioni"  style="background:#fff;border:1px solid #d9dde3;color:#3a414c;font-weight:700;border-radius:9px;padding:10px 14px;font-size:13px;cursor:pointer">Vedi i backup salvati</button><sc-if value="{{ bkNonAppena }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ onBk }}" data-a="foglio"  style="background:#fff;border:1px solid #d9dde3;color:#3a414c;font-weight:700;border-radius:9px;padding:10px 14px;font-size:13px;cursor:pointer">📄 Foglio di recupero</button></sc-if><button sc-camel-on-click="{{ onBk }}" data-a="vai" data-id="password" style="background:#fff;border:1px solid #d9dde3;color:#3a414c;font-weight:700;border-radius:9px;padding:10px 14px;font-size:13px;cursor:pointer">Cambia password</button></div></sc-if></sc-if>
+      <sc-if value="{{ bkMTel }}" hint-placeholder-val="{{ false }}">{{ bkTelEl }}<button sc-camel-on-click="{{ onBk }}" data-a="indietro" style="background:#fff;border:1px solid #d9dde3;color:#6a7280;border-radius:9px;padding:10px 14px;font-weight:700;font-size:12.5px;cursor:pointer">‹ Indietro</button></sc-if>
       <sc-if value="{{ bkMAttiva }}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;color:#3a414c;line-height:1.55;margin-bottom:12px">Scegli una password di almeno 10 caratteri. Va bene una frase facile da ricordare per te.</div><label style="display:block;font-size:11.5px;font-weight:700;color:#6a7280;margin-bottom:10px">Password del backup<input id="bk_p1" type="password" autocomplete="off" spellcheck="false"  style="display:block;width:100%;margin-top:4px;background:#fff;border:1px solid #d9dde3;border-radius:8px;padding:10px;font-size:14px;font-weight:600;color:#1c2127"></label><label style="display:block;font-size:11.5px;font-weight:700;color:#6a7280;margin-bottom:10px">Ripeti la password<input id="bk_p2" type="password" autocomplete="off" spellcheck="false"  style="display:block;width:100%;margin-top:4px;background:#fff;border:1px solid #d9dde3;border-radius:8px;padding:10px;font-size:14px;font-weight:600;color:#1c2127"></label><label style="display:block;font-size:11.5px;font-weight:700;color:#6a7280;margin-bottom:10px">Indirizzo del tuo sito<input id="bk_url" type="text" autocomplete="off" spellcheck="false" placeholder="{{ bkSito }}" style="display:block;width:100%;margin-top:4px;background:#fff;border:1px solid #d9dde3;border-radius:8px;padding:10px;font-size:14px;font-weight:600;color:#1c2127"></label><div style="font-size:13px;color:#3a414c;line-height:1.55;margin-bottom:12px">⚠️ <b>Scrivila su un foglio.</b> Se la perdi e il computer si rompe, il backup non si apre più: nessuno può recuperarla.</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px"><button sc-camel-on-click="{{ onBk }}" data-a="attiva"  style="background:#1e8e5a;border:1px solid #1e8e5a;color:#fff;font-weight:800;border-radius:9px;padding:10px 14px;font-size:13px;cursor:pointer">☁️ Attiva</button><button sc-camel-on-click="{{ onBk }}" data-a="indietro"  style="background:#fff;border:1px solid #d9dde3;color:#3a414c;font-weight:700;border-radius:9px;padding:10px 14px;font-size:13px;cursor:pointer">Indietro</button></div></sc-if>
       <sc-if value="{{ bkMPassword }}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;color:#3a414c;line-height:1.55;margin-bottom:12px">La nuova password vale da subito, anche per i backup già fatti. Poi aggiorna il foglio di recupero.</div><label style="display:block;font-size:11.5px;font-weight:700;color:#6a7280;margin-bottom:10px">Nuova password<input id="bk_p1" type="password" autocomplete="off" spellcheck="false"  style="display:block;width:100%;margin-top:4px;background:#fff;border:1px solid #d9dde3;border-radius:8px;padding:10px;font-size:14px;font-weight:600;color:#1c2127"></label><label style="display:block;font-size:11.5px;font-weight:700;color:#6a7280;margin-bottom:10px">Ripeti la nuova password<input id="bk_p2" type="password" autocomplete="off" spellcheck="false"  style="display:block;width:100%;margin-top:4px;background:#fff;border:1px solid #d9dde3;border-radius:8px;padding:10px;font-size:14px;font-weight:600;color:#1c2127"></label><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px"><button sc-camel-on-click="{{ onBk }}" data-a="password"  style="background:#1e3a5f;border:1px solid #1e3a5f;color:#fff;font-weight:800;border-radius:9px;padding:10px 14px;font-size:13px;cursor:pointer">Cambia password</button><button sc-camel-on-click="{{ onBk }}" data-a="indietro"  style="background:#fff;border:1px solid #d9dde3;color:#3a414c;font-weight:700;border-radius:9px;padding:10px 14px;font-size:13px;cursor:pointer">Indietro</button></div></sc-if>
       <sc-if value="{{ bkMRipristina }}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;color:#3a414c;line-height:1.55;margin-bottom:12px">Scrivi la password che avevi scelto quando hai attivato il backup. La trovi sul foglio di recupero.</div><label style="display:block;font-size:11.5px;font-weight:700;color:#6a7280;margin-bottom:10px">Password del backup<input id="bk_p1" type="password" autocomplete="off" spellcheck="false"  style="display:block;width:100%;margin-top:4px;background:#fff;border:1px solid #d9dde3;border-radius:8px;padding:10px;font-size:14px;font-weight:600;color:#1c2127"></label><label style="display:block;font-size:11.5px;font-weight:700;color:#6a7280;margin-bottom:10px">Indirizzo del tuo sito<input id="bk_url" type="text" autocomplete="off" spellcheck="false" placeholder="{{ bkSito }}" style="display:block;width:100%;margin-top:4px;background:#fff;border:1px solid #d9dde3;border-radius:8px;padding:10px;font-size:14px;font-weight:600;color:#1c2127"></label><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px"><button sc-camel-on-click="{{ onBk }}" data-a="cerca"  style="background:#1e3a5f;border:1px solid #1e3a5f;color:#fff;font-weight:800;border-radius:9px;padding:10px 14px;font-size:13px;cursor:pointer">Cerca i miei backup</button><button sc-camel-on-click="{{ onBk }}" data-a="indietro"  style="background:#fff;border:1px solid #d9dde3;color:#3a414c;font-weight:700;border-radius:9px;padding:10px 14px;font-size:13px;cursor:pointer">Indietro</button></div></sc-if>
@@ -3060,6 +3065,7 @@ Distensioni Smith" style="flex:1;min-width:200px;min-height:62px;resize:vertical
   <div style="text-align:center;padding:10px 0 0"><span style="font-size:11px;color:#aab0ba">JacopsPT · Over 40 Fitness — i dati restano su questo dispositivo</span></div>
   </div>
 </div>
+</sc-if>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:&quot;100%&quot;,&quot;height&quot;:960}}">
 const GRUPPI=['Petto','Schiena','Spalle','Bicipiti','Tricipiti','Gambe','Glutei','Addome','Polpacci'];
@@ -3743,7 +3749,7 @@ function jptStatoVuoto(){
       volView:'confronto',cmpSel:{},cmpGroup:'all',
       nutriDay:0,nutriView:'piano',nutriTpls:[],promptOpen:false,genLoading:false,genErr:'',genProgress:null,genPromptCopy:'',
       tests:{},testTab:'extra',monit:{},monitPaste:'',
-      maxTests:{},mxForm:{data:'',es:'',gruppo:'Petto',tipo:'indiretto',kg:'',rip:'5'},mxFilter:'',rm1Sel:null,coachWa:'',online:{url:'',chiave:''},arriviOnline:{},onlineInfo:'',progInviato:null,progInArchivio:false,progDaId:'',theme:'light',trackOpen:true,trackScope:'tutte',regolaGen:Object.assign({},REGOLA_GEN),gs:null,segnal:{},tgCoda:[],tgInfo:{attivo:false,ultimo:0,bot:'',collegato:false}};
+      maxTests:{},mxForm:{data:'',es:'',gruppo:'Petto',tipo:'indiretto',kg:'',rip:'5'},mxFilter:'',rm1Sel:null,coachWa:'',online:{url:'',chiave:''},arriviOnline:{},onlineInfo:'',progInviato:null,progInArchivio:false,progDaId:'',theme:'light',trackOpen:true,trackScope:'tutte',regolaGen:Object.assign({},REGOLA_GEN),gs:null,segnal:{},tgCoda:[],tgInfo:{attivo:false,ultimo:0,bot:'',collegato:false},vista:jptVista()};
     def.activeId=def.schede[0].id;def.clienteId=def.clienti[0].id;
     // Persistenza completa: clienti, schede di lavoro, log, note, storico programmi salvati, progressioni, modelli e DB esercizi restano in memoria.
   return def;
@@ -3796,7 +3802,7 @@ function jptApplica(p,def){
 // bastano l'indirizzo del sito e la password.
 const BK_CFG='jpt_backup', BK_SITO='https://training-app-delta-peach.vercel.app', BK_ITER=600000, BK_MAXFOTO=3000000;
 // cose dell'interfaccia: non contano come "dati cambiati"
-const BK_INTERFACCIA=['_seq','builder','tab','activeId','clienteId','settimana','volMode','volView','volChart','volHide','selGroup','cmpSel','cmpGroup','nutriDay','nutriView','testTab','schedaWeek','bulkGroup','saveName','splitName','mxForm','mxFilter','rm1Sel','trackOpen','trackScope','theme'];
+const BK_INTERFACCIA=['_seq','builder','tab','activeId','clienteId','settimana','volMode','volView','volChart','volHide','selGroup','cmpSel','cmpGroup','nutriDay','nutriView','testTab','schedaWeek','bulkGroup','saveName','splitName','mxForm','mxFilter','rm1Sel','trackOpen','trackScope','theme','ciDraft','progFilter','_dragProgId','_overProgId'];
 function bkB64(buf){const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s);}
 function bkDaB64(s){const b=atob(s);const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;}
 function bkUrlB64(buf){return bkB64(buf).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
@@ -3819,8 +3825,108 @@ function bkVuota(d){const pieno=(k)=>Array.isArray(d[k])&&d[k].length;return !d|
 function bkConta(d){return {cli:(d.clienti||[]).filter(c=>c&&c.anag&&(c.anag.nome||c.anag.cognome)).length,sch:(d.schedeSalvate||[]).length};}
 function bkQuando(ts){if(!ts)return '';const d=new Date(ts);const h=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');return d.toDateString()===new Date().toDateString()?('oggi alle '+h):(d.toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'})+' alle '+h);}
 function bkComputer(){const u=navigator.userAgent;const s=/Windows/.test(u)?'Windows':/Android/.test(u)?'Android':/iPhone|iPad/.test(u)?'iPhone/iPad':/Mac/.test(u)?'Mac':'Computer';return s+' · '+(/Edg\//.test(u)?'Edge':/Firefox/.test(u)?'Firefox':/Chrome/.test(u)?'Chrome':/Safari/.test(u)?'Safari':'browser');}
-const BK_ERR={'password':'Password sbagliata. Controlla maiuscole e spazi e riprova.','troppi-tentativi':'Troppi tentativi sbagliati: riprova tra un\'ora.','chiave':'Il sito non riconosce questo computer. Se è un computer nuovo usa «Ripristina da un backup online».','non-attivo':'Su questo sito non c\'è ancora nessun backup.','archivio-mancante':'L\'archivio online non è attivo su Vercel.','esiste':'Su questo sito c\'è già un backup: usa «Ripristina da un backup online» con la tua password.','spazio':'Lo spazio online per le foto è pieno.','altra-chiave':'Il backup online è stato creato con un\'altra password: usa «Ripristina da un backup online».','dati':'Il backup è troppo grande o non valido.'};
+const BK_ERR={'password':'Password sbagliata. Controlla maiuscole e spazi e riprova.','troppi-tentativi':'Troppi tentativi sbagliati: riprova tra un\'ora.','chiave':'Il sito non riconosce questo computer. Se è un computer nuovo usa «Ripristina da un backup online».','non-attivo':'Su questo sito non c\'è ancora nessun backup.','archivio-mancante':'L\'archivio online non è attivo su Vercel.','esiste':'Su questo sito c\'è già un backup: usa «Ripristina da un backup online» con la tua password.','spazio':'Lo spazio online per le foto è pieno.','prima-attiva':'Il backup online non è ancora attivo. Sul computer premi «☁️ Backup online», poi «Attiva», e scegli la password.','occupato':'Un altro dispositivo sta salvando: riprovo tra poco.','altra-chiave':'Il backup online è stato creato con un\'altra password: usa «Ripristina da un backup online».','dati':'Il backup è troppo grande o non valido.'};
 function bkErr(e){if(!e)return '';if(BK_ERR[e.message])return BK_ERR[e.message];if(e.stato===404||e.stato===405)return 'Il sito non ha ancora il servizio di backup: va aggiornato.';if(e.stato)return 'Il sito ha risposto con un errore ('+e.message+').';if(e.name==='OperationError')return 'Il backup non si apre: password sbagliata o dati rovinati.';if(e.name==='TypeError')return 'Nessuna connessione con il sito. Controlla internet e riprova.';return 'Non riuscito ('+e.message+').';}
+
+// ---- stessi dati su computer e telefono -------------------------------------
+// Ogni dispositivo ricorda com'erano i dati l'ultima volta che si è allineato (la «base»).
+// Se nel frattempo sono cambiati da tutte e due le parti si confronta voce per voce: quello che
+// è cambiato da una parte sola si unisce da solo, la stessa voce cambiata in due modi la sceglie il coach.
+const SY_BASE='jpt_sync_base',SY_PRIMA='jpt_prima_unione';
+const SY_CHIEDI=['clienti','schedeSalvate','cartella','logs','cardioLogs','segnal','noteSessione','checks','maxTests','tests','monit','splitModels','nutriTpls','_aperto'];
+const SY_LAVORO=['schede','progDaId','progInArchivio','progInviato'];
+function syStab(v){if(v===undefined)return 'null';if(v===null||typeof v!=='object')return JSON.stringify(v);if(Array.isArray(v))return '['+v.map(syStab).join(',')+']';return '{'+Object.keys(v).sort().filter(k=>v[k]!==undefined).map(k=>JSON.stringify(k)+':'+syStab(v[k])).join(',')+'}';}
+function syUg(a,b){if(a===b)return true;if(!a||!b||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))return false;
+  if(Array.isArray(a))return a.length===b.length&&a.every((x,i)=>syUg(x,b[i]));
+  return Object.keys(a).every(k=>syUg(a[k],b[k]))&&Object.keys(b).every(k=>k in a||b[k]===undefined);}
+const syOgg=(x)=>!!x&&typeof x==='object'&&!Array.isArray(x);
+// il nome con cui si riconosce una riga di un elenco, anche se cambia posto
+function syNome(x){if(!syOgg(x))return null;if(x.id!=null&&x.id!=='')return '#i'+x.id;if(x.esId!=null)return '#e'+x.esId+'|'+x.serieIdx;if(x.n!=null&&'data' in x)return '#n'+x.n;return null;}
+function syNomi(L){const o=[];const v={};for(const x of L){const k=syNome(x);if(!k||v[k])return null;v[k]=1;o.push(k);}return o;}
+// elenchi in cui conta il posto: non si possono mescolare
+const SY_POSTO=['settimane','settimana','serie','alimenti','pasti','righe','sessioni','weeks','schede'];
+function syFondi(base,mio,suo,scelte){
+  const conf=[];scelte=scelte||{};
+  const foglia=(x,y,p)=>{
+    if(x===undefined)return y;if(y===undefined)return x;
+    const k=p[p.length-1];
+    if(k==='collapsed'||!SY_CHIEDI.includes(p[0]))return x;
+    if(typeof x==='number'&&typeof y==='number'&&['pubblicato','importato','ultimo'].includes(k))return Math.max(x,y);
+    const id=p.join('/'),c=scelte[id];
+    if(c&&c.mio===syStab(x)&&c.suo===syStab(y))return c.v==='suo'?y:x;
+    conf.push({id,p,mio:x,suo:y});return x;};
+  const M=(o,x,y,p)=>{
+    if(syUg(x,y))return x;if(syUg(x,o))return y;if(syUg(y,o))return x;
+    if(syOgg(x)&&syOgg(y)&&p[0]!=='_aperto'){const b=syOgg(o)?o:{},r={};
+      Object.keys(x).concat(Object.keys(y).filter(k=>!(k in x))).forEach(k=>{const v=M(b[k],x[k],y[k],p.concat(k));if(v!==undefined)r[k]=v;});return r;}
+    if(Array.isArray(x)&&Array.isArray(y)){const b=Array.isArray(o)?o:[];return elenco(b,x,y,p);}
+    return foglia(x,y,p);};
+  const elenco=(b,x,y,p)=>{
+    const nx=syNomi(x),ny=syNomi(y),nb=syNomi(b);
+    if(nx&&ny&&nb){const mappa=(L,n)=>{const m={};n.forEach((k,i)=>{m[k]=L[i];});return m;};const X=mappa(x,nx),Y=mappa(y,ny),B=mappa(b,nb),fuori={};
+      nx.concat(ny.filter(k=>!(k in X))).forEach(k=>{const v=M(B[k],X[k],Y[k],p.concat(k));if(v!==undefined)fuori[k]=v;});
+      // l'ordine è quello di chi l'ha cambiato; le righe dell'altro entrano dopo quella che avevano prima
+      const com=(n)=>n.filter(k=>k in B);const mosso=com(nx).join()!==nb.filter(k=>k in X).join();
+      const A=mosso?nx:ny,Z=mosso?ny:nx;const ord=A.slice();Z.forEach((k,i)=>{if(ord.includes(k))return;let j=i-1;while(j>=0&&!ord.includes(Z[j]))j--;ord.splice(j<0?0:ord.indexOf(Z[j])+1,0,k);});
+      return ord.filter(k=>k in fuori).map(k=>fuori[k]);}
+    const k=p[p.length-1];const ogg=x.concat(y).every(syOgg);const posto=['riposo','d15','d120','pesoMattino'].includes(k);
+    if((ogg||posto)&&x.length===y.length&&(b.length===x.length||!b.length))return x.map((v,i)=>M(b[i],v,y[i],p.concat(i)));
+    if(!SY_POSTO.includes(k)&&!posto){const s=(L)=>L.map(syStab);const sx=s(x),sy=s(y),sb=s(b);const uniche=(L)=>new Set(L).size===L.length;
+      if(uniche(sx)&&uniche(sy)&&uniche(sb))return x.filter((v,i)=>!(sb.includes(sx[i])&&!sy.includes(sx[i]))).concat(y.filter((v,i)=>!sx.includes(sy[i])&&!sb.includes(sy[i])));}
+    return foglia(x,y,p);};
+  const C=[base,mio,suo].map(syCanon);const out={};
+  Object.keys(C[1]).concat(Object.keys(C[2]).filter(k=>!(k in C[1]))).forEach(k=>{
+    // una voce che una versione dell'app non conosce non è una voce cancellata
+    const x=C[1][k]===undefined?C[0][k]:C[1][k],y=C[2][k]===undefined?C[0][k]:C[2][k];
+    const v=M(C[0][k],x,y,[k]);if(v!==undefined)out[k]=v;});
+  return {d:syScanon(out),conf:conf.map(c=>Object.assign({id:c.id},syDescrivi(c,C[1],C[2])))};}
+// Il diario di un programma salvato sta in due posti: dentro il programma, oppure (se è aperto in
+// «Schede») nei carichi in corso. Per confrontarlo lo si riporta sempre dentro il programma.
+function syPosti(schede,sv){const presi={};return (schede||[]).map((s,i)=>{const ids=((s&&s.esercizi)||[]).map(e=>e.id);let j=sv.schede.findIndex(x=>(x.esercizi||[]).some(e=>ids.indexOf(e.id)>=0));if(j<0&&sv.schede[i]&&schedeUguali([sv.schede[i]],[s]))j=i;if(j<0||presi[j])return -1;presi[j]=1;return j;});}
+function syAperto(d){const sv=d&&d.progDaId&&(d.schedeSalvate||[]).find(x=>x&&x.id===d.progDaId);return sv&&sv.clienteId&&Array.isArray(sv.schede)&&Array.isArray(d.schede)?sv:null;}
+function syCanon(d){d=Object.assign({},d||{});const sv=syAperto(d);
+  if(sv){const v=(sv.diario&&sv.diario.clienteId===sv.clienteId)?sv.diario:{};const n={clienteId:sv.clienteId,note:Object.assign({},d.noteSessione)};
+    DIARIO_K.forEach(k=>{n[k]=Object.assign({},v[k]);d[k]=Object.assign({},d[k]);});
+    syPosti(d.schede,sv).forEach((j,i)=>{if(j<0)return;const id=d.schede[i].id;DIARIO_K.forEach(k=>{if(d[k][id])n[k][j]=d[k][id];else delete n[k][j];delete d[k][id];});});
+    d.noteSessione={};
+    if(sv.diario||Object.keys(n.note).length||DIARIO_K.some(k=>Object.keys(n[k]).length))d.schedeSalvate=d.schedeSalvate.map(x=>x===sv?Object.assign({},sv,{diario:n}):x);}
+  d._aperto={};SY_LAVORO.forEach(k=>{d._aperto[k]=d[k];delete d[k];});
+  return d;}
+function syScanon(d){Object.assign(d,d._aperto);delete d._aperto;const sv=syAperto(d);const v=sv&&sv.diario;
+  if(v&&v.clienteId===sv.clienteId){d.noteSessione=Object.assign({},v.note);DIARIO_K.forEach(k=>{d[k]=Object.assign({},d[k]);});
+    syPosti(d.schede,sv).forEach((j,i)=>{if(j>=0)DIARIO_K.forEach(k=>{if(v[k]&&v[k][j])d[k][d.schede[i].id]=clone(v[k][j]);});});}
+  return d;}
+// una frase per dire dove sta una voce cambiata in due modi
+const SY_CAMPI={kg:'Kg',rip:'Ripetizioni',rpe:'RPE',inizio:'Inizio',fine:'Fine',pesoAttuale:'Peso attuale',anag:'Anagrafica',antro:'Dati fisici',nutri:'Alimentazione',tips:'Note esercizio',note:'Note',dolore:'Dolore',checkin:'Check-in',pliche:'Plica',circonf:'Circonferenza',cover:'Scheda cliente',dataNascita:'Data di nascita',problemi:'Problemi fisici',settimane:'Settimana',schede:'Scheda',segnal:'Segnalazioni',storico:'Misurazioni',testo:'Segnalazione',vita:'Vita',fianchi:'Fianchi',piano:'Piano',serie:'Serie',esercizi:'Esercizio',nW:'Numero di settimane',cartella:'Progressione',checks:'Check fotografici',maxTests:'Test massimali',tests:'Test',monit:'Monitoraggio',splitModels:'Modello split',nutriTpls:'Template piano'};
+function syDescrivi(c,mio,suo){const p=c.p;const nome=(k)=>SY_CAMPI[k]||String(k).replace(/([A-Z])/g,' $1').replace(/^./,x=>x.toUpperCase());
+  const mostra=(v)=>v===''||v==null?'(vuoto)':typeof v==='object'?'versione cambiata qui':typeof v==='boolean'?(v?'sì':'no'):String(v).slice(0,160);
+  const cliDi=(id)=>{const x=((mio.clienti||[]).concat(suo.clienti||[])).find(z=>z&&z.id===id);return x?cliLabel(x):'';};
+  if(p[0]==='_aperto'){const t=(o)=>{const L=((o&&o.schede)||[]).filter(s=>(s.esercizi||[]).some(e=>e.nome));return L.length?L.map(s=>s.nome||'Scheda').join(', ')+' ('+L.reduce((n,s)=>n+s.esercizi.length,0)+' esercizi)':'(vuoto)';};return {chi:'Schede',dove:'Programma aperto in Schede',mio:t(c.mio),suo:t(c.suo)};}
+  let chi='',o=mio[p[0]];const L=[];if(p[0]!=='clienti'&&p[0]!=='schedeSalvate')L.push(nome(p[0]));
+  let sv=null,scheda=null,diario=false;
+  for(let i=1;i<p.length;i++){const k=p[i];const prima=p[i-1];
+    if(typeof k==='string'&&k[0]==='#'){const x=Array.isArray(o)?o.find(z=>syNome(z)===k):null;o=x;
+      if(prima==='clienti')chi=x?cliLabel(x):'';
+      else if(prima==='schedeSalvate'){sv=x;chi=(x&&(cliDi(x.clienteId)||x.atleta))||'';if(x)L.push(x.nome||'Programma');}
+      else if(k.indexOf('#e')===0){const [es,si]=k.slice(2).split('|');const e=((scheda&&scheda.esercizi)||[]).find(z=>z.id===es);L.push((e&&e.nome)||'Esercizio','serie '+(+si+1));}
+      else if(x&&x.nome)L.push(x.nome);else if(x&&x.data)L.push('del '+ciFmt(x.data,true));continue;}
+    if(sv&&prima==='diario'){diario=true;o=o&&o[k];if(k!=='logs')L.push(nome(k));continue;}
+    if(diario&&DIARIO_K.includes(prima)){scheda=(sv.schede||[])[k];L.push((scheda&&scheda.nome)||'Scheda');o=o&&o[k];continue;}
+    if(diario&&DIARIO_K.includes(p[i-2])){L.push('settimana '+(+k+1));o=o&&o[k];continue;}
+    if(diario&&p[i-3]==='segnal'){const e=((scheda&&scheda.esercizi)||[]).find(z=>z.id===k);L.push((e&&e.nome)||'Esercizio');o=o&&o[k];continue;}
+    o=o!=null?o[k]:undefined;
+    if(k==='diario')continue;
+    if(['checks','maxTests','tests','monit'].includes(p[0])&&i===1){chi=cliDi(String(k).split('|')[0]);continue;}
+    if(p[0]==='noteSessione'){L.push('settimana '+(+k+1));continue;}
+    if(/^\d+$/.test(String(k))){if(o&&o.nome)L.push(o.nome);else if(o&&o.parte)L.push(o.parte);else L.push(String(+k+1));}
+    else L.push(nome(k));}
+  return {chi,dove:L.join(' › '),mio:mostra(c.mio),suo:mostra(c.suo),mioV:syStab(c.mio),suoV:syStab(c.suo)};}
+const syTipo=(disp)=>/Android|iPhone|iPad/.test(disp||'')?'telefono':'computer';
+// che vista aprire: da un telefono, sul sito, quella da palestra; dal file sul computer sempre quella completa
+const JPT_TOCCO=/[?&]palestra/.test(location.search)||(/^https?:$/.test(location.protocol)&&window.matchMedia&&matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<=820);
+function jptVista(){if(!JPT_TOCCO)return 'pc';let v='';try{v=localStorage.getItem('jpt_vista')||'';}catch(e){}return v==='pc'?'pc':'tel';}
+const SY_QR='M0 0.5h7m2 0h1m1 0h1m1 0h1m2 0h1m1 0h3m2 0h1m2 0h7m-33 1h1m5 0h1m2 0h3m1 0h4m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m1 0h6m1 0h2m3 0h4m2 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h2m2 0h1m1 0h6m2 0h2m2 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h2m2 0h1m2 0h1m3 0h2m1 0h3m1 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h2m2 0h1m2 0h2m4 0h1m4 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h2m1 0h2m1 0h2m2 0h2m1 0h3m-24 1h1m1 0h5m6 0h3m1 0h1m4 0h3m1 0h5m-31 1h3m5 0h1m3 0h1m3 0h4m1 0h1m1 0h1m2 0h2m1 0h4m-33 1h1m1 0h6m4 0h1m2 0h1m5 0h1m3 0h2m1 0h1m1 0h2m-32 1h3m1 0h1m2 0h1m1 0h1m4 0h2m5 0h1m2 0h1m3 0h3m1 0h1m-33 1h1m2 0h1m1 0h2m1 0h1m2 0h2m2 0h1m1 0h2m1 0h1m1 0h3m2 0h3m1 0h2m-32 1h1m2 0h1m2 0h5m1 0h4m2 0h2m2 0h2m1 0h1m2 0h4m-33 1h2m1 0h4m1 0h1m4 0h1m8 0h1m1 0h3m4 0h1m-32 1h2m1 0h2m3 0h2m4 0h1m1 0h1m3 0h2m2 0h3m2 0h2m-31 1h3m2 0h6m3 0h1m1 0h2m2 0h1m1 0h1m1 0h2m1 0h2m3 0h1m-33 1h6m3 0h2m1 0h2m2 0h1m1 0h4m1 0h1m1 0h3m1 0h2m1 0h1m-33 1h1m1 0h2m2 0h1m1 0h1m2 0h1m2 0h3m1 0h1m2 0h1m3 0h4m1 0h1m-31 1h1m1 0h1m1 0h1m4 0h3m2 0h3m4 0h2m1 0h1m1 0h5m-31 1h9m2 0h1m4 0h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h3m2 0h1m-33 1h1m1 0h1m5 0h2m2 0h2m1 0h1m1 0h5m1 0h1m2 0h1m2 0h2m1 0h1m-33 1h1m1 0h8m1 0h1m2 0h3m3 0h1m1 0h1m1 0h2m2 0h4m-32 1h1m3 0h2m1 0h2m1 0h2m1 0h3m2 0h2m1 0h2m1 0h1m2 0h1m1 0h4m-33 1h1m1 0h1m1 0h3m2 0h1m1 0h1m1 0h3m1 0h1m2 0h1m3 0h6m1 0h1m-24 1h3m8 0h2m3 0h1m3 0h1m1 0h1m1 0h1m-33 1h7m3 0h1m1 0h1m2 0h2m1 0h1m1 0h5m1 0h1m1 0h1m1 0h2m-32 1h1m5 0h1m1 0h2m1 0h5m2 0h1m2 0h1m1 0h2m3 0h5m-33 1h1m1 0h3m1 0h1m1 0h2m3 0h1m1 0h1m2 0h1m1 0h1m1 0h1m1 0h6m-30 1h1m1 0h3m1 0h1m1 0h1m2 0h1m1 0h1m1 0h2m1 0h3m4 0h1m2 0h1m1 0h3m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h2m2 0h1m5 0h3m1 0h4m-28 1h1m5 0h1m5 0h1m3 0h1m1 0h1m1 0h4m4 0h3m-31 1h7m1 0h1m1 0h1m2 0h1m3 0h1m4 0h4m1 0h1m3 0h1';
+const JPT_VERSIONE='versione 26 dic 2026';
 
 // ---- report prima e dopo ----------------------------------------------------
 // rpDati raccoglie i valori di inizio e fine programma, rpHTML li impagina in A4.
@@ -3980,7 +4086,7 @@ function rpHTML(D,r){const e=rpEsc,o=D.o||{};const pagine=[];const per=(D.da?rpB
   return {body,pagine:n,titolo:'Report prima e dopo - '+D.nome};}
 
 // campi dello stato che non si salvano (vedi persist): se cambiano solo questi non c'è niente di nuovo
-const TRANSITORI=['cardioProgEditor','pdc','saveModal','progEditor','pd','panel','saveSel','saveClienteId','dbDraft','storageOK','picker','pickerPos','bulkText','splitModal','cliSearch','bulkSerie','gw','cf','progFilter','_pt','genLoading','genErr','genProgress','promptOpen','genPromptCopy','monitPaste','monitPrev','qd','ciPaste','ciPasteOpen','respPaste','vidPlay','tplOpen','tplDismissId','arriviOnline','onlineInfo','exQ','tplNome','saveMode','gs','as','bk','rp'];
+const TRANSITORI=['cardioProgEditor','pdc','saveModal','progEditor','pd','panel','saveSel','saveClienteId','dbDraft','storageOK','picker','pickerPos','bulkText','splitModal','cliSearch','bulkSerie','gw','cf','progFilter','_pt','genLoading','genErr','genProgress','promptOpen','genPromptCopy','monitPaste','monitPrev','qd','ciPaste','ciPasteOpen','respPaste','vidPlay','tplOpen','tplDismissId','arriviOnline','onlineInfo','exQ','tplNome','saveMode','gs','as','bk','rp','gy','sy','vista'];
 
 class Component extends DCLogic {
   state=(()=>{
@@ -4036,9 +4142,12 @@ class Component extends DCLogic {
     this._visto=this.state;
     this._caricaDaDb();
     // carichi online: primo controllo poco dopo l'avvio, poi ogni 5 minuti
-    setTimeout(()=>this._bkAvvia(),6000);
+    setTimeout(()=>this._bkAvvia(),JPT_TOCCO?300:6000);
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')this._aggiornaSeVecchia();});
-    setTimeout(()=>this.controllaOnline(true),2500);this._onTimer=setInterval(()=>this.controllaOnline(true),300000);
+    window.addEventListener('storage',e=>{if(e.key==='jpt_seq')setTimeout(()=>this._aggiornaSeVecchia(),500);});
+    if(JPT_TOCCO){this._gyInstalla();}
+    // dal telefono no: bot e carichi online li raccoglie il computer, e da qui arrivano già sistemati
+    if(!JPT_TOCCO){setTimeout(()=>this.controllaOnline(true),2500);this._onTimer=setInterval(()=>this.controllaOnline(true),300000);}
     // chi scrive solo le cifre (15081980) se le ritrova formattate uscendo dal campo
     document.addEventListener('focusout',ev=>{
       const el=ev.target;if(!el||el.tagName!=='INPUT')return;
@@ -4523,7 +4632,7 @@ class Component extends DCLogic {
     if(!meta||this._mURL[key]||this._mLoading[key])return;this._mLoading[key]=true;
     idbGet(key).then(b=>{delete this._mLoading[key];if(b){this._mURL[key]=URL.createObjectURL(b);this.forceUpdate();return;}
       // foto di un ripristino ancora in arrivo: non si cancella dall'elenco
-      return this._bkLeggiCfg().catch(()=>null).then(cfg=>{if(cfg&&cfg.daScaricare&&cfg.daScaricare[key])return;this.setState(st=>{const m=Object.assign({},st.checkMedia);delete m[key];return{checkMedia:m};});});})
+      return this._bkLeggiCfg().catch(()=>null).then(cfg=>{if(cfg&&JPT_TOCCO&&cfg.daScaricare&&cfg.daScaricare[key]){this._syFotoUna(key);return;}if(cfg)return;this.setState(st=>{const m=Object.assign({},st.checkMedia);delete m[key];return{checkMedia:m};});});})
     .catch(()=>{delete this._mLoading[key];});}
 
   // volume
@@ -4732,7 +4841,7 @@ class Component extends DCLogic {
     if(prog.kind==='cardio'){this.setState(st=>({schede:st.schede.map(s=>Object.assign({},s,{cardio:(s.cardio||[]).map(cb=>{if(cb.id!==target)return cb;return Object.assign({},cb,{progNome:prog.nome,settimane:Array.from({length:s.nW},(_,i)=>{const src=prog.settimane[Math.min(i,prog.settimane.length-1)]||{attivita:[makeAtt()]};return {attivita:(src.attivita||[]).map(a=>Object.assign({},clone(a),{id:uid()}))};})});})}))}),()=>{try{this.persist();}catch(e2){}});this._toast('Progressione cardio applicata');return;}
     this.setState(st=>({schede:st.schede.map(s=>Object.assign({},s,{esercizi:s.esercizi.map(ex=>{if(ex.id!==target)return ex;return Object.assign({},ex,{progNome:prog.nome,note:prog.note?prog.note:ex.note,settimane:ex.settimane.map((st2,wi)=>{if(wi>=prog.settimane.length)return st2;return {serie:prog.settimane[wi].serie.map(sr=>Object.assign({},clone(sr),{id:uid()}))};})});})}))}));
     this._toast('Progressione applicata');};
-  _toast(m,undo){try{const d=document.createElement('div');d.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1e3a5f;color:#fff;padding:11px 18px;border-radius:10px;font-weight:700;font-size:13px;z-index:300;font-family:Inter;display:flex;gap:12px;align-items:center';const s=document.createElement('span');s.textContent=m;d.appendChild(s);if(undo){const b=document.createElement('button');b.textContent='↩ Ripristina';b.style.cssText='background:#d4a017;border:none;color:#16293f;border-radius:7px;padding:6px 11px;font-weight:800;font-size:12px;cursor:pointer;font-family:Inter';b.onclick=()=>{undo();d.remove();};d.appendChild(b);}document.body.appendChild(d);setTimeout(()=>d.remove(),undo?6000:1700);}catch(e){}}
+  _toast(m,undo){try{const d=document.createElement('div');d.style.cssText='position:fixed;bottom:'+(this.state.vista==='tel'?'calc(76px + env(safe-area-inset-bottom))':'24px')+';left:50%;transform:translateX(-50%);background:#1e3a5f;color:#fff;padding:11px 18px;border-radius:10px;font-weight:700;font-size:13px;z-index:300;font-family:Inter;display:flex;gap:12px;align-items:center';const s=document.createElement('span');s.textContent=m;d.appendChild(s);if(undo){d.setAttribute('data-annulla','1');const b=document.createElement('button');b.textContent='↩ Ripristina';b.style.cssText='background:#d4a017;border:none;color:#16293f;border-radius:7px;padding:6px 11px;font-weight:800;font-size:12px;cursor:pointer;font-family:Inter';b.onclick=()=>{undo();d.remove();};d.appendChild(b);}document.body.appendChild(d);setTimeout(()=>d.remove(),undo?6000:1700);}catch(e){}}
   onStop=(e)=>e.stopPropagation();
   // ---- inserimento rapido data ----
   _qdToday(){const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);}
@@ -4798,12 +4907,12 @@ class Component extends DCLogic {
   _bkAvvia(){
     if(!(window.crypto&&crypto.subtle&&window.CompressionStream&&window.indexedDB)){this._bkUi({stato:'no',info:'Questo browser non può fare il backup online: apri l\'app con Chrome aggiornato.'});return;}
     this._bkGiro(true);
-    setInterval(()=>this._bkGiro(),600000);
+    setInterval(()=>this._bkGiro(),600000);setInterval(()=>this._syGuarda(),JPT_TOCCO?25000:60000);
     window.addEventListener('online',()=>this._bkGiro());
-    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&this._bkT)this._bkGiro();});
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){if(this._bkT)this._bkGiro();}else this._syGuarda();});
   }
-  // chiamata a ogni salvataggio: il backup parte dopo un minuto, non a ogni tasto
-  _bkTocca(){if(this._bkT)return;const attesa=Math.max(60000,180000-(Date.now()-(this._bkUltimo||0)));this._bkT=setTimeout(()=>this._bkGiro(),attesa);}
+  // chiamata a ogni salvataggio: il backup parte dopo un po', non a ogni tasto
+  _bkTocca(){if(this._bkT)return;const attesa=JPT_TOCCO?Math.max(4000,12000-(Date.now()-(this._bkUltimo||0))):Math.max(20000,60000-(Date.now()-(this._bkUltimo||0)));this._bkT=setTimeout(()=>this._bkGiro(),attesa);}
   async _bkGiro(verifica,forza){
     clearTimeout(this._bkT);this._bkT=null;
     try{return await this._bkSolo(async()=>{
@@ -4813,14 +4922,17 @@ class Component extends DCLogic {
       try{return await this._bkFai(cfg,verifica,forza);}
       catch(e){this._bkUi({stato:e.name==='TypeError'?'offline':'errore',ultimo:cfg.ultimo,info:bkErr(e)});return false;}
     });}catch(e){this._bkUi({stato:'errore',info:bkErr(e)});return false;}}
-  async _bkFai(cfg,verifica,forza){
+  async _bkFai(cfg,verifica,forza,volta){
     const chiave=(this.state.online||{}).chiave;
-    const esito=()=>{this._bkUi({stato:cfg.conflitto?'conflitto':'ok',conflitto:cfg.conflitto||null,ultimo:cfg.ultimo,n:cfg.n,fotoMancanti:cfg.mancanti||0,saltate:cfg.saltate||0,info:''});return !cfg.conflitto;};
+    const esito=()=>{
+      if(cfg.scegli){const s=cfg.scegli;if(!this.state.sy)this._bkUi({modo:''});this._bkUi({stato:'scelte',ultimo:cfg.ultimo,n:cfg.n,info:''});this.setState(st=>st.sy&&st.sy.id===s.id&&syStab(st.sy.lista)===syStab(s.lista)?{}:{sy:Object.assign({scelte:{},aperta:true},s)});return false;}
+      if(this.state.sy)this.setState({sy:null});
+      this._bkUi({stato:cfg.conflitto?'conflitto':'ok',conflitto:cfg.conflitto||null,ultimo:cfg.ultimo,n:cfg.n,fotoMancanti:cfg.mancanti||0,saltate:cfg.saltate||0,info:''});return !cfg.conflitto;};
     if(cfg.conflitto&&!forza)return esito();
     if(!chiave){this._bkUi({stato:'errore',ultimo:cfg.ultimo,info:BK_ERR.chiave});return false;}
-    if(cfg.daScaricare)await this._bkScaricaFoto(cfg,{chiave});
+    if(cfg.daScaricare&&!JPT_TOCCO)await this._bkScaricaFoto(cfg,{chiave});
     // si copia quello che è scritto sul computer, non quello che ha in mente questa finestra
-    const d=await jptDbLeggi();
+    let d=await jptDbLeggi();
     if(bkVuota(d)){this._bkUi({stato:'ok',ultimo:cfg.ultimo,n:cfg.n,info:'L\'app qui è vuota: non tocco il backup online.'});return false;}
     if(verifica||!cfg.verificato||Date.now()-cfg.verificato>43200000){
       const el=await this._bkPost({azione:'elenco',chiave});
@@ -4828,12 +4940,13 @@ class Component extends DCLogic {
       const u=el.versioni[0];
       if(!u){cfg.base='';cfg.hash='';}
       else if(u.id!==cfg.base&&(cfg.inviati||[]).includes(u.id))cfg.base=u.id;
+      else if(u.id!==cfg.base&&!forza){this._bkUi({stato:'lavoro',ultimo:cfg.ultimo});const r=await this._syUnisci(cfg,u,chiave);if(r==='scelte')return esito();d=await jptDbLeggi();}
       cfg.verificato=Date.now();await jptDbScrivi(BK_CFG,cfg);
     }
     const dek=bkDaB64(cfg.dek);
     const foto=await this._bkFoto(cfg,dek);
     const corpo=JSON.stringify({dati:bkPulisci(d),foto});
-    const hash=bkB64(await bkSha(bkTxt(corpo)));
+    const hash=await this._syImpronta(d,foto);
     const ids=[...new Set(Object.values(foto).map(f=>f.m))];
     if(hash!==cfg.hash||forza||cfg.mancanti){
       this._bkUi({stato:'lavoro',ultimo:cfg.ultimo});
@@ -4846,15 +4959,17 @@ class Component extends DCLogic {
         const u=e.dati&&e.dati.ultima;
         if(e.message!=='altro-computer'||!u)throw e;
         if(prima.includes(u.id)){cfg.base=u.id;j=await invia();} // era il nostro: si era persa la risposta
+        else if((volta||0)<4&&!forza){const r=await this._syUnisci(cfg,u,chiave);if(r==='ok')return await this._bkFai(cfg,false,false,(volta||0)+1);if(r==='scelte')return esito();cfg.conflitto=u;await jptDbScrivi(BK_CFG,cfg);return esito();}
         else{cfg.conflitto=u;await jptDbScrivi(BK_CFG,cfg);return esito();}
       }
-      cfg.base=j.ultima.id;cfg.hash=hash;cfg.ultimo=j.ultima.ts;cfg.n=j.ultima.n;cfg.conflitto=null;cfg.mancanti=j.mancanti.length;
+      cfg.base=j.ultima.id;cfg.hash=hash;cfg.ultimo=j.ultima.ts;cfg.n=j.ultima.n;cfg.conflitto=null;cfg.scegli=null;cfg.scelte=null;cfg.mancanti=j.mancanti.length;
+      await jptDbScrivi(SY_BASE,{id:cfg.base,dati:bkPulisci(d),foto});
       await jptDbScrivi(BK_CFG,cfg);
       // le foto partono dopo i dati, una alla volta: se cade la linea si riprende da dove si era
       const perId={};Object.keys(foto).forEach(k=>{perId[foto[k].m]=k;});
       for(const m of j.mancanti){
         this._bkUi({stato:'lavoro',info:'foto: ne mancano '+cfg.mancanti});
-        const b=await idbGet(perId[m]);if(!b)continue;
+        const b=await idbGet(perId[m]);if(!b){cfg.mancanti--;continue;} // ce l'ha l'altro dispositivo
         try{await this._bkPost({azione:'foto',chiave,kid:cfg.kid,m,dati:await bkCifra(dek,new Uint8Array(await b.arrayBuffer()),'foto|'+m)});cfg.mancanti--;}
         catch(e){await jptDbScrivi(BK_CFG,cfg);if(e.message==='spazio')break;throw e;}
       }
@@ -4867,25 +4982,28 @@ class Component extends DCLogic {
     for(const k of await idbChiavi()){
       const b=await idbGet(k);if(!(b instanceof Blob))continue;
       if(/^video/.test(b.type)||b.size>BK_MAXFOTO){saltate++;continue;}
-      const gia=(cfg.foto||{})[k];
-      viste[k]=gia&&gia.s===b.size?gia:{m:await bkNomeFoto(dek,new Uint8Array(await b.arrayBuffer())),s:b.size,t:b.type||'image/jpeg'};
+      const gia=(cfg.foto||{})[k];const uguale=gia&&gia.s===b.size;
+      if(!uguale&&cfg.daScaricare)delete cfg.daScaricare[k]; // rifatta qui: vale questa
+      viste[k]=uguale?gia:{m:await bkNomeFoto(dek,new Uint8Array(await b.arrayBuffer())),s:b.size,t:b.type||'image/jpeg'};
       out[k]={m:viste[k].m,t:viste[k].t};
     }
     cfg.foto=viste;cfg.saltate=saltate;
     // foto di un ripristino non ancora scaricate: restano nel backup
-    Object.keys(cfg.daScaricare||{}).forEach(k=>{if(!out[k])out[k]=cfg.daScaricare[k];});
+    Object.keys(cfg.daScaricare||{}).forEach(k=>{const f=cfg.daScaricare[k];out[k]={m:f.m,t:f.t};});
     return out;}
   async _bkScaricaFoto(cfg,chi){
-    const dek=bkDaB64(cfg.dek);const L=Object.keys(cfg.daScaricare||{});let i=0;
-    for(const k of L){const f=cfg.daScaricare[k];i++;
-      this._bkUi({stato:'lavoro',info:'scarico le foto: '+i+' di '+L.length});
-      const mia=(cfg.foto||{})[k];if(mia&&mia.m===f.m&&(await idbGet(k))){delete cfg.daScaricare[k];continue;}
-      try{const j=await this._bkPost(Object.assign({azione:'prendi',m:f.m},chi));
-        const blob=new Blob([await bkApri(dek,j.dati,'foto|'+f.m)],{type:f.t});await idbPut(k,blob);cfg.foto=cfg.foto||{};cfg.foto[k]={m:f.m,s:blob.size,t:f.t};
-        this._mURL=this._mURL||{};if(this._mURL[k]){URL.revokeObjectURL(this._mURL[k]);delete this._mURL[k];}
-        delete cfg.daScaricare[k];
-      }catch(e){if(e.stato===404)delete cfg.daScaricare[k];else{await jptDbScrivi(BK_CFG,cfg);throw e;}}}
-    cfg.daScaricare=null;await jptDbScrivi(BK_CFG,cfg);this.forceUpdate();}
+    const L=Object.keys(cfg.daScaricare||{});let i=0;
+    for(const k of L){i++;this._bkUi({stato:'lavoro',info:'scarico le foto: '+i+' di '+L.length});
+      try{await this._bkScaricaUna(cfg,k,chi);}catch(e){await jptDbScrivi(BK_CFG,cfg);throw e;}}
+    if(!Object.keys(cfg.daScaricare||{}).length)cfg.daScaricare=null;await jptDbScrivi(BK_CFG,cfg);this.forceUpdate();}
+  async _bkScaricaUna(cfg,k,chi){
+    const dek=bkDaB64(cfg.dek),f=cfg.daScaricare[k];
+    const mia=(cfg.foto||{})[k];if(mia&&mia.m===f.m&&(await idbGet(k))){delete cfg.daScaricare[k];return;}
+    let j;try{j=await this._bkPost(Object.assign({azione:'prendi',m:f.m},chi));}
+    catch(e){if(e.stato!==404)throw e;f.no=(f.no||0)+1;if(f.no>60)delete cfg.daScaricare[k];return;} // l'altro dispositivo non ha ancora finito di mandarla
+    const blob=new Blob([await bkApri(dek,j.dati,'foto|'+f.m)],{type:f.t});await idbPut(k,blob);cfg.foto=cfg.foto||{};cfg.foto[k]={m:f.m,s:blob.size,t:f.t};
+    this._mURL=this._mURL||{};if(this._mURL[k]){URL.revokeObjectURL(this._mURL[k]);delete this._mURL[k];}
+    delete cfg.daScaricare[k];}
   _bkVal(id){const e=document.getElementById(id);return e?e.value:'';}
   _bkSito(){let u=this._bkVal('bk_url').trim()||this._onUrl()||BK_SITO;if(!/^https?:\/\//i.test(u))u='https://'+u;return u.replace(/\/+$/,'').replace(/\/(index\.html)?$/,'');}
   _bkPwNuova(){const a=this._bkVal('bk_p1').normalize('NFC').trim(),b=this._bkVal('bk_p2').normalize('NFC').trim();
@@ -4941,16 +5059,18 @@ class Component extends DCLogic {
     const tutto=JSON.parse(new TextDecoder().decode(await bkGzip(await bkApri(acc.dek,j.dati,'stato|'+v.id),true)));
     if(!tutto||bkVuota(tutto.dati))throw new Error('il backup è vuoto');
     // prima di sostituire, i dati di adesso finiscono anche loro nell'elenco dei backup
-    if(!bkVuota(this.state)){if(mia&&mia.kid===acc.kid){this.persist();if(!(await this._bkGiro(false,!!mia.conflitto)))throw new Error('prima non sono riuscito a mettere al sicuro i dati di adesso');}else this.onExport();}
+    if(!bkVuota(this.state)){if(mia&&mia.kid===acc.kid){this.persist();if(!(await this._bkGiro(false,!!(mia.conflitto||mia.scegli))))throw new Error('prima non sono riuscito a mettere al sicuro i dati di adesso');}else this.onExport();}
     const ultime=acc.prova?(await this._bkPost({azione:'entra',prova:acc.prova},acc.url)).versioni:(await this._bkPost({azione:'elenco',chiave:acc.chiave},acc.url)).versioni;
     const prima=this.state;
     const d=tutto.dati;const nuovo=jptApplica(d,jptStatoVuoto());
     nuovo.online=Object.assign({},nuovo.online,{url:acc.url,chiave:(d.online&&d.online.chiave)||(prima.online||{}).chiave||''});
     nuovo.theme=prima.theme;
     await this._bkSolo(async()=>{
-      const cfg=Object.assign({foto:{},inviati:[]},mia&&mia.kid===acc.kid?mia:{},{dek:bkB64(acc.dek),kid:acc.kid,base:(ultime[0]||v).id,hash:'',conflitto:null,ultimo:(ultime[0]||v).ts,n:(ultime[0]||v).n,verificato:Date.now(),daScaricare:tutto.foto||{}});
+      const cfg=Object.assign({foto:{},inviati:[]},mia&&mia.kid===acc.kid?mia:{},{dek:bkB64(acc.dek),kid:acc.kid,base:(ultime[0]||v).id,hash:'',conflitto:null,scegli:null,scelte:null,ultimo:(ultime[0]||v).ts,n:(ultime[0]||v).n,verificato:Date.now(),daScaricare:tutto.foto||{}});
       await new Promise(ok=>this.setState(nuovo,ok));
-      this._dirty=true;this.persist();await jptDbLeggi();
+      this._dirty=true;this.persist();const ora=await jptDbLeggi();
+      // se è l'ultima versione non c'è niente da rimandare: questo dispositivo è già allineato
+      if(cfg.base===v.id){await jptDbScrivi(SY_BASE,{id:v.id,dati:tutto.dati,foto:tutto.foto||{}});cfg.hash=await this._syImpronta(ora,await this._bkFoto(cfg,acc.dek));}
       await jptDbScrivi(BK_CFG,cfg);});
     this._bkAcc=null;
     this._bkUi({modo:'casa',versioni:null,vedi:false});
@@ -4959,6 +5079,239 @@ class Component extends DCLogic {
   _bkFoglio(){
     const t='JACOPSPT - COME RECUPERARE I DATI SE IL COMPUTER SI ROMPE\r\n\r\nStampa questo foglio e tienilo lontano dal computer.\r\n\r\n1. Dal computer nuovo apri con Chrome il file JacopsPT.html\r\n   (se non ce l\'hai, apri l\'indirizzo qui sotto).\r\n2. In alto premi "Backup online", poi "Ripristina da un backup online".\r\n3. Controlla l\'indirizzo del sito e scrivi la password, poi "Cerca i miei backup".\r\n4. Accanto al backup piu\' recente premi "Ripristina".\r\n\r\nIndirizzo del sito:  '+(this._onUrl()||BK_SITO)+'\r\n\r\nPassword del backup (scrivila A MANO dopo la stampa):\r\n\r\n______________________________________________\r\n\r\nSenza la password il backup non si apre: nessuno puo\' recuperarla per te.\r\nFinche\' il computer funziona, puoi cambiarla da "Backup online" > "Cambia password".\r\n';
     const x=document.createElement('a');x.href=URL.createObjectURL(new Blob([t],{type:'text/plain;charset=utf-8'}));x.download='JacopsPT - recupero dati.txt';x.click();}
+  // ---- stessi dati su computer e telefono ----
+  // stato nuovo da mettere in questa finestra: restano la scheda aperta, il cliente scelto, le finestre a metà
+  _syStato(d){const st=this.state,n=jptApplica(d,jptStatoVuoto());
+    TRANSITORI.concat(BK_INTERFACCIA).forEach(k=>{if(k!=='clienteId'&&k!=='activeId')delete n[k];});
+    if(n.clienti.some(c=>c.id===st.clienteId))n.clienteId=st.clienteId;
+    if(n.schede.some(c=>c.id===st.activeId))n.activeId=st.activeId;
+    return n;}
+  async _syLeggi(id,chiave,dek){const j=await this._bkPost({azione:'leggi',id,chiave});return JSON.parse(new TextDecoder().decode(await bkGzip(await bkApri(dek,j.dati,'stato|'+id),true)));}
+  async _syImpronta(d,foto){return bkB64(await bkSha(bkTxt(syStab({dati:bkPulisci(d),foto}))));}
+  // online c'è una versione più nuova, fatta da un altro dispositivo: la porto qui unendola a quello che è cambiato qui.
+  // 'ok' = allineato, 'scelte' = deve decidere il coach, 'no' = manca la base per confrontare
+  async _syUnisci(cfg,u,chiave){
+    const dek=bkDaB64(cfg.dek);const tutto=await this._syLeggi(u.id,chiave,dek);
+    if(!tutto||bkVuota(tutto.dati))return 'no';
+    let base=await jptDbLeggi(SY_BASE);
+    if(!base||base.id!==cfg.base){base=null;if(cfg.base){try{base=await this._syLeggi(cfg.base,chiave,dek);}catch(e){if(e.stato!==404)throw e;}}}
+    for(let giro=0;giro<8;giro++){
+      if(this._dirty)this.persist();
+      const d=await jptDbLeggi();const mie=await this._bkFoto(cfg,dek);
+      const fermo=!!cfg.hash&&(await this._syImpronta(d,mie))===cfg.hash; // qui non è cambiato niente
+      if(!fermo&&!base)return 'no';
+      const r=fermo?{d:tutto.dati,conf:[]}:syFondi(base.dati,bkPulisci(d),tutto.dati,cfg.scelte);
+      // mentre calcolavo il coach ha scritto qualcosa: si rifà il conto con i dati nuovi
+      let seq=0;try{seq=Number(localStorage.getItem('jpt_seq'))||0;}catch(e){}
+      if(this._dirty||seq>(d._seq||0)){await new Promise(ok=>setTimeout(ok,300));if(!this._dirty)await this._aggiornaSeVecchia();continue;}
+      if((this._seq||0)<(d._seq||0)){await this._aggiornaSeVecchia();continue;}
+      if(r.conf.length){cfg.scegli={id:u.id,disp:u.disp||'',ts:u.ts,lista:r.conf};await jptDbScrivi(BK_CFG,cfg);return 'scelte';}
+      const n=this._syStato(r.d);
+      document.querySelectorAll('[data-annulla]').forEach(x=>x.remove()); // un «Ripristina» di prima rimetterebbe i dati vecchi
+      this._daArchivio=true;const fatto=new Promise(ok=>this.setState(n,ok));await fatto;
+      const toccato=this._dirty;if(!this.persist())throw new Error('salvataggio');
+      if(!fermo)jptDbScrivi(SY_PRIMA,{ts:Date.now(),dati:d}).catch(()=>{});
+      const ora=await jptDbLeggi();if(!ora||(ora._seq||0)<this._seq)throw new Error('salvataggio');
+      await this._syFoto(cfg,(base&&base.foto)||{},mie,tutto.foto||{},JSON.stringify(r.d));
+      cfg.base=u.id;cfg.ultimo=u.ts;cfg.n=u.n;cfg.scegli=null;cfg.scelte=null;cfg.conflitto=null;
+      cfg.hash=fermo&&!toccato?await this._syImpronta(ora,await this._bkFoto(cfg,dek)):'';
+      await jptDbScrivi(SY_BASE,{id:u.id,dati:tutto.dati,foto:tutto.foto||{}});await jptDbScrivi(BK_CFG,cfg);
+      return 'ok';
+    }
+    throw new Error('occupato');}
+  // foto: arrivano quelle nuove dell'altro dispositivo, se ne vanno solo quelle tolte di là e che nessuno usa più
+  async _syFoto(cfg,base,mie,sue,dati){
+    const da=Object.assign({},cfg.daScaricare);
+    for(const k of Object.keys(sue)){const s=sue[k],m=mie[k],b=base[k];
+      if(!m){if(!(b&&b.m===s.m)||dati.includes(k))da[k]={m:s.m,t:s.t};}
+      else if(m.m!==s.m&&b&&b.m===m.m)da[k]={m:s.m,t:s.t};}
+    for(const k of Object.keys(base)){if(sue[k]||!mie[k]||mie[k].m!==base[k].m||dati.includes(k))continue;
+      delete da[k];if(cfg.foto)delete cfg.foto[k];await idbDel(k).catch(()=>{});}
+    cfg.daScaricare=Object.keys(da).length?da:null;}
+  // sul telefono le foto si scaricano solo quando servono
+  _syFotoUna(key){this._mLoading[key]=true;this._bkSolo(async()=>{const cfg=await this._bkLeggiCfg();if(!cfg||!cfg.daScaricare||!cfg.daScaricare[key])return;
+      await this._bkScaricaUna(cfg,key,{chiave:(this.state.online||{}).chiave});if(!Object.keys(cfg.daScaricare).length)cfg.daScaricare=null;await jptDbScrivi(BK_CFG,cfg);
+      const b=await idbGet(key);if(b)this._mURL[key]=URL.createObjectURL(b);})
+    .catch(()=>{}).then(()=>setTimeout(()=>{delete this._mLoading[key];this.forceUpdate();},this._mURL[key]?0:8000));this.forceUpdate();}
+  // ogni tanto guarda se un altro dispositivo ha salvato qualcosa
+  async _syGuarda(){
+    if(this._syG||document.visibilityState==='hidden'||navigator.onLine===false)return;this._syG=true;
+    try{const cfg=await this._bkLeggiCfg();const chiave=(this.state.online||{}).chiave;if(!cfg||cfg.conflitto||!chiave)return;
+      const j=await this._bkPost({azione:'ultima',chiave});const u=j.ultima;
+      const nuova=u&&u.id!==cfg.base&&!(cfg.inviati||[]).includes(u.id)&&!(cfg.scegli&&cfg.scegli.id===u.id);
+      if(nuova||(cfg.daScaricare&&!JPT_TOCCO)||(this.state.bk||{}).stato==='offline')await this._bkGiro(!!nuova);
+    }catch(e){if(e.name==='TypeError'&&(this.state.bk||{}).stato==='ok')this._bkUi({stato:'offline',info:''});}finally{this._syG=false;}}
+  onSy=(e)=>{const d=e.currentTarget.dataset,a=d.a;const sy=this.state.sy;if(!sy&&a!=='apri')return;
+    if(a==='apri'){this._bkUi({modo:''});this.setState(st=>({sy:Object.assign({},st.sy,{aperta:true})}));return;}
+    if(a==='dopo'){this.setState({sy:Object.assign({},sy,{aperta:false})});return;}
+    if(a==='uno'){this.setState({sy:Object.assign({},sy,{scelte:Object.assign({},sy.scelte,{[d.id]:d.v})})});return;}
+    if(a==='tutti'){const s={};sy.lista.forEach(c=>{s[c.id]=d.v;});this.setState({sy:Object.assign({},sy,{scelte:s})});return;}
+    if(a==='ok'){if(!sy.lista.every(c=>sy.scelte[c.id]))return;
+      this._bkPremi(async()=>{await this._bkSolo(async()=>{const cfg=await this._bkLeggiCfg();cfg.scelte={};sy.lista.forEach(c=>{cfg.scelte[c.id]={v:sy.scelte[c.id],mio:c.mioV,suo:c.suoV};});cfg.scegli=null;await jptDbScrivi(BK_CFG,cfg);});
+        await this._bkGiro(true);if((this.state.bk||{}).stato==='ok')this._toast('✓ Fatto: telefono e computer hanno gli stessi dati');});}
+  };
+  _syModal(){const sy=this.state.sy;if(!sy||!sy.aperta||!sy.lista)return null;const R=React.createElement;const qui=JPT_TOCCO?'telefono':'computer',la=syTipo(sy.disp);const nL=la===qui?'Altro '+la:(la==='telefono'?'Telefono':'Computer'),nQ='Questo '+qui;
+    const btn=(on)=>({flex:1,minWidth:0,textAlign:'left',background:on?'#1e3a5f':'#fff',color:on?'#fff':'#1c2127',border:'2px solid '+(on?'#1e3a5f':'#d9dde3'),borderRadius:10,padding:'9px 11px',cursor:'pointer',fontSize:14,fontWeight:700,overflowWrap:'anywhere'});
+    const sc=sy.scelte||{},manca=sy.lista.filter(c=>!sc[c.id]).length,att=!!(this.state.bk||{}).attesa;
+    const voce=(c,v,t,x)=>R('button',{onClick:this.onSy,'data-a':'uno','data-id':c.id,'data-v':v,style:btn(sc[c.id]===v)},R('div',{style:{fontSize:11,fontWeight:700,opacity:.75,marginBottom:2}},t),x);
+    const tutti=(v,t)=>R('button',{onClick:this.onSy,'data-a':'tutti','data-v':v,style:{flex:1,background:'#f4f6f9',border:'1px solid #d9dde3',color:'#1e3a5f',borderRadius:9,padding:'10px 8px',fontWeight:700,fontSize:12.5,cursor:'pointer'}},t);
+    return R('div',{style:{position:'fixed',inset:0,zIndex:120,background:'rgba(20,30,45,.55)',display:'flex',alignItems:'center',justifyContent:'center',padding:12}},R('div',{'data-sy':'1',role:'dialog','aria-label':'Scegli quale tenere',style:{width:'100%',maxWidth:560,maxHeight:'92vh',overflowY:'auto',background:'#fff',borderRadius:14,padding:16}},
+      R('div',{style:{fontFamily:"'Barlow Condensed'",fontWeight:800,fontSize:22,color:'#1e3a5f'}},'Quale tieni?'),
+      R('div',{style:{fontSize:13.5,lineHeight:1.5,color:'#3a414c',margin:'4px 0 12px'}},sy.lista.length===1?'Hai cambiato la stessa cosa '+(la===qui?'su due '+(la==='telefono'?'telefoni':'computer'):'sul telefono e sul computer')+', in due modi diversi.':'Hai cambiato '+sy.lista.length+' cose in due modi diversi.',' Tutto il resto si unisce da solo.'),
+      sy.lista.length>2?R('div',{style:{display:'flex',gap:8,marginBottom:12}},tutti('mio','Tutto da: '+nQ.toLowerCase()),tutti('suo','Tutto da: '+nL.toLowerCase())):null,
+      sy.lista.map(c=>R('div',{key:c.id,'data-voce':c.id,style:{borderTop:'1px solid #eceef2',padding:'10px 0'}},R('div',{style:{fontSize:14,fontWeight:800,color:'#1c2127'}},c.chi),R('div',{style:{fontSize:12.5,color:'#6a7280',marginBottom:7}},c.dove),R('div',{style:{display:'flex',gap:8}},voce(c,'mio',nQ,c.mio),voce(c,'suo',nL,c.suo)))),
+      R('div',{style:{display:'flex',gap:8,marginTop:12}},R('button',{onClick:this.onSy,'data-a':'dopo',style:{background:'#fff',border:'1px solid #d9dde3',color:'#6a7280',borderRadius:10,padding:'13px 14px',fontWeight:700,fontSize:13.5,cursor:'pointer'}},'Decido dopo'),
+        R('button',{onClick:this.onSy,'data-a':'ok',disabled:!!manca||att,style:{flex:1,background:manca||att?'#c7ccd3':'#1e3a5f',border:'none',color:'#fff',borderRadius:10,padding:'13px 14px',fontWeight:800,fontSize:14,cursor:'pointer'}},att?'Un momento…':manca?(manca===1?'Manca 1 scelta':'Mancano '+manca+' scelte'):'Conferma'))));}
+  // sul computer: come aprire l'app sul telefono
+  _syTelefono(){const R=React.createElement;const sito=(this._onUrl()||BK_SITO)+'/?palestra=1';const nostro=sito===BK_SITO+'/?palestra=1';const P=(n,t)=>R('div',{key:n,style:{display:'flex',gap:9,fontSize:13,lineHeight:1.5,color:'#3a414c',marginBottom:7}},R('b',{style:{color:'#a3760d'}},n+'.'),R('span',null,t));
+    return R('div',null,R('div',{style:{display:'flex',gap:16,flexWrap:'wrap',alignItems:'flex-start'}},nostro?R('svg',{viewBox:'-2 -2 37 37',role:'img','aria-label':'Codice da inquadrare con il telefono',style:{width:170,height:170,background:'#fff',border:'1px solid #d9dde3',borderRadius:10,flex:'none'}},R('path',{d:SY_QR,stroke:'#000',fill:'none'})):null,
+      R('div',{style:{flex:1,minWidth:230}},P(1,nostro?'Inquadra il codice con la fotocamera del telefono e apri il link.':'Apri questo indirizzo sul telefono.'),P(2,R('span',null,R('b',null,'iPhone:'),' in Safari tocca Condividi, poi «Aggiungi alla schermata Home», e apri l’app da quell’icona. ',R('b',null,'Android:'),' in Chrome menu ⋮, poi «Aggiungi a schermata Home».')),P(3,'Scrivi la password del backup. Si fa una volta sola: da lì in poi telefono e computer hanno gli stessi dati.'))),
+      R('div',{style:{fontSize:12.5,color:'#6a7280',margin:'10px 0 12px',overflowWrap:'anywhere'}},'Indirizzo: ',R('b',null,sito)));}
+  // ---- vista da palestra (telefono) ----
+  _gy(p){this.setState(st=>({gy:Object.assign({},st.gy,p)}));}
+  _gyProg(cid){return (this.state.schedeSalvate||[]).filter(s=>s&&s.clienteId===cid&&(s.schede||[]).length).slice().reverse();}
+  // da dove si leggono schede e carichi: se il programma è aperto sul computer contano quelli in corso
+  _gyFonte(st,sv){const viva=st.progDaId===sv.id&&(st.schede||[]).some(s=>(s.esercizi||[]).some(e=>e.nome));
+    const D=viva?null:(sv.diario&&sv.diario.clienteId===sv.clienteId?sv.diario:{});const schede=viva?st.schede:sv.schede;
+    return {viva,schede,leggi:(k,i)=>(viva?(st[k]||{})[schede[i].id]:(D[k]||{})[i])||{}};}
+  // scrive nel diario del programma (k = logs o segnal), nel posto giusto
+  _gyScrivi(svId,k,i,fn){this.setState(st=>{const sv=st.schedeSalvate.find(x=>x.id===svId);if(!sv)return {};const F=this._gyFonte(st,sv);if(!F.schede[i])return {};const nuovo=fn(clone(F.leggi(k,i)));
+    if(F.viva)return {[k]:Object.assign({},st[k],{[F.schede[i].id]:nuovo})};
+    const suo=sv.diario&&sv.diario.clienteId===sv.clienteId;const d=suo?clone(sv.diario):{clienteId:sv.clienteId,note:{},logs:{},cardioLogs:{},segnal:{}};d[k]=Object.assign({},d[k],{[i]:nuovo});
+    const x=Object.assign({},sv,{diario:d});if(sv.diario&&!suo)x.diariVecchi=(sv.diariVecchi||[]).concat([sv.diario]);
+    return {schedeSalvate:st.schedeSalvate.map(z=>z.id===svId?x:z)};});}
+  _gyNW(s){return Math.max(1,...(s.esercizi||[]).map(e=>(e.settimane||[]).length));}
+  _gyFatte(F,i,w){return (F.leggi('logs',i)[w]||[]).filter(l=>l&&(l.kg||l.rip)).length;}
+  // la seduta di oggi: la prima non ancora fatta della settimana in corso
+  _gyOggi(sv){const F=this._gyFonte(this.state,sv);const con=F.schede.map((s,i)=>i).filter(i=>(F.schede[i].esercizi||[]).some(e=>e.nome)||(F.schede[i].cardio||[]).length);if(!con.length)return {w:0,s:0};
+    const max=Math.max(...con.map(i=>this._gyNW(F.schede[i])));let w=0;for(let k=0;k<max;k++)if(con.some(i=>this._gyFatte(F,i,k)))w=k;
+    const forza=con.filter(i=>(F.schede[i].esercizi||[]).some(e=>e.nome));let s=forza.find(i=>!this._gyFatte(F,i,w));if(s==null&&w<max-1){w++;s=forza[0];}return {w,s:s==null?con[0]:s};}
+  _gyApri(cid,prog){const P=this._gyProg(cid);const sv=P.find(x=>x.id===prog)||P[0];let m={};try{m=(JSON.parse(localStorage.getItem('jpt_gy')||'{}')||{})[cid]||{};}catch(e){}
+    const F=sv&&this._gyFonte(this.state,sv);
+    // riaperto entro 4 ore: si torna alla seduta che si stava facendo
+    const pos=sv?(m.p===sv.id&&Date.now()-(m.t||0)<144e5&&F.schede[m.s]?{w:m.w,s:m.s}:this._gyOggi(sv)):{w:0,s:0};
+    this.setState(st=>({clienteId:cid,gy:Object.assign({},st.gy,{v:'cli',cid,p:sv?sv.id:'',menu:false,note:{},col:''},pos)}));window.scrollTo(0,0);}
+  _gyRicorda(){const g=this.state.gy||{};if(!g.cid)return;try{const m=JSON.parse(localStorage.getItem('jpt_gy')||'{}')||{};m[g.cid]={p:g.p,w:g.w,s:g.s,t:Date.now()};localStorage.setItem('jpt_gy',JSON.stringify(m));}catch(e){}}
+  _gySerie(es,si,patch){const g=this.state.gy;this._gyRicorda();this._gyScrivi(g.p,'logs',g.s,b=>{const arr=(b[g.w]||[]).slice();const i=arr.findIndex(l=>l.esId===es&&l.serieIdx===si);if(i>=0)arr[i]=Object.assign({},arr[i],patch);else arr.push(Object.assign({esId:es,serieIdx:si,kg:'',rip:'',rpe:''},patch));b[g.w]=arr;return b;});}
+  onGy=(e)=>{const d=e.currentTarget.dataset,a=d.a,v=e.target.value;const g=this.state.gy||{};
+    if(a==='cli'){this._gyApri(d.id);return;}
+    if(a==='indietro'){this._gy({v:'lista',menu:false});window.scrollTo(0,0);return;}
+    if(a==='q'){this._gy({q:v});return;}
+    if(a==='sez'){this._gy({sez:d.v});window.scrollTo(0,0);return;}
+    if(a==='prog'){this._gyApri(g.cid,v);return;}
+    if(a==='sett'){this._gy({w:Math.max(0,Math.min(+d.max-1,g.w+ +d.v))});return;}
+    if(a==='seduta'){this._gy({s:+d.v});return;}
+    if(a==='serie'){this._gySerie(d.e,+d.i,{[d.f]:v});return;}
+    if(a==='fatta'){const p={};if(d.kg)p.kg=d.kg;if(d.rip)p.rip=d.rip;this._gySerie(d.e,+d.i,p);return;}
+    if(a==='nota'){this._gy({note:Object.assign({},g.note,{[d.e]:!(g.note||{})[d.e]})});return;}
+    if(a==='tips'){this._gyScrivi(g.p,'segnal',g.s,b=>{const w=b[g.w]=b[g.w]||{};w[d.e]=Object.assign({tags:[],testo:'',dolore:'',tips:''},w[d.e],{tips:v});return b;});return;}
+    if(a==='col'){this._gy({col:d.v});return;}
+    if(a==='mis'){if(!g.col)this._gy({col:d.k.split('.').pop()});this.mutCli(d.k,v);return;} // la colonna resta quella con cui si è cominciato
+    if(a==='menu'){this._gy({menu:!g.menu});return;}
+    if(a==='ora'){this._gy({menu:false});this._bkPremi(async()=>{await this._bkGiro(true);const s=(this.state.bk||{}).stato;if(s!=='scelte')this._toast(s==='ok'?'✓ Telefono e computer hanno gli stessi dati':s==='offline'?'Senza internet: i dati partono da soli appena torna':'Non ancora allineato');});return;}
+    if(a==='vista'){try{localStorage.setItem('jpt_vista',d.v);}catch(x){}this.setState({vista:d.v,gy:Object.assign({},g,{menu:false})});window.scrollTo(0,0);return;}
+    if(a==='esci'){this._gyEsci();return;}
+    if(a==='entra'){this._gyEntra();return;}
+  };
+  async _gyEntra(){const pw=this._bkVal('bk_p1');if(!pw.trim()){this._bkUi({err:'Scrivi la password del backup.'});return;}
+    let u='';const x=document.getElementById('bk_url');if(x)u=this._bkSito();else u=/^https?:$/.test(location.protocol)?location.origin:BK_SITO;
+    await this._bkPremi(async()=>{try{await this._bkCerca(pw,u);}catch(e){if(e.message==='non-attivo')throw new Error('prima-attiva');throw e;}
+      const v=((this.state.bk||{}).versioni||[])[0];if(!v)throw new Error('prima-attiva');await this._bkRipristina(v);
+      try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}this._bkUi({modo:''});});}
+  async _gyEsci(){this._gy({menu:false});if(this._dirty)this.persist();
+    const ok=await this._bkGiro();
+    if(!confirm(ok?'Uscire da questo telefono?\n\nI dati restano sul computer e online. Qui vengono cancellati: per rientrare serve la password.':'ATTENZIONE: le ultime modifiche fatte qui NON sono ancora arrivate al computer.\n\nSe esci adesso si perdono. Uscire lo stesso?'))return;
+    this._dbPronto=false;clearTimeout(this._sv);clearTimeout(this._bkT);
+    try{Object.keys(localStorage).filter(k=>/^jpt_/.test(k)).forEach(k=>localStorage.removeItem(k));}catch(e){}
+    try{(await jptDb()).close();}catch(e){}
+    await Promise.all([JPT_DB,'jpt_media'].map(n=>new Promise(r=>{const q=indexedDB.deleteDatabase(n);q.onsuccess=q.onerror=q.onblocked=()=>r();setTimeout(r,3000);})));
+    location.reload();}
+  // icona sulla schermata Home e apertura senza internet
+  _gyInstalla(){try{const H=document.head;const met=(t,a)=>{const x=document.createElement(t);Object.keys(a).forEach(k=>x.setAttribute(k,a[k]));H.appendChild(x);};
+      met('link',{rel:'manifest',href:'/palestra.webmanifest'});met('link',{rel:'apple-touch-icon',href:'/palestra-180.png'});met('meta',{name:'apple-mobile-web-app-capable',content:'yes'});met('meta',{name:'apple-mobile-web-app-title',content:'JacopsPT'});
+      const vp=document.querySelector('meta[name=viewport]');if(vp)vp.setAttribute('content','width=device-width, initial-scale=1, viewport-fit=cover');
+      if(navigator.serviceWorker)navigator.serviceWorker.register('/palestra-sw.js').catch(()=>{});}catch(e){}}
+  _gyVista(){const st=this.state,g=st.gy||{},R=React.createElement;const bk=st.bk||{};
+    const css=".gy{--b:#1e3a5f;--o:#d4a017;min-height:100vh;background:#eef0f3;color:#1c2127;padding-bottom:calc(84px + env(safe-area-inset-bottom));font-size:15px}.gy button{cursor:pointer}.gy .hd{position:sticky;top:0;z-index:20;background:var(--b);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;display:flex;align-items:center;gap:8px}.gy .hd h1{font-family:'Barlow Condensed';font-weight:800;font-size:23px;line-height:1.1;margin:0;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gy .ib{background:none;border:none;color:#fff;min-width:44px;min-height:44px;font-size:22px;border-radius:10px;padding:0}.gy .st{border:none;border-radius:20px;padding:7px 11px;font-size:12px;font-weight:700;white-space:nowrap}.gy main{max-width:640px;margin:0 auto;padding:12px}.gy .c{background:#fff;border-radius:12px;padding:13px;margin-bottom:10px}.gy .riga{display:flex;width:100%;align-items:center;gap:10px;text-align:left;background:#fff;border:none;border-radius:12px;padding:13px;margin-bottom:8px;min-height:64px;color:inherit}.gy .s{font-size:13px;color:#5d6673}.gy h2{font-family:'Barlow Condensed';font-weight:800;font-size:20px;color:var(--b);margin:0}.gy input,.gy textarea,.gy select{width:100%;min-width:0;border:1px solid #c7ccd3;border-radius:9px;background:#fff;font-size:17px;padding:10px 8px;min-height:46px;color:#1c2127}.gy .n{text-align:center;font-weight:700}.gy .chip{border:1px solid #c7ccd3;background:#fff;color:#3a414c;border-radius:10px;min-height:44px;padding:8px 14px;font-weight:700;font-size:14.5px;white-space:nowrap}.gy .on{background:var(--b);border-color:var(--b);color:#fff}.gy .sr{display:grid;grid-template-columns:22px 1fr 1fr 58px 46px;gap:6px;align-items:center;margin-top:7px}.gy .ok{min-height:46px;border-radius:9px;border:1px solid #c7ccd3;background:#fff;color:#8a929d;font-size:19px;font-weight:800;padding:0}.gy .ok.f{background:#1e8e5a;border-color:#1e8e5a;color:#fff}.gy nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1px solid #d9dde3;display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}.gy nav button{flex:1;border:none;background:none;min-height:50px;border-radius:10px;font-weight:700;font-size:14.5px;color:#5d6673}.gy nav button.on{background:#e8eef5;color:var(--b)}.gy .go{width:100%;background:var(--b);color:#fff;border:none;border-radius:11px;min-height:50px;font-weight:800;font-size:16px}.gy .mn{position:absolute;right:10px;top:100%;background:#fff;color:#1c2127;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.28);overflow:hidden;width:min(300px,86vw)}.gy .mn button{display:block;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid #eceef2;padding:14px;font-size:15px;font-weight:600;color:inherit;min-height:48px}.gy .mr{display:grid;grid-template-columns:1fr 74px 98px;gap:8px;align-items:center;padding:6px 0;border-top:1px solid #eceef2}.gy button:focus-visible{outline:3px solid var(--o);outline-offset:1px}";
+    const guscio=(...x)=>R('div',{className:'gy','data-palestra':'1'},R('style',null,css),...x,this._syModal());
+    const B=(a,t,p,...k)=>R('button',Object.assign({onClick:this.onGy,'data-a':a},p),t,...k);
+    if(this._dbPronto===false)return guscio(R('main',null,R('div',{className:'c'},'Carico i dati…')));
+    if(!bk.stato||bk.stato==='spento'||bk.stato==='no'){ // primo ingresso
+      if(!bk.stato)return guscio(R('main',null,R('div',{className:'c'},'Un momento…')));
+      const ios=/iPhone|iPad|iPod/.test(navigator.userAgent),fuori=ios&&!navigator.standalone;
+      return guscio(R('main',{style:{paddingTop:40}},R('div',{style:{textAlign:'center',marginBottom:18}},R('div',{style:{fontFamily:"'Barlow Condensed'",fontWeight:800,fontSize:38,color:'#1e3a5f',lineHeight:1}},'JACOPS',R('span',{style:{color:'#a3760d'}},'PT')),R('div',{className:'s'},'In palestra, con gli stessi dati del computer')),
+        fuori?R('div',{className:'c',style:{background:'#fff8e6',border:'1px solid #f0d58a',lineHeight:1.5}},R('b',null,'Prima metti l’icona sul telefono: '),'tocca Condividi (il quadrato con la freccia), poi «Aggiungi alla schermata Home». Poi apri l’app da quell’icona e scrivi lì la password.'):null,
+        R('form',{className:'c',onSubmit:e=>{e.preventDefault();this._gyEntra();}},R('label',{style:{fontWeight:700,display:'block',marginBottom:6},htmlFor:'bk_p1'},'Password del backup online'),
+          R('input',{type:'text',name:'username',autoComplete:'username',defaultValue:'JacopsPT',readOnly:true,hidden:true}),R('input',{id:'bk_p1',type:bk.vedi?'text':'password',autoComplete:'current-password',autoCapitalize:'none',spellCheck:false}),
+          R('label',{style:{display:'flex',alignItems:'center',gap:8,margin:'4px 0 8px',fontSize:14,minHeight:44}},R('input',{type:'checkbox',checked:!!bk.vedi,onChange:e=>this._bkUi({vedi:e.target.checked}),style:{width:20,minHeight:20,height:20}}),'Mostra la password'),
+          bk.err||bk.stato==='no'?R('div',{role:'alert',style:{background:'#fdecea',color:'#a93226',borderRadius:9,padding:11,fontWeight:700,fontSize:14,marginBottom:10}},bk.err||bk.info):null,
+          R('button',{type:'submit',className:'go',disabled:!!bk.attesa},bk.attesa?'Un momento…':'Entra')),
+        R('div',{className:'s',style:{lineHeight:1.5,padding:'0 4px'}},'È la password che hai scelto sul computer in «☁️ Backup online». Se non l’hai ancora attivato, fallo prima lì.'),
+        B('vista','Apri la versione completa',{'data-v':'pc',className:'chip',style:{marginTop:14}})));}
+    const S={ok:['✓ Allineato','#dff3e7','#14633d'],lavoro:['⟳ Allineo…','#dcebf7','#1b5580'],offline:['Senza internet','#fdf0cf','#7a5406'],errore:['⚠ Fermo','#fbdcd8','#8f2a20'],conflitto:['⚠ Scegli','#fbdcd8','#8f2a20'],scelte:['⚠ Scegli','#fbdcd8','#8f2a20']}[bk.stato]||['','',''];
+    const daMandare=bk.stato==='ok'&&(this._dirty||this._bkT);const stato=R('button',{className:'st',onClick:bk.stato==='scelte'?this.onSy:this.onGy,'data-a':bk.stato==='scelte'?'apri':'menu','data-stato':bk.stato,style:{background:daMandare?'#dcebf7':S[1],color:daMandare?'#1b5580':S[2],minHeight:36}},daMandare?'⟳ Salvo…':S[0]);
+    const menu=g.menu?R('div',{className:'mn'},R('div',{className:'s',style:{padding:'12px 14px',borderBottom:'1px solid #eceef2',lineHeight:1.45}},[bk.info,bk.ultimo?'Ultimo allineamento: '+bkQuando(bk.ultimo)+'.':'',bk.stato==='offline'?'Puoi lavorare lo stesso: i dati restano qui e partono da soli appena torna internet.':''].filter(Boolean).join(' ')),B('ora','Allinea adesso',{}),B('vista','Apri la versione completa',{'data-v':'pc'}),B('esci','Esci da questo telefono',{style:{color:'#a93226'}}),R('div',{className:'s',style:{padding:'10px 14px'}},JPT_VERSIONE)):null;
+    const punti=B('menu','⋮',{className:'ib','aria-label':'Menu'});
+    const reali=(st.clienti||[]).filter(c=>c&&c.anag&&(c.anag.nome||c.anag.cognome));const c=g.v==='cli'&&reali.find(x=>x.id===g.cid);
+    if(!c){let rec={};try{rec=JSON.parse(localStorage.getItem('jpt_gy')||'{}')||{};}catch(e){}
+      const q=tgLow(g.q||'');const L=reali.filter(x=>!q||q.split(/\s+/).every(p=>tgLow(cliLabel(x)).includes(p))).sort((a,b)=>((rec[b.id]||{}).t||0)-((rec[a.id]||{}).t||0)||cliLabel(a).localeCompare(cliLabel(b),'it'));
+      return guscio(R('header',{className:'hd'},R('h1',null,'Clienti'),stato,punti,menu),R('main',null,R('input',{type:'search',placeholder:'Cerca un cliente','aria-label':'Cerca un cliente',value:g.q||'',onChange:this.onGy,'data-a':'q',style:{marginBottom:12}}),
+        L.map(x=>{const sv=this._gyProg(x.id)[0];let sub='Nessun programma assegnato';if(sv){const o=this._gyOggi(sv),F=this._gyFonte(st,sv);sub=(sv.nome||'Programma')+', settimana '+(o.w+1)+', '+((F.schede[o.s]||{}).nome||'Scheda');}
+          return B('cli',R('span',{key:'a',style:{flex:1,minWidth:0}},R('span',{style:{display:'block',fontWeight:700,fontSize:17}},cliLabel(x)),R('span',{className:'s'},sub)),{key:x.id,className:'riga','data-id':x.id},R('span',{key:'b','aria-hidden':true,style:{color:'#8a929d',fontSize:22}},'›'));}),
+        L.length?null:R('div',{className:'c'},reali.length?'Nessun cliente con questo nome.':'Non c’è ancora nessun cliente: aggiungilo dal computer.')));}
+    const sez=g.sez||'scheda';const corpo=sez==='misure'?this._gyMisure(c):sez==='foto'?this._gyFoto(c):sez==='info'?this._gyInfo(c):this._gyScheda(c);
+    return guscio(R('header',{className:'hd'},B('indietro','‹',{className:'ib','aria-label':'Torna ai clienti',style:{fontSize:32}}),R('h1',null,cliLabel(c)),stato,punti,menu),R('main',null,corpo),
+      R('nav',null,[['scheda','Scheda'],['misure','Misure'],['foto','Foto'],['info','Info']].map(x=>B('sez',x[1],{key:x[0],'data-v':x[0],className:sez===x[0]?'on':'','aria-current':sez===x[0]?'page':undefined}))));}
+  _gyScheda(c){const st=this.state,g=st.gy,R=React.createElement;const P=this._gyProg(c.id);const sv=P.find(x=>x.id===g.p);
+    if(!P.length)return R('div',{className:'c',style:{lineHeight:1.5}},R('b',null,'Nessun programma assegnato.'),' Sul computer, in Schede, premi «Salva» e scegli questo cliente: dopo poco lo trovi qui.');
+    if(!sv)return R('button',{className:'go',onClick:()=>this._gyApri(c.id)},'Apri il programma');
+    const F=this._gyFonte(st,sv);const s=F.schede[g.s]||F.schede[0];const si=F.schede.indexOf(s);const nW=Math.max(...F.schede.map(x=>this._gyNW(x)));const w=Math.min(g.w,nW-1);const L=F.leggi('logs',si),sg=F.leggi('segnal',si);
+    const get1=(e)=>e.oneRMauto?get1RMfromLogs(F.viva?st.logs:{x:L},e.id):(num(e.oneRM)||null);
+    const B=(a,t,p)=>R('button',Object.assign({onClick:this.onGy,'data-a':a},p),t);
+    const testa=R('div',{className:'c',key:'t'},P.length>1?R('select',{value:sv.id,onChange:this.onGy,'data-a':'prog','aria-label':'Programma',style:{marginBottom:10,fontWeight:700}},P.map(x=>R('option',{key:x.id,value:x.id},(x.nome||'Programma')+(x.data?' ('+x.data+')':'')))):R('div',{style:{fontWeight:700,marginBottom:10}},sv.nome||'Programma'),
+      R('div',{style:{display:'flex',alignItems:'center',gap:8,marginBottom:10}},B('sett','‹',{className:'chip','data-v':-1,'data-max':nW,disabled:w<=0,'aria-label':'Settimana prima',style:{fontSize:20,opacity:w<=0?.35:1}}),R('div',{style:{flex:1,textAlign:'center'}},R('h2',null,'Settimana '+(w+1)),R('div',{className:'s'},'di '+nW)),B('sett','›',{className:'chip','data-v':1,'data-max':nW,disabled:w>=nW-1,'aria-label':'Settimana dopo',style:{fontSize:20,opacity:w>=nW-1?.35:1}})),
+      R('div',{style:{display:'flex',gap:7,overflowX:'auto'}},F.schede.map((x,i)=>B('seduta',(this._gyFatte(F,i,w)?'✓ ':'')+(x.nome||'Scheda '+(i+1)),{key:x.id||i,'data-v':i,className:'chip'+(i===si?' on':''),'aria-pressed':i===si}))));
+    const es=(s.esercizi||[]).filter(e=>e.nome&&e.settimane&&e.settimane[w]);
+    const card=es.map(e=>{const arr=L[w]||[];const rm=get1(e);let prima=null;for(let k=w-1;k>=0&&!prima;k--){const r=(L[k]||[]).filter(l=>l.esId===e.id&&(l.kg||l.rip)).sort((a,b)=>a.serieIdx-b.serieIdx);if(r.length)prima={k,r};}
+      const serie=e.settimane[w].serie||[];const nota=asSegn({x:sg},'x',w,e.id).tips;const ap=(g.note||{})[e.id]||!!nota;const vg=(x)=>String(x).replace('.',',');const primo=serie[0]||{};
+      return R('section',{className:'c',key:e.id,'data-es':e.id},R('div',{style:{display:'flex',gap:8,alignItems:'baseline'}},R('h2',{style:{flex:1}},e.nome),e.superset&&e.superset!=='—'?R('span',{style:{fontSize:12.5,fontWeight:700,color:'#7a5406',background:'#fdf0cf',borderRadius:7,padding:'3px 8px',whiteSpace:'nowrap'}},'Superset '+e.superset):null),
+        R('div',{style:{fontWeight:600,marginTop:2}},vg(asPianoTxt(e.settimane[w],rm))+(primo.rec?', recupero '+primo.rec:'')),
+        e.note?R('div',{className:'s',style:{marginTop:3,whiteSpace:'pre-wrap'}},e.note):null,
+        prima?R('div',{className:'s',style:{marginTop:3}},'Settimana '+(prima.k+1)+': ',R('b',null,prima.r.map(l=>(l.kg?vg(l.kg):'–')+' × '+(l.rip||'–')).join(', '))):null,
+        R('div',{className:'sr s',style:{marginTop:9}},R('span'),R('span',{style:{textAlign:'center'}},'Kg'),R('span',{style:{textAlign:'center'}},'Rip'),R('span',{style:{textAlign:'center'}},'RPE'),R('span')),
+        serie.map((x,i)=>{const l=arr.find(z=>z.esId===e.id&&z.serieIdx===i)||{};const kgP=serieKg(x,rm);const pr=prima&&prima.r.find(z=>z.serieIdx===i);const kg=kgP!=null&&!isNaN(kgP)?asFmtKg(kgP):(pr&&pr.kg?vg(pr.kg):'');const rip=ripStr(x);const ripV=x.tipo==='fisso'&&x.rip?String(x.rip):'';
+          const inp=(f,ph,lab)=>R('input',{className:'n',value:l[f]||'',placeholder:ph,onChange:this.onGy,'data-a':'serie','data-e':e.id,'data-i':i,'data-f':f,inputMode:'decimal',enterKeyHint:'next',autoComplete:'off','aria-label':e.nome+', serie '+(i+1)+', '+lab});
+          const fatta=!!(l.kg||l.rip);return R('div',{className:'sr',key:x.id||i,'data-serie':i},R('span',{style:{fontWeight:800,color:'#5d6673',textAlign:'center'}},i+1),inp('kg',kg||'–','kg'),inp('rip',rip||'–','ripetizioni'),inp('rpe',x.rpe||'–','RPE'),
+            R('button',{className:'ok'+(fatta?' f':''),onClick:this.onGy,'data-a':'fatta','data-e':e.id,'data-i':i,'data-kg':l.kg?'':kg,'data-rip':l.rip?'':ripV,'aria-label':fatta?'Serie '+(i+1)+' segnata':'Segna la serie '+(i+1)+' come da scheda'},'✓'));}),
+        ap?R('textarea',{value:nota,onChange:this.onGy,'data-a':'tips','data-e':e.id,rows:2,placeholder:'Sensazioni, dolori, regolazioni della macchina…','aria-label':'Nota su '+e.nome,style:{marginTop:9,fontSize:16,resize:'vertical'}}):B('nota','+ Nota',{'data-e':e.id,style:{background:'none',border:'none',color:'#1e3a5f',fontWeight:700,fontSize:14.5,minHeight:44,padding:'4px 2px 0'}}));});
+    const cardio=(s.cardio||[]).map(k=>({k,a:((k.settimane||[])[w]||{}).attivita||[]})).filter(x=>x.a.some(attPiena)).map(x=>R('section',{className:'c',key:x.k.id},R('h2',null,x.k.nome||'Cardio'),x.a.filter(attPiena).map(a=>R('div',{key:a.id,style:{marginTop:5,lineHeight:1.45}},R('b',null,a.tipoAtt),' ',[attModo(a)==='intervalli'?attIntStr(a):(a.tempo?a.tempo+' min':''),(a.fcMin||a.fcMax)?'FC '+[a.fcMin,a.fcMax].filter(Boolean).join('-'):'',a.rpe?'RPE '+a.rpe:'',a.note].filter(Boolean).join(', ')))));
+    return [testa,card.length||cardio.length?null:R('div',{className:'c',key:'v'},'In questa seduta non ci sono esercizi.'),card,cardio];}
+  _gyMisure(c){const st=this.state,g=st.gy,R=React.createElement;const d=this.ciDraftOf(c.id);const ult=checkinOf(c).slice(-1)[0];
+    const B=(a,t,p)=>R('button',Object.assign({onClick:this.onGy,'data-a':a},p),t);
+    const campo=(k,l,u)=>R('label',{key:k,style:{fontSize:13.5,fontWeight:700,color:'#3a414c'}},l+' ('+u+')',R('input',{className:'n',value:d[k],onChange:this.onCiField,'data-k':k,inputMode:'decimal',placeholder:ult&&ult[k]?String(ult[k]).replace('.',','):'–',style:{marginTop:4}}));
+    const scala=(k,l)=>R('div',{key:k,style:{display:'flex',alignItems:'center',gap:5,marginTop:9}},R('span',{style:{width:66,fontSize:13.5,fontWeight:700,color:'#3a414c'}},l),['1','2','3','4','5'].map(n=>R('button',{key:n,className:'chip'+(d[k]===n?' on':''),onClick:this.onCiScale,'data-k':k,'data-n':n,'aria-pressed':d[k]===n,'aria-label':l+' '+n+' su 5',style:{flex:1,padding:0}},n)));
+    const mis=(c.pliche||[]).map((p,i)=>Object.assign({i},p)).filter(p=>!p.deriv);const serve=plicoSites(c.plicoFormula||'jp7',c.anag.sesso||'');
+    const ha=(k)=>mis.some(p=>p[k])||(c.circonf||[]).some(p=>p[k]);const col=g.col||(ha('inizio')?'fine':'inizio'),altra=col==='fine'?'inizio':'fine';
+    const riga=(p,k,nome,forte)=>R('label',{className:'mr',key:k},R('span',{style:{fontWeight:forte?700:500}},nome),R('span',{className:'s',style:{textAlign:'right'}},p[altra]?String(p[altra]).replace('.',','):'–'),R('input',{className:'n',value:p[col]||'',onChange:this.onGy,'data-a':'mis','data-k':k+'.'+col,inputMode:'decimal','aria-label':nome+' '+col}));
+    const bf=(k)=>{const m=mis.filter(p=>serve.indexOf(p.nome)>=0);if(m.length!==serve.length||!m.every(p=>num(p[k])>0))return null;return siriBF(bodyDensity(c.plicoFormula||'jp7',c.anag.sesso||'',num(c.plicoEta)||ageFromDate(c.anag.dataNascita),m.reduce((a,p)=>a+num(p[k]),0)));};const v=bf(col);
+    const quale=R('div',{key:'q',className:'c'},R('div',{style:{fontWeight:700,marginBottom:8}},'Pliche e circonferenze: che misura stai prendendo?'),R('div',{style:{display:'flex',gap:8}},[['inizio','Inizio programma'],['fine','Fine programma']].map(x=>B('col',x[1],{key:x[0],'data-v':x[0],className:'chip'+(col===x[0]?' on':''),'aria-pressed':col===x[0],style:{flex:1}}))));
+    const tit=(t,u)=>R('div',{className:'mr',style:{borderTop:'none'}},R('h2',null,t),R('span',{className:'s',style:{textAlign:'right'}},altra==='fine'?'Fine':'Inizio'),R('span',{className:'s',style:{textAlign:'center'}},(col==='fine'?'Fine':'Inizio')+' ('+u+')'));
+    return [R('div',{className:'c',key:'ci'},R('h2',null,'Check-in di oggi'),R('div',{className:'s',style:{marginBottom:9}},ult?'Ultimo: '+ciFmt(ult.data,true)+(ult.peso?', '+ciTxt(ult.peso)+' kg':''):'Il primo di questo cliente'),
+        R('div',{style:{display:'grid',gridTemplateColumns:'1fr 1fr',gap:9}},campo('peso','Peso','kg'),campo('vita','Vita','cm'),campo('fianchi','Fianchi','cm'),campo('braccio','Braccio','cm'),campo('coscia','Coscia','cm')),
+        scala('sonno','Sonno'),scala('energia','Energia'),scala('piano','Piano'),R('textarea',{value:d.note,onChange:this.onCiField,'data-k':'note',rows:2,placeholder:'Note','aria-label':'Note del check-in',style:{margin:'10px 0',fontSize:16}}),R('button',{className:'go',onClick:this.onCiSave},'Salva check-in')),
+      quale,R('div',{className:'c',key:'pl'},tit('Pliche','mm'),R('div',{className:'s',style:{paddingBottom:6}},v!=null?R('b',{style:{color:'#1e3a5f'}},'Massa grassa: '+rpN(v)+'%'):mis.filter(p=>serve.indexOf(p.nome)>=0).every(p=>num(p[col])>0)?'Per calcolare la massa grassa servono anche sesso e data di nascita: scrivili sul computer, in Atleta.':'In grassetto quelle che servono per la massa grassa ('+(PLICO_FORMULAS.find(x=>x.k===(c.plicoFormula||'jp7'))||PLICO_FORMULAS[0]).label+')'),
+        mis.slice().sort((a,b)=>(serve.indexOf(b.nome)>=0)-(serve.indexOf(a.nome)>=0)).map(p=>riga(p,'pliche.'+p.i,p.nome,serve.indexOf(p.nome)>=0))),
+      R('div',{className:'c',key:'cr'},tit('Circonferenze','cm'),(c.circonf||[]).map((p,i)=>riga(p,'circonf.'+i,p.nome)))];}
+  _gyFoto(c){const R=React.createElement;const L=this.checksOf(c.id).slice().reverse();this._mURL=this._mURL||{};this._mLoading=this._mLoading||{};
+    const box={position:'relative',aspectRatio:'3 / 4',borderRadius:10,overflow:'hidden',background:'#f4f6f9',border:'1px dashed #b5bcc6',display:'flex',alignItems:'center',justifyContent:'center',textAlign:'center',fontSize:14,fontWeight:700,color:'#3a414c',padding:8,cursor:'pointer'};
+    return [R('button',{key:'n',className:'go',style:{marginBottom:12},onClick:this.onAddCheck},'Nuove foto di oggi'),L.length?null:R('div',{className:'c',key:'v'},'Ancora nessuna foto. Tocca «Nuove foto di oggi», poi ogni riquadro per scattare.'),
+      L.map(k=>R('section',{className:'c',key:k.n},R('h2',{style:{marginBottom:8}},k.data||('Foto '+(k.n+1))),R('div',{style:{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}},CHECK_SLOTS.filter(s=>!s.video).map(s=>{const key=c.id+'|'+k.n+'|'+s.slot;const c0=(this.state.checkMedia||{})[key];this._ensureMedia(key);const u=this._mURL[key];const nome=s.label.charAt(0)+s.label.slice(1).toLowerCase();
+        return R('label',{key:s.slot,style:Object.assign({},box,u?{padding:0,border:'none'}:{}),'data-foto':key},u?R('img',{src:u,alt:nome,style:{width:'100%',height:'100%',objectFit:'cover'}}):(this._mLoading[key]?'Carico…':c0?nome+': non ancora arrivata':'📷 '+nome),u?R('span',{style:{position:'absolute',left:6,bottom:6,background:'rgba(20,30,45,.75)',color:'#fff',borderRadius:7,padding:'4px 8px',fontSize:12.5}},nome):null,
+          R('input',{type:'file',accept:'image/*',onChange:this.onCheckMedia,'data-slot':s.slot,'data-ck':k.n,'aria-label':(u?'Rifai la foto ':'Scatta la foto ')+nome.toLowerCase(),style:{position:'absolute',inset:0,opacity:0,cursor:'pointer',fontSize:0}}));}))))];}
+  _gyInfo(c){const R=React.createElement;const tel=waNum(c.anag.telefono);const eta=ageFromDate(c.anag.dataNascita);const fa=Object.keys(c.fastidi||{}).filter(k=>c.fastidi[k]).map(k=>(AS_DISTRETTI.find(x=>x.k===k)||{l:k}).l);const mx=[['Problemi fisici',c.problemi],['Fastidi articolari',fa.join(', ')],['Farmaci',c.farmaci],['Obiettivo',(c.obiettivi||{}).breve],['Obiettivo a lungo termine',(c.obiettivi||{}).lungo],['Età',eta?eta+' anni':''],['Altezza',(c.antro||{}).altezza?c.antro.altezza+' cm':''],['Peso attuale',(c.antro||{}).pesoAttuale?c.antro.pesoAttuale+' kg':''],['Scadenza programma',(c.cover||{}).scadenza]].filter(x=>String(x[1]||'').trim());
+    const lk={flex:1,display:'flex',alignItems:'center',justifyContent:'center',minHeight:50,borderRadius:11,fontWeight:800,textDecoration:'none'};
+    return [tel?R('div',{key:'t',style:{display:'flex',gap:8,marginBottom:10}},R('a',{href:'tel:+'+tel,style:Object.assign({},lk,{background:'#1e3a5f',color:'#fff'})},'Chiama'),R('a',{href:'https://wa.me/'+tel,target:'_blank',rel:'noopener',style:Object.assign({},lk,{background:'#25d366',color:'#08351c'})},'WhatsApp')):null,
+      R('div',{className:'c',key:'i'},mx.length?mx.map((x,i)=>R('div',{key:x[0],style:{padding:'9px 0',borderTop:i?'1px solid #eceef2':'none'}},R('div',{className:'s'},x[0]),R('div',{style:{fontWeight:600,whiteSpace:'pre-wrap',overflowWrap:'anywhere'}},x[1]))):'Nella scheda Atleta non c’è ancora niente da mostrare.')];}
   // un'altra finestra ha salvato dopo di me e qui non c'è niente di nuovo: mi aggiorno
   async _aggiornaSeVecchia(){
     if(this._dbPronto!==true||this._dirty)return;
@@ -4967,8 +5320,7 @@ class Component extends DCLogic {
     const d=await jptDbLeggi().catch(()=>null);
     if(!d||(d._seq||0)<=(this._seq||0)||this._dirty||bkVuota(d))return;
     this._seq=d._seq;this._daArchivio=true;
-    const st=this.state;const n=jptApplica(d,jptStatoVuoto());
-    this.setState(Object.assign(n,{theme:st.theme,tab:st.tab,builder:st.builder,clienteId:n.clienti.some(c=>c.id===st.clienteId)?st.clienteId:n.clienteId,activeId:n.schede.some(c=>c.id===st.activeId)?st.activeId:n.activeId}));}
+    await new Promise(ok=>this.setState(this._syStato(d),ok));}
   // è cambiato qualcosa da salvare, o solo roba di passaggio (avvisi, finestre)?
   _datiCambiati(){
     const st=this.state,p=this._visto;this._visto=st;
@@ -6063,6 +6415,7 @@ table{width:100%;border-collapse:collapse;font-size:9px}th{background:#1e3a5f;co
 
   renderVals(){
     this._cn=0;
+    if(this.state.vista==='tel')return {vistaTel:true,vistaPc:false,telEl:this._gyVista()};
     const st=this.state;const sc=this.active();const nW=sc.nW;const tab=st.tab;
     const get1RM=(e)=>e.oneRMauto?get1RMfromLogs(st.logs,e.id):(num(e.oneRM)||null);
     const mkTab=(k)=>k===tab?TABBASE+'background:linear-gradient(135deg,#1e3a5f,#16293f);color:#fff;border:1px solid #16293f;font-weight:800;box-shadow:0 3px 10px rgba(30,58,95,.28)':TABBASE+'background:#fff;color:#3a414c;border:1px solid #e0e3e8;box-shadow:0 1px 2px rgba(20,30,45,.05)';
@@ -6078,7 +6431,7 @@ table{width:100%;border-collapse:collapse;font-size:9px}th{background:#1e3a5f;co
       isDashboard:tab==='dashboard',isSchede:tab==='schede',isDiario:tab==='diario',isVolume:tab==='volume',isAlimentazione:tab==='alimentazione',isCostruttore:tab==='costruttore',isAtleta:tab==='atleta',isClienti:tab==='clienti',isTest:tab==='test',
       showSalvate:st.panel==='salvate',showProg:st.panel==='prog',showDB:st.panel==='db',
       salvateBadge:st.schedeSalvate.length?'('+st.schedeSalvate.length+')':'',progBadge:st.cartella.length?'('+st.cartella.length+')':'',
-      onStop:this.onStop
+      onStop:this.onStop,vistaTel:false,vistaPc:true,telEl:null,syEl:this._syModal(),telTorna:JPT_TOCCO,onGy:this.onGy
     };
 
     // superset labels map
@@ -6638,14 +6991,14 @@ table{width:100%;border-collapse:collapse;font-size:9px}th{background:#1e3a5f;co
      out.onDashSub=conLink?(conLink+(conLink===1?' cliente usa':' clienti usano')+' il link online'+(st.onlineInfo?' · '+st.onlineInfo:'')):'I clienti segnano i carichi dal telefono e li trovi qui, senza WhatsApp';
      out.onControllaOnline=this.onControllaOnline;out.onImpostaOnline=this.onImpostaOnline;out.onImportaOnline=this.onImportaOnline;}
     {const bk=st.bk||{};const s=bk.stato||'';const modo=bk.modo||'';const acceso=!!s&&s!=='spento'&&s!=='no';
-     const T={ok:['☁️ Backup ✓','#1e8e5a','#e8f7ef','#9fd8b8','✓ I tuoi dati sono al sicuro online'],lavoro:['☁️ Salvo online…','#1f6aa0','#eaf4fb','#b3d4ea','⟳ Sto salvando online'],offline:['☁️ In attesa di internet','#9a6a08','#fff8e6','#f0d58a','In attesa di internet'],errore:['⚠️ Backup fermo','#a93226','#fdecea','#e6a59d','⚠️ Il backup online è fermo'],conflitto:['⚠️ Backup: scegli','#a93226','#fdecea','#e6a59d','⚠️ C’è un backup più recente di un altro computer']}[s]||['☁️ Backup online','#9a6a08','#fff8e6','#f0d58a',''];
+     const T={ok:['☁️ Backup ✓','#1e8e5a','#e8f7ef','#9fd8b8','✓ I tuoi dati sono al sicuro online'],lavoro:['☁️ Salvo online…','#1f6aa0','#eaf4fb','#b3d4ea','⟳ Sto salvando online'],offline:['☁️ In attesa di internet','#9a6a08','#fff8e6','#f0d58a','In attesa di internet'],errore:['⚠️ Backup fermo','#a93226','#fdecea','#e6a59d','⚠️ Il backup online è fermo'],scelte:['⚠️ Scegli quale tenere','#a93226','#fdecea','#e6a59d','⚠️ La stessa cosa è cambiata in due modi su due dispositivi'],conflitto:['⚠️ Backup: scegli','#a93226','#fdecea','#e6a59d','⚠️ C’è un backup più recente di un altro computer']}[s]||['☁️ Backup online','#9a6a08','#fff8e6','#f0d58a',''];
      out.onBk=this.onBk;out.bkEtichetta=T[0];out.bkTip=acceso?(bk.ultimo?'Ultimo backup online: '+bkQuando(bk.ultimo):'Backup online'):'Metti al sicuro i dati online';
      out.bkStile='background:'+T[2]+';border:1px solid '+T[3]+';color:'+T[1]+';border-radius:9px;padding:8px 12px;font-weight:800;font-size:12.5px;cursor:pointer;white-space:nowrap';
      out.bkBoxStile='background:'+T[2]+';border:1px solid '+T[3]+';color:'+T[1]+';border-radius:10px;padding:11px 13px;margin-bottom:12px';
      out.bkTitolo=T[4];
      const desc=(v)=>v.n?(v.n.cli+(v.n.cli===1?' cliente · ':' clienti · ')+v.n.sch+(v.n.sch===1?' scheda salvata · ':' schede salvate · ')+v.n.foto+' foto'):'';
      out.bkSotto=[bk.info,bk.ultimo?('Ultimo backup: '+bkQuando(bk.ultimo)+(bk.n?' ('+desc({n:bk.n})+')':'')+'.'):'',bk.fotoMancanti?(bk.fotoMancanti+' foto non ancora salvate online.'):'',bk.saltate?(bk.saltate+(bk.saltate===1?' video o file grande resta':' video o file grandi restano')+' solo su questo computer: troppo pesanti per l’archivio gratuito.'):''].filter(Boolean).join(' ');
-     out.bkAperta=!!modo;out.bkMCasaOff=modo==='casa'&&!acceso;out.bkMCasaOn=modo==='casa'&&acceso;out.bkMAttiva=modo==='attiva';out.bkMPassword=modo==='password';out.bkMRipristina=modo==='ripristina';out.bkMScegli=modo==='scegli';
+     out.bkAperta=!!modo;out.bkMCasaOff=modo==='casa'&&!acceso;out.bkMCasaOn=modo==='casa'&&acceso;out.bkMAttiva=modo==='attiva';out.bkMPassword=modo==='password';out.bkMRipristina=modo==='ripristina';out.bkMScegli=modo==='scegli';out.bkMTel=modo==='telefono';out.bkTelEl=modo==='telefono'?this._syTelefono():null;out.bkScelte=s==='scelte';out.onSy=this.onSy;
      out.bkAppena=!!bk.appena;out.bkNonAppena=!bk.appena;out.bkConf=s==='conflitto'&&!!bk.conflitto;out.bkConfTxt=bk.conflitto?(bkQuando(bk.conflitto.ts)+', '+bk.conflitto.disp+', '+desc(bk.conflitto)):'';out.bkConfId=bk.conflitto?bk.conflitto.id:'';
      out.bkLista=(bk.versioni||[]).map(v=>({id:v.id,quando:bkQuando(v.ts),dettagli:desc(v)+(v.disp?' · '+v.disp:'')}));out.bkConLista=!!bk.versioni;out.bkSenzaLista=!bk.versioni&&s!=='conflitto';
      out.bkSito=this._onUrl()||BK_SITO;out.bkAttesa=!!bk.attesa;out.bkErrore=!!bk.err||(s==='no'&&!!modo);out.bkErrTxt=bk.err||bk.info||'';}

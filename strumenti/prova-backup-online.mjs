@@ -66,7 +66,7 @@ await a.evaluate(() => { Object.defineProperty(document, "visibilityState", { va
 await a.waitForTimeout(3000); ok("cambio finestra dopo una modifica: backup da solo", indice().length === 2, indice().length);
 await a.evaluate(() => { delete document.visibilityState; });
 
-const T1 = await A.newPage(); await T1.addInitScript(() => { const o = window.setTimeout; window.setTimeout = (f, ms, ...r) => o(f, ms >= 50000 ? ms / 60 : ms, ...r); }); await a.close();
+const T1 = await A.newPage(); await T1.addInitScript(() => { const o = window.setTimeout; window.setTimeout = (f, ms, ...r) => o(f, ms >= 20000 ? ms / 60 : ms, ...r); }); await a.close();
 await T1.goto(APP, { waitUntil: "networkidle" }); await T1.waitForTimeout(7000); const nT = indice().length; await rinomina(T1, "Timer"); await T1.waitForTimeout(3500);
 ok("lavorando, il backup parte da solo dopo un po'", indice().length === nT + 1, [nT, indice().length]); await T1.close(); a = await apri(A); await a.waitForTimeout(6000); // passa il controllo di avvio
 
@@ -99,12 +99,18 @@ await bb.close(); bb = await apri(B); ok("dopo il riavvio i dati ci sono", (awai
 // --- due computer: A è rimasto indietro
 await rinomina(bb, "DaB"); await adesso(bb); const daB = indice()[0].id;
 await rinomina(a, "DaA"); await adesso(a);
-ok("A non copre il backup di B", indice()[0].id === daB && /altro computer/.test(await testo(a)), await testo(a)); await shot(a, "6-conflitto");
-const nA = indice().length; await premi(a, "ripristina", daB); await fermo(a); await a.waitForTimeout(1000);
-st = await inDb(a); ok("A prende i dati di B", st.clienti[0].anag.nome === "DaB", st.clienti[0].anag.nome);
-ok("e quelli di A restano nell'elenco", indice().length >= nA + 1 && /al sicuro/.test(await testo(a)), indice().length);
-await rinomina(bb, "B2"); await adesso(bb); ok("ora è B ad accorgersene", /altro computer/.test(await testo(bb)));
-await premi(bb, "tieni"); await fermo(bb); ok("B: tieni questi", /al sicuro/.test(await testo(bb)) && (await inDb(bb)).clienti[0].anag.nome === "B2");
+ok("A non copre il backup di B: chiede quale tenere", indice()[0].id === daB && (await a.locator("[data-sy]").count()) === 1 && /DaA[\s\S]*DaB/.test(await a.innerText("[data-sy]"))); await shot(a, "6-conflitto");
+const scegli = async (p, v) => { await p.locator(`[data-sy] [data-a='uno'][data-v='${v}']`).click(); await p.locator("[data-sy] [data-a='ok']").click(); await p.waitForFunction(() => !document.querySelector("[data-sy]"), null, { timeout: 15000 }); await p.waitForTimeout(500); };
+await scegli(a, "suo"); st = await inDb(a); ok("A prende i dati di B", st.clienti[0].anag.nome === "DaB", st.clienti[0].anag.nome);
+ok("e quelli di A restano in una copia su A", (await inDb(a, "jpt_prima_unione")).dati.clienti[0].anag.nome === "DaA");
+await rinomina(bb, "B2"); await adesso(bb); ok("cambiato solo su B: nessuna domanda", /al sicuro/.test(await testo(bb)) && !(await bb.locator("[data-sy]").count()), await testo(bb));
+await rinomina(a, "A3"); await adesso(a); ok("cambiato su tutti e due: chiede", (await a.locator("[data-sy]").count()) === 1); await scegli(a, "mio"); ok("A: tieni questi", (await inDb(a)).clienti[0].anag.nome === "A3");
+await adesso(bb); ok("e B si allinea", (await inDb(bb)).clienti[0].anag.nome === "A3", (await inDb(bb)).clienti[0].anag.nome);
+// senza la base per confrontare (dati di una versione vecchia, copia online già eliminata) resta la scelta fra i due backup interi
+await rinomina(bb, "B4"); await adesso(bb); { const c = await inDb(a, "jpt_backup"); await scriviDb(a, "jpt_sync_base", null); db.delete("jpt:bk:v:" + c.base); } await rinomina(a, "A4"); await adesso(a);
+ok("senza base: chiede quale backup tenere", /altro computer/.test(await testo(a)) && (await inDb(a)).clienti[0].anag.nome === "A4", await testo(a)); const daB4 = indice()[0].id;
+await premi(a, "ripristina", daB4); await fermo(a); await a.waitForTimeout(800); ok("A prende il backup di B, il suo resta nell'elenco", (await inDb(a)).clienti[0].anag.nome === "B4" && indice()[0].id !== daB4, indice()[0]);
+await a.close(); if (await bb.locator("[data-bk]").count() === 0) await premi(bb, "apri");
 
 // --- finestra vecchia sullo stesso computer
 await premi(bb, "chiudi"); const b2 = await apri(B); await rinomina(b2, "Fresca");

@@ -97,7 +97,8 @@ BACKUP ONLINE (versione 25 dic 2026)
 - COMPUTER ROTTO O NUOVO: apri l'app, "Backup online" > "Ripristina da un backup
   online", scrivi la password, "Cerca i miei backup", poi "Ripristina" sul primo.
 - HAI CANCELLATO QUALCOSA PER SBAGLIO: "Backup online" > "Vedi i backup salvati"
-  e scegli la data. Restano: gli ultimi 10, uno al giorno per 2 settimane e
+  e scegli la data. Restano: gli ultimi 10, uno all'ora
+  per mezza giornata, uno al giorno per 2 settimane e
   uno a settimana per 3 mesi.
 - L'Export a mano c'e' sempre: fallo ogni tanto e tienilo su una chiavetta.
 
@@ -122,3 +123,24 @@ CORREZIONI (versione 25 dic 2026 c)
   l'app te lo dice. Controlla sempre tu gli alimenti di chi ha allergie.
 - Il cardio compare nella stampa della scheda e del diario.
 - Bot: "allenamento duro, panca RPE 9" e "dieta 4" vengono segnati.
+
+APP DAL TELEFONO IN PALESTRA (versione 26 dic 2026)
+- Prima sul computer accendi il "Backup online": e' da li' che passano i dati,
+  sempre cifrati con la tua password.
+- Sul computer: "Backup online" > "Usa l'app dal telefono in palestra".
+  Inquadra il codice con la fotocamera del telefono e apri il link.
+  iPhone: in Safari Condividi > "Aggiungi alla schermata Home", poi apri dall'icona.
+  Android: in Chrome i tre puntini > "Aggiungi a schermata Home".
+- Scrivi la password del backup (una volta sola).
+- Tocca un cliente: trovi la seduta da fare. Scrivi kg, ripetizioni e RPE, oppure
+  tocca la spunta se la serie e' andata come da scheda. In basso: Misure
+  (check-in, pliche, circonferenze), Foto, Info.
+- Il programma deve essere salvato e assegnato al cliente (Schede > Salva).
+- Quello che segni arriva sul computer in un minuto circa, se l'app e' aperta, e viceversa.
+  Senza internet lavori lo stesso: i dati partono da soli appena torna la linea.
+- Se cambi la stessa cosa sul telefono e sul computer in due modi, l'app ti chiede
+  "Quale tieni?". Tutto il resto si unisce da solo.
+- I dati restano anche nel telefono: tienilo con il blocco schermo. Se lo cambi o
+  lo dai via: i tre puntini in alto > "Esci da questo telefono".
+- Schede e piani si creano sempre dal computer. Bot Telegram e carichi online dei
+  clienti li raccoglie il computer: dal telefono li vedi dopo che li hai applicati li'.

@@ -50,7 +50,7 @@ ctx.on("page", (pg) => { if (pg.url().startsWith("https://t.me")) pg.close().cat
 await ctx.addInitScript(() => { window.open = () => null; });
 await ctx.addInitScript((s) => { if (!sessionStorage.getItem("seed")) { localStorage.setItem("jpt_dc_v1", s); sessionStorage.setItem("seed", "1"); } }, JSON.stringify(base));
 const p = await apri(ctx, APP);
-esito("etichetta versione 25 dic", (await p.locator("text=versione 25 dic 2026").count()) > 0);
+esito("etichetta versione 26 dic", (await p.locator("text=versione 26 dic 2026").count()) > 0);
 await p.click("button:has-text('Dashboard')"); await p.waitForTimeout(800);
 const card = p.locator("div:has(> div > div > div:text('🤖 Da Telegram'))").first();
 esito("card «Da Telegram» in Dashboard", (await card.count()) === 1);
