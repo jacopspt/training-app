@@ -144,3 +144,13 @@ APP DAL TELEFONO IN PALESTRA (versione 26 dic 2026)
   lo dai via: i tre puntini in alto > "Esci da questo telefono".
 - Schede e piani si creano sempre dal computer. Bot Telegram e carichi online dei
   clienti li raccoglie il computer: dal telefono li vedi dopo che li hai applicati li'.
+
+PROGRESSIONE DA FOTO O TESTO (versione 26 dic 2026 b)
+- Schede > Progressioni > "Da foto o testo".
+- Hai una foto: "Copia le istruzioni", "Apri Claude", allega la foto, incolla e invia.
+  Copia la risposta e incollala nel riquadro dell'app. Hai gia' il testo: incollalo o scrivilo.
+- Basta una riga per settimana, per esempio "W1: 4x8 70% RPE 7 rec 2min". Piu' gruppi
+  nella stessa settimana: "W1: 1x5 75% + 1x3 85%". Vanno bene anche le tabelle di Excel.
+- A destra vedi la progressione. In arancione quello che l'app non ha capito: correggi
+  il testo, oppure "Apri nell'editor". Non si salva niente finche' non premi Salva.
+- Piu' esercizi nella stessa foto diventano piu' progressioni.

@@ -440,7 +440,7 @@ html.jpt-dark img,html.jpt-dark video,html.jpt-dark iframe,html.jpt-dark canvas{
       <div>
         <div style="font-family:'Barlow Condensed';font-weight:800;font-size:23px;letter-spacing:.01em;line-height:.95"><span style="color:#1e3a5f">JACOPS</span><span style="color:#d4a017">PT</span></div>
         <div style="font-size:9.5px;font-weight:800;letter-spacing:.2em;color:#6a8a7a;margin-top:2px">OVER 40 FITNESS</div>
-        <div title="Versione dell'app: se non vedi questa data stai usando una copia vecchia" style="font-size:9px;font-weight:700;color:#9aa0a8;margin-top:2px">versione 26 dic 2026</div>
+        <div title="Versione dell'app: se non vedi questa data stai usando una copia vecchia" style="font-size:9px;font-weight:700;color:#9aa0a8;margin-top:2px">versione 26 dic 2026 (b)</div>
       </div>
     </div>
     <div style="flex:1"></div>
@@ -519,6 +519,7 @@ html.jpt-dark img,html.jpt-dark video,html.jpt-dark iframe,html.jpt-dark canvas{
         <sc-for list="{{ progFilters }}" as="f" hint-placeholder-count="0"><button sc-camel-on-click="{{ onProgFilter }}" data-t="{{ f.v }}" style="{{ f.style }}">{{ f.label }}</button></sc-for>
       </div>
       <div style="flex:1"></div>
+      <button sc-camel-on-click="{{ onFp }}" data-a="apri" title="Hai trovato una stringa di programmazione? Dalla foto o dal testo alla progressione, con anteprima prima di salvare" style="background:#d4a017;border:1px solid #d4a017;color:#16293f;border-radius:8px;padding:7px 12px;font-weight:800;font-size:12.5px;cursor:pointer">📷 Da foto o testo</button>
       <button sc-camel-on-click="{{ onNewProg }}" style="background:rgba(41,128,185,.12);border:1px solid rgba(41,128,185,.35);color:#1f6aa0;border-radius:8px;padding:7px 12px;font-weight:700;font-size:12.5px;cursor:pointer">+ Nuova</button>
       <button sc-camel-on-click="{{ onNewCardioProg }}" title="Progressione per i blocchi cardio: attività, durata, intervalli, FC e RPE settimana per settimana" style="background:rgba(230,126,34,.12);border:1px solid rgba(230,126,34,.4);color:#cf6a13;border-radius:8px;padding:7px 12px;font-weight:700;font-size:12.5px;cursor:pointer">+ Nuova cardio</button>
       <button sc-camel-on-click="{{ onClosePanel }}" aria-label="Chiudi" title="Chiudi" style="display:flex;align-items:center;justify-content:center;width:30px;height:30px;background:#fff;border:1px solid #d9dde3;color:#6a7280;border-radius:8px;font-size:16px;line-height:1;cursor:pointer;font-weight:700">✕</button>
@@ -2594,6 +2595,7 @@ Distensioni Smith" style="flex:1;min-width:200px;min-height:62px;resize:vertical
   <!-- ============ REPORT PRIMA E DOPO ============ -->
   {{ rpModalEl }}
   {{ syEl }}
+  {{ fpEl }}
 
   <!-- ============ MODAL: GENERA PROSSIMA SCHEDA ============ -->
   <sc-if value="{{ gwOpen }}" hint-placeholder-val="{{ false }}">
@@ -3651,6 +3653,185 @@ function idbPut(k,v){return idbO().then(db=>new Promise((res,rej)=>{const t=db.t
 function idbGet(k){return idbO().then(db=>new Promise((res,rej)=>{const q=db.transaction('media').objectStore('media').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);}));}
 function idbDel(k){return idbO().then(db=>new Promise((res,rej)=>{const t=db.transaction('media','readwrite');t.objectStore('media').delete(k);t.oncomplete=res;t.onerror=()=>rej(t.error);}));}
 function shrinkImage(file){return new Promise(res=>{const img=new Image();img.onload=()=>{const M=1600;let w=img.width,h=img.height;if(Math.max(w,h)>M){const k=M/Math.max(w,h);w=Math.round(w*k);h=Math.round(h*k);}const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);URL.revokeObjectURL(img.src);c.toBlob(b=>res(b||file),'image/jpeg',.85);};img.onerror=()=>res(file);img.src=URL.createObjectURL(file);});}
+// ==== FP-INIZIO: 📷 da foto o testo a progressione. Regole interne, gratis e offline: quello che non si capisce si segnala, non si inventa ====
+const FP_N='\\d+(?:[.,]\\d+)?';
+const FP_WK=new RegExp('^\\s*(?:(?:w|wk|week|weeks|sett|sett\\.|settimana|settimane)\\s*\\.?\\s*(\\d{1,2})|(\\d{1,2})\\s*[ªa°^]?\\s*(?:settimana|sett\\.?|week))(?![\\dx%.,/])\\s*','i');
+const FP_PROMPT=`Nella foto c'è una stringa di programmazione (serie, ripetizioni, carichi settimana per settimana) da un libro, uno schermo o appunti a mano. Trascrivila nel formato qui sotto, che la mia app legge da sola.
+
+Regole:
+- Trascrivi solo quello che si vede. Non aggiungere, non completare e non correggere niente.
+- Se un numero non si legge, scrivi ? al suo posto.
+- Una riga per settimana, che inizia con W1:, W2:, W3: e così via, senza saltarne.
+- Ogni gruppo di serie si scrive: serie x ripetizioni, poi carico, RPE, recupero, TUT, solo se ci sono. Esempio: 4x8 70% RPE 7 rec 2min TUT 3-1-1-0
+- Carico: 70% oppure 80kg oppure 8RM. Se è un RIR o buffer scrivi RIR 2.
+- Più gruppi nella stessa settimana si separano con " + ". Esempio: 1x5 75% + 1x3 85% + 1x1+ 95%
+- Range: 4x8-10. Serie al massimo: 1xMAX oppure 1x5+. A tempo: 3x30sec. EMOM di 10 minuti da 3 ripetizioni: EMOM 10min x3. Test: test 1RM.
+- Se ci sono più esercizi o più giorni diversi, fai un blocco per ognuno, ciascuno con la sua riga Nome:.
+- Rispondi solo con il testo in questo formato, senza commenti:
+
+Nome: (nome scritto nella foto, o una descrizione breve)
+Note: (indicazioni scritte nella foto, se ci sono)
+W1: ...
+W2: ...`;
+function fpNum(v){return String(v).replace(',','.').replace(/^0+(?=\d)/,'');}
+function fpPulisci(t){return String(t||'').replace(/\r/g,'').replace(/```\w*/g,'').replace(/\*\*|__/g,'').replace(/[×✕✖х]/g,'x').replace(/(\d)\s*\*\s*(?=\d)/g,'$1x').replace(/[‐‑‒–—−]/g,'-').replace(/[“”″]/g,'"').replace(/[‘’′´`]/g,"'").replace(/[\u00a0\u2009\u202f]/g,' ').replace(/[≈~]/g,'').replace(/[→➜⇒]/g,' ; ');}
+function fpSec(m,s){return (+m||0)*60+(+s||0);}
+// recupero: l'app ha tempi fissi, si prende il più vicino e lo si dice
+function fpRec(sec,o){let b=null;Object.keys(RECSEC).forEach(k=>{if(!b||Math.abs(RECSEC[k]-sec)<Math.abs(RECSEC[b]-sec))b=k;});o.rec=b;if(RECSEC[b]!==sec)o.warn.push('recupero di '+(sec>=60?Math.floor(sec/60)+' min'+(sec%60?' '+sec%60+' s':''):sec+' s')+' non previsto dall’app: messo '+b);}
+// frase di testo (titolo o indicazione), non una riga di serie
+function fpFrase(s){return !/\d\s*x\s*(\d|max|amrap)|\d\s*(?:serie|sets?)\b|emom|amrap/i.test(s)&&(s.toLowerCase().replace(/\b(rpe|rir|rec\w*|rest|riposo|pausa|buffer|test|massimale|tut|tempo|serie|sets?|rip|ripetizion[ei]|reps?|max|cedimento|come|settimana|week|minuti|secondi|poi)\b/g,'').match(/[a-zàèéìòù]{4,}/g)||[]).length>=(/%|\dkg|\d kg/i.test(s)?3:1);}
+function fpHaSchema(s){return /\d\s*x\s*(\d|max|amrap|\?)|\?\s*x\s*\d|emom|amrap|\bmax\b|cedimento|\btest\b|\d\+(?!\s*\d)|\d+\s*(rip|rep)/i.test(s)||/(?:%|kg|rm)\s*x\s*\d/i.test(s)||/(^|\s)\d+(\/\d+)+(?!\s*(?:\/|%|kg|\d))/i.test(s)||/(^|\s)\d+(-\d+){2,}/.test(s);}
+// divide una riga nei gruppi di serie; i pezzi senza schema (70%, RPE 7, rec…) restano attaccati al gruppo prima
+function fpGruppi(t){const p=t.split(/\s*[;|]\s*|,(?=\s)\s*|,(?=\D)|\s\/\s|\s-\s|\s\+\s*(?=(?:\d+(?:[.,]\d+)?(?!\d*(?:[.,]\d+)?\s*(?:kg|%)(?!\s*x)))|max|amrap|emom|test|top|back)|\s(?:poi|then)\s/i).map(x=>(x||'').trim()).filter(Boolean);
+  const o=[];let testa='';p.forEach(x=>{if(fpHaSchema(x)){o.push((testa+' '+x).trim());testa='';}else if(o.length)o[o.length-1]+=' '+x;else testa=(testa+' '+x).trim();});if(testa)o.push(testa);return o;}
+function fpGruppo(src){
+  const o={warn:[],info:[],note:'',rec:'',rpe:'',tut:'',loads:[],mode:'',delta:null,serie:[]};
+  let t=' '+src.toLowerCase().replace(/^\s*(?:s|serie|set)\s*\d+\s*[:.)]\s*/,'')+' ';
+  const via=(re,f)=>{let ok=false;t=t.replace(re,(...m)=>{if(ok)return m[0];const r=f(...m);if(r===false)return m[0];ok=true;return ' '+(typeof r==='string'?r:'')+' ';});return ok;};
+  if(t.includes('?')){o.warn.push('c’è un punto di domanda: un valore non si leggeva');t=t.replace(/@?\s*\?\s*(%|kg|rm\b)/g,' ').replace(/\b(rpe|rir|rec\w*|tut)\s*\?/g,' ');}
+  // parole → forma NxM
+  t=t.replace(/(\d+)\s*(?:rip\w*|reps?)\.?\s*x\s*(\d+)\s*(?:serie|sets?)\b/g,'$2x$1').replace(/(\d+)\s*(?:serie|sets?)\s*(?:da|di|of|x|per)?\s*(?=\d|max|amrap)/g,'$1x').replace(/\b(?:ripetizioni|ripetizione|reps?|rip)\b\.?/g,' ').replace(/(\d|%|kg|rm|\?)\s*x\s*(?=\d|max|amrap|cedimento|\?)/g,'$1x');
+  t=t.replace(/(%|kg)?\s*(?:del|di|of)?\s*(?:l')?\b1\s*rm\b/g,(m,u)=>u?u:/test/.test(t)?' ':m).replace(/%\s*(?:del|di)\s*massimale/g,'%');
+  // TUT
+  via(/\b(?:tut|tempo)\s*:?\s*(\d{1,2})[-\/\s]?([\dx])[-\/\s]?([\dx])[-\/\s]?([\dx])(?![\dx])/,(m,a,b,c,d)=>{o.tut=[a,b,c,d].join('-').toUpperCase();});
+  if(!o.tut&&/\dx\s*(\d|max|amrap)/.test(t))via(/(?:^|\s)(\d{1,2})-([\dx])-([\dx])-([\dx])(?=\s)/,(m,a,b,c,d)=>{o.tut=[a,b,c,d].join('-').toUpperCase();});
+  // EMOM
+  let schema=null;
+  via(/emom\s*:?\s*(\d+)\s*(?:'|minuti|min)?\s*(?:x|da|di)?\s*(\d+)?(?![\d%.,]|\s*(?:kg|%|'|min))/,(m,a,b)=>{schema={tipo:'emom',min:a,rip:b||''};})||via(/(\d+)\s*(?:'|minuti|min)\s*emom\s*(?:x|da|di)?\s*(\d+)?(?![\d%.,]|\s*(?:kg|%))/,(m,a,b)=>{schema={tipo:'emom',min:a,rip:b||''};})||via(/emom\s*(?:x|da)?\s*(\d+)?/,(m,b)=>{schema={tipo:'emom',min:'',rip:b||''};o.warn.push('EMOM senza minuti');});
+  // recupero con la parola
+  const R='(?:recupero|recuperi|recup|rec|rest|riposo|pausa|r)\\.?\\s*:?\\s*';
+  const D=(re,f)=>via(new RegExp('(^|[\\s(])'+R+re),(m,_,...x)=>f(x));
+  D("(\\d+)\\s*-\\s*(\\d+)\\s*('(?!')|min|m\\b|\"|''|s)\\w*",x=>{const k=/^(''|"|s)/.test(x[2])?1:60;fpRec(+x[0]*k,o);o.warn.push('recupero '+x[0]+'-'+x[1]+(k===60?' min':' s')+': preso il minore');})||
+  D("(\\d+)[:](\\d{2})",x=>fpRec(fpSec(x[0],x[1]),o))||
+  D("(\\d+)[.,]5\\s*(?:'|min\\w*)",x=>fpRec(fpSec(x[0],30),o))||
+  D("(\\d+)\\s*(?:'(?!')|minuti|minuto|min|m\\b)\\s*(?:(\\d{2})(?!\\d|\\s*[x%k])\\s*(?:\"|''|sec\\w*|s\\b)?)?",x=>fpRec(fpSec(x[0],x[1]),o))||
+  D("(\\d+)\\s*(?:\"|''|secondi|sec|s\\b)?",x=>fpRec(+x[0]>=15?+x[0]:+x[0]*60,o));
+  // RPE, RIR, buffer
+  const N=FP_N,due=(a,b)=>{if(b)o.warn.push('RPE '+a+'-'+b+': preso il minore');return fpNum(a);};
+  via(new RegExp('@?\\s*\\brpe\\s*:?\\s*@?\\s*('+N+')(?:\\s*[-/]\\s*('+N+'))?'),(m,a,b)=>{o.rpe=due(a,b);})||via(new RegExp('@\\s*('+N+')(?:\\s*-\\s*('+N+'))?\\s*rpe'),(m,a,b)=>{o.rpe=due(a,b);});
+  const rir=(a,b)=>{o.rpe=String(10-num(b||a));o.info.push('RIR/buffer '+a+(b?'-'+b:'')+' scritto come RPE '+o.rpe);};
+  via(new RegExp('@?\\s*\\b(?:rir|buffer)\\s*:?\\s*('+N+')(?:\\s*-\\s*('+N+'))?'),(m,a,b)=>rir(a,b))||via(new RegExp('@?\\s*('+N+')(?:\\s*-\\s*('+N+'))?\\s*(?:rir|buffer)\\b'),(m,a,b)=>rir(a,b));
+  // aumento rispetto alla settimana prima
+  via(new RegExp('\\s\\+\\s*('+N+')\\s*(kg|%)(?!x)'),(m,a,u)=>{o.delta={v:num(a),mode:u==='kg'?'kg':'pct'};});
+  // calo rispetto alla serie prima (−10%): non si calcola, si dice
+  via(new RegExp('\\s-\\s*('+N+')\\s*(%|kg)(?!x)'),(m,a,u)=>{if(num(a)>=40)return ' '+a+u;o.warn.push('calo di '+a+u+' non calcolato: scrivi il carico');});
+  // carico x rip (x serie): 75%x5, 70%x3x5
+  via(new RegExp('('+N+')\\s*(%|kg)x(\\d+)(\\+)?(?:x(\\d+))?'),(m,a,u,r,p,s)=>{schema={tipo:p?'maxrep':'fisso',n:+(s||1),rip:[r]};if(s)o.warn.push('letto come '+s+' serie da '+r);return a+u;});
+  // carichi
+  const lista=(re,mode)=>via(re,(m,a)=>{const l=a.split('/').map(x=>fpNum(x.trim()));o.loads=l;o.mode=mode;});
+  const range=(re,mode,u)=>via(re,(m,a,b)=>{o.loads=[fpNum(a)];o.mode=mode;o.warn.push('carico '+a+'-'+b+u+': preso il minore');});
+  range(new RegExp('@?\\s*(?<![\\dx.,])('+N+')\\s*%?\\s*-\\s*('+N+')\\s*%'),'pct','%')||lista(new RegExp('@?\\s*(?<![\\dx.,/])('+N+'(?:\\s*%?\\s*/\\s*'+N+')*)\\s*%'),'pct')||
+  range(new RegExp('@?\\s*(?<![\\dx.,])('+N+')\\s*-\\s*('+N+')\\s*kg'),'kg',' kg')||lista(new RegExp('@?\\s*(?<![\\dx.,/])('+N+'(?:\\s*/\\s*'+N+')*)\\s*(?:kg|chili)'),'kg')||
+  via(/@?\s*(?<![\dx.,])(\d+)\s*rm\b/,(m,a)=>{o.loads=[a];o.mode='rm';});
+  o.loads=o.loads.map(x=>x.replace('%',''));
+  if(!o.mode)via(new RegExp('@\\s*('+N+')(?![\\d%])'),(m,a)=>{const v=num(a);if(v<=10&&!o.rpe){o.rpe=fpNum(a);}else if(v>10){o.loads=[fpNum(a)];o.mode=v<=100?'pct':'kg';o.warn.push('@'+a+' senza unità: letto come '+a+(v<=100?'%':' kg'));}else return false;});
+  else if(!o.rpe)via(new RegExp('@\\s*('+N+')(?![\\d%])'),(m,a)=>{if(num(a)>10)return false;o.rpe=fpNum(a);});
+  // schema serie x rip
+  if(!schema)via(/(\d+|\?)x(\d+|\?)/,(m,n,r)=>{if(n!=='?'&&r!=='?')return false;schema={tipo:'fisso',n:n==='?'?1:+n,rip:[r==='?'?'':r]};});
+  if(!schema)via(/(\d+)x(\d+)\s*(secondi|sec|s\b|"|''|minuti|min|')/,(m,n,v,u)=>{schema={tipo:'tempo',n:+n,sec:String(/^(min|'(?!'))/.test(u)?+v*60:+v)};});
+  if(!schema)via(/(\d+)x(?:(\d+)\s*-\s*)?(?:max\b|amrap|cedimento)/,(m,n)=>{schema={tipo:'maxrep',n:+n,rip:['']};});
+  if(!schema)via(/(\d+)x(\d+(?:\/\d+)+)(\+)?/,(m,n,l,p)=>{const L=l.split('/');n=+n;if(L.length===n)schema={tipo:'fisso',n,rip:L,ult:!!p};else if(L.length===2)schema={tipo:'range',n,rip:L};else{schema={tipo:'fisso',n:L.length,rip:L,ult:!!p};o.warn.push(n+' serie ma '+L.length+' numeri di ripetizioni');}});
+  if(!schema)via(/(\d+)x(\d+)\s*-\s*(\d+)(?![\d-])/,(m,n,a,b)=>{schema={tipo:'range',n:+n,rip:[a,b]};});
+  if(!schema)via(new RegExp('(\\d+)x(\\d+)(\\+)?(?:x('+N+'))?(?![\\dx])'),(m,n,r,p,k)=>{schema={tipo:p?'maxrep':'fisso',n:+n,rip:[r]};if(k&&!o.mode){o.loads=[fpNum(k)];o.mode='kg';o.warn.push('il terzo numero ('+k+') è letto come kg');}else if(k)return ' '+k;});
+  if(!schema&&/test|massimale/.test(t))via(/(?:test|massimale)(?:\s*(?:del\s*)?(?:massimale|(\d*\s*rm)))?/,(m,a)=>{schema={tipo:'test',n:1,rip:[a?a.replace(/\s/g,'').toUpperCase():'1RM']};});
+  if(schema&&/\btest\b/.test(t)&&schema.tipo==='fisso'&&schema.n===1){t=t.replace(/\btest\b/,' ');schema.tipo='test';}
+  if(!schema)via(/(?:^|\s)(\d+(?:\/\d+)+|\d+(?:-\d+){2,})(\+)?(?=\s)/,(m,l,p)=>{const L=l.split(/[\/-]/);schema={tipo:'fisso',n:L.length,rip:L,ult:!!p};});
+  if(!schema)via(/(?:^|\s)(\d+)-(\d+)(?=\s)/,(m,a,b)=>{schema={tipo:'range',n:1,rip:[a,b]};});
+  if(!schema)via(/(?:^|\s)(\d+)\+(?=\s)/,(m,r)=>{schema={tipo:'maxrep',n:1,rip:[r]};});
+  if(!schema)via(/\b(?:max|amrap|cedimento)\b/,()=>{schema={tipo:'maxrep',n:1,rip:['']};});
+  // minuti o secondi rimasti da soli: è il recupero
+  if(!o.rec)via(/(?:^|\s)(\d)\s*(?:'(?!')|minuti|minuto|min|m\b)\s*(?:(\d{2})(?!\d)\s*(?:"|''|sec\w*|s\b)?)?/,(m,a,b)=>fpRec(fpSec(a,b),o))||via(/(?:^|\s)(\d{2,3})\s*(?:"|''|secondi|sec|s\b)/,(m,a)=>fpRec(+a,o));
+  if(!schema&&(o.mode||o.rpe))via(/(?:^|\s)(\d{1,2})(?=\s)/,(m,r)=>{schema={tipo:'fisso',n:1,rip:[r]};});
+  const resto=t.replace(/[()\[\]:;,.@"'|=+\-\/?]+(?=\s|$)|(?:^|\s)[()\[\]:;,.@|=\-\/?]+/g,' ').replace(/\s+/g,' ').trim();
+  const FILL=/(?:^|\s)(?:con|il|lo|la|al|a|at|di|da|del|with|the|of|per|poi|e|and|on|su)(?=\s|$)/g,vero=resto.replace(FILL,' ').replace(FILL,' ').trim();
+  if(vero){if(/\d/.test(resto)||!/[a-zàèéìòù]{2}/.test(resto))o.warn.push('non ho capito «'+resto+'»');else o.note=resto;}
+  if(!schema){if(src.includes('?')||o.mode||o.rpe||o.delta){o.warn.push('mancano serie e ripetizioni');schema={tipo:'fisso',n:1,rip:[''],vuoto:true};}else return Object.assign(o,{serie:[],nulla:true});}
+  let n=schema.n||1;if(n>20){o.warn.push(n+' serie sono troppe: messe 20');n=20;}if(n<1)n=1;
+  if(o.loads.length>1&&o.loads.length!==n){if(n===1&&(schema.rip||[]).length===1)n=o.loads.length;else o.warn.push(n+' serie ma '+o.loads.length+' carichi');}
+  o.schemaVuoto=!!schema.vuoto;
+  o.serie=Array.from({length:n},(_,i)=>{const s=makeSerie(),L=schema.rip||[];if(o.rec)s.rec=o.rec;if(o.rpe)s.rpe=o.rpe;if(o.tut)s.tut=o.tut;s.tipo=schema.tipo;
+    if(schema.tipo==='emom'){s.minuti=schema.min;s.rip=schema.rip;}else if(schema.tipo==='tempo')s.secondi=schema.sec;else if(schema.tipo==='range'){s.ripMin=L[0];s.ripMax=L[1];}else s.rip=L[Math.min(i,L.length-1)]||'';
+    if(schema.ult&&i===n-1)s.tipo='maxrep';
+    if(o.mode){s.caricoMode=o.mode;s.usePct=o.mode==='pct';s[o.mode]=o.loads[Math.min(i,o.loads.length-1)];}return s;});
+  return o;}
+// tabelle incollate (Excel, risposta con le barre): diventano righe normali
+function fpTabelle(righe){const out=[];const celle=(r)=>r.replace(/^\s*\|/,'').replace(/\|\s*$/,'').split(/\t|\|/).map(x=>x.trim());
+  const isT=(r)=>/\t/.test(r.trim())||(r.match(/\|/g)||[]).length>=2;const wk=(c)=>{const m=c.match(FP_WK);return m&&m[0].trim().length===c.replace(/[:.]$/,'').trim().length?+(m[1]||m[2]):0;};
+  const tipoCol=(c)=>{c=c.toLowerCase();if(/(serie|set)s?\s*(x|e|\/|per)\s*r/.test(c)||/schema/.test(c))return 'schema';if(/^(n\.?\s*)?(serie|sets?)$/.test(c))return 'serie';if(/^(rip|rep|colpi)/.test(c))return 'rip';if(/^rpe/.test(c))return 'rpe';if(/^(rir|buffer)/.test(c))return 'rir';if(/^(rec|rest|riposo|pausa)/.test(c))return 'rec';if(/^(tut|tempo)/.test(c))return 'tut';if(/%|percent|intensit/.test(c))return 'pct';if(/kg|peso/.test(c))return 'kg';if(/^carico|^load/.test(c))return 'carico';return '';};
+  const comp=(o)=>{const v=(k)=>o[k]&&o[k]!=='-'?o[k]:'';let s=v('schema')||(v('serie')&&v('rip')?v('serie')+'x'+v('rip'):v('rip')?'1x'+v('rip'):'');const sola=(x)=>/^[\d.,\/\s-]+$/.test(x);if(v('pct'))s+=' '+v('pct')+(sola(v('pct'))?'%':'');if(v('kg'))s+=' '+v('kg')+(sola(v('kg'))?'kg':'');if(v('carico'))s+=' '+(sola(v('carico'))?'@':'')+v('carico');if(v('rpe'))s+=' rpe '+v('rpe').replace(/rpe/i,'');if(v('rir'))s+=' rir '+v('rir').replace(/rir/i,'');if(v('rec'))s+=' rec '+v('rec').replace(/rec\w*/i,'');if(v('tut'))s+=' tut '+v('tut').replace(/tut/i,'');return s.trim();};
+  for(let i=0;i<righe.length;i++){if(!isT(righe[i])){out.push(righe[i]);continue;}
+    const T=[];while(i<righe.length&&(isT(righe[i])||/^[\s|:\-]+$/.test(righe[i])&&righe[i].trim())){if(!/^[\s|:\-]+$/.test(righe[i]))T.push(celle(righe[i]));i++;}i--;
+    if(!T.length)continue;const H=T[0],W=H.map(wk),C=H.map(tipoCol);
+    if(W.filter(Boolean).length>=2&&T.length>1){const L=W[0]?-1:0;const corpo=T.slice(1);const righeCol=corpo.map(r=>L===0?tipoCol(r[0]):'');
+      if(L===0&&righeCol.filter(Boolean).length>=2){W.forEach((w,c)=>{if(w){const o={};corpo.forEach((r,k)=>{if(righeCol[k])o[righeCol[k]]=r[c]||'';});out.push('W'+w+': '+comp(o));}});corpo.forEach((r,k)=>{if(!righeCol[k]&&r.join('').trim())out.push('Note: '+r.filter(Boolean).join(' '));});}
+      else if(L<0||corpo.every(r=>!r[0]||/^(s|serie|set)?\s*\d*[.):]?$/i.test(r[0])))W.forEach((w,c)=>{if(w)out.push('W'+w+': '+corpo.map(r=>r[c]||'').filter(x=>x&&x!=='-').join(' ; '));});
+      else corpo.forEach(r=>{out.push('Nome: '+(r[0]||'Progressione'));W.forEach((w,c)=>{if(w)out.push('W'+w+': '+(r[c]||''));});});
+    }else if(C.filter(Boolean).length>=2&&T.length>1){let ult=0;T.slice(1).forEach(r=>{const o={};let et='',nt='';r.forEach((x,c)=>{if(C[c])o[C[c]]=x;else if(!et&&c===0)et=x;else if(x)nt+=' '+x;});const w=wk(et)||(/^\d+$/.test(et)?+et:0);
+        if(!et||w)ult=w||ult||1;out.push((w||!et?'W'+ult+': ':et+': ')+comp(o)+nt);});}
+    else T.forEach(r=>{const w=wk(r[0]);out.push(w?'W'+w+': '+r.slice(1).join(' '):r.filter(Boolean).join(' ; '));});}
+  return out;}
+function fpLeggi(testo,modo){
+  const righe=fpTabelle(fpPulisci(testo).split('\n')).map(r=>r.replace(/^\s*(?:[•●▪]|[-*]\s)\s*/,'').trim()).filter(Boolean);
+  const P=[];let cur=null,wk=0,attesa='';
+  const nuovo=(nome)=>{cur={nome:nome||'',desc:'',note:[],tipo:'mista',w:{},libere:[]};P.push(cur);wk=0;return cur;};
+  const pieno=(p)=>p&&(Object.keys(p.w).length||p.libere.length);const versa=()=>{if(attesa&&cur){cur.note.push(attesa);}attesa='';};
+  const metti=(n,t,nota)=>{const x=cur.w[n]=cur.w[n]||{righe:[],nota:[]};if(t)x.righe.push(t);if(nota)x.nota.push(nota);};
+  righe.forEach(r=>{let m;
+    if((m=r.match(/^#+\s*(.+)$/))||(m=r.match(/^(?:nome|titolo|progressione|esercizio|name)\s*:\s*(.*)$/i))){const n=m[1].replace(/^\(|\)$/g,'').trim();versa();if(!cur||pieno(cur)||cur.nome)nuovo(n);else cur.nome=n;return;}
+    if((m=r.match(/^(?:note?|n\.b\.|nb)\s*:\s*(.*)$/i))){if(!cur)nuovo();if(m[1]&&!/^(-|nessuna\.?|\(.*se ci sono\))$/i.test(m[1]))cur.note.push(m[1]);return;}
+    if((m=r.match(/^(?:descrizione|desc)\s*:\s*(.*)$/i))){if(!cur)nuovo();cur.desc=m[1];return;}
+    if((m=r.match(/^tipo\s*:\s*(.*)$/i))){if(!cur)nuovo();const k=m[1].toLowerCase();cur.tipo=/vol/.test(k)?'volume':/dens/.test(k)?'densita':/intens/.test(k)?'intensita':'mista';return;}
+    // settimana: W1, Settimana 1, 1ª settimana, W1-3, oppure elenco numerato «1) 4x8»
+    let da=0,a=0,resto='';
+    if((m=r.match(FP_WK))){da=+(m[1]||m[2]);resto=r.slice(m[0].length);const g=resto.match(/^(?:-|\/|e|a|al|&|,)\s*(?:w|wk|week|sett\w*)?\s*\.?\s*(\d{1,2})(?=\s*(?::|\)|$|\||\s-\s)|\s+\d)(?!\s*(?:x|serie|sets?|kg|%|rip|rep))/i);if(g&&+g[1]>da&&+g[1]<=52){a=+g[1];resto=resto.slice(g[0].length);}}
+    else if((m=r.match(/^(\d{1,2})\s*(?:[ªa°]\s*:?|[:)]|\.(?=\s))\s*(?=\S)/))&&fpHaSchema(r.slice(m[0].length))){da=+m[1];resto=r.slice(m[0].length);}
+    if(da>0&&da<=52){a=a||da;resto=resto.replace(/^\s*[:.)\-|=]+\s*(?=\S|$)/,(x)=>/=/.test(x)?'come ':'').trim();
+      if(!cur)nuovo(attesa);else if(attesa&&(cur.w[da]||(!pieno(cur)&&!cur.nome))){if(pieno(cur))nuovo(attesa);else cur.nome=attesa;}else versa();attesa='';
+      if(cur.w[da]&&da===1&&Object.keys(cur.w).length>1){nuovo('');}
+      const p=resto.match(/^\(?([a-zàèéìòù][a-zàèéìòù ]{2,30}?)\)?\s*:\s*(.+)$/i);let nota='';if(p&&!fpHaSchema(p[1])&&!/^(rec|tut|rpe|rir)/i.test(p[1])){nota=p[1].trim();resto=p[2];}
+      for(let k=da;k<=a;k++)metti(k,resto,nota);wk=a;return;}
+    if(!/^[^:]{1,40}:/.test(r)&&fpFrase(r)&&(!wk||/^\D/.test(r))){versa();if(wk||cur&&cur.libere.length){if(/\d/.test(r)){cur.note.push(r);return;}}attesa=r;return;}
+    if(fpHaSchema(r)||/^\s*(?:s|serie|set)\s*\d+\s*[:.)]/i.test(r)||/\d\s*(%|kg)/.test(r)||/\brpe\b/i.test(r)&&/\d/.test(r)){
+      m=r.match(/^([a-zàèéìòù][^:\d]{1,40}):\s*(.+)$/i);if(m&&!/^(s|serie|set)\s*$/i.test(m[1])&&!/^(rec|tut|rpe|rir|emom|amrap|max|test)/i.test(m[1])){versa();if(!cur||pieno(cur)&&!wk||cur.nome&&!wk)nuovo(m[1].trim());else if(!wk)cur.nome=m[1].trim();else if(cur.w[wk])cur.w[wk].nota.push(m[1].trim());r=m[2];}
+      else if(attesa){if(!cur)nuovo(attesa);else if(!pieno(cur)&&!cur.nome)cur.nome=attesa;else if(!wk&&pieno(cur))nuovo(attesa);else cur.note.push(attesa);attesa='';}
+      if(!cur)nuovo();if(wk)metti(wk,r);else cur.libere.push(r);return;}
+    versa();attesa=r;});
+  if(attesa){if(!cur){nuovo(attesa);attesa='';}else versa();}
+  let ambiguo=false;
+  const prog=P.map(p=>{const righeW={};Object.keys(p.w).forEach(k=>righeW[k]=p.w[k]);const avvisi=[],info=[];
+    if(p.libere.length){let L=p.libere;if(L.length===1){const g=fpGruppi(L[0]);if(g.length>1){ambiguo=true;if(modo!=='serie')L=g;}}
+      if(Object.keys(righeW).length){avvisi.push('righe senza settimana prima di W1: '+L.join(' / '));}else L.forEach((r,i)=>{righeW[i+1]={righe:[r],nota:[]};});}
+    // la foto parte da W5? qui diventa W1
+    const ks=Object.keys(righeW).map(Number),da0=ks.length?Math.min(...ks)-1:0;if(da0>0){info.push('La foto parte dalla settimana '+(da0+1)+': qui è diventata W1');ks.sort((a,b)=>a-b).forEach(k=>{righeW[k-da0]=righeW[k];delete righeW[k];});}
+    let senzaRec=false;
+    const nW=Math.max(0,...Object.keys(righeW).map(Number));const weeks=[];const note=p.note.slice();
+    for(let i=1;i<=nW;i++){const w=righeW[i],W={serie:[],warn:[],src:''};weeks.push(W);
+      if(!w||!w.righe.length){W.warn.push('settimana senza serie: da compilare');W.serie=[makeSerie()];if(w&&w.nota.length)note.push('W'+i+': '+w.nota.join(', '));continue;}
+      W.src=w.righe.join(' ; ');const nota=w.nota.slice();
+      w.righe.forEach(r=>{let c=r.match(/^(?:come|uguale(?: a)?|idem|same as|as|ripeti)\s*(?:alla?\s*)?(?:(?:w|week|sett\w*\.?)?\s*(\d{1,2})|(?:settimana\s*)?(?:prec\w*|prima))?(?![x\d])/i);
+        if(c){const n=c[1]?+c[1]-da0:i-1,src=weeks[n-1];if(src&&n<i){const d=r.slice(c[0].length).match(new RegExp('([+-])\\s*('+FP_N+')\\s*(kg|%)','i'));let coda=r.slice(c[0].length);
+            src.serie.forEach(s=>W.serie.push(Object.assign(clone(s),{id:uid()})));
+            if(d){coda=coda.replace(d[0],'');fpAumenta(W,W.serie,W.serie,(d[1]==='-'?-1:1)*num(d[2]),d[3].toLowerCase()==='kg'?'kg':'pct');}
+            coda=coda.replace(/^[\s:,;.]+|[\s:,;.]+$/g,'');if(coda)W.warn.push('non ho capito «'+coda+'»');return;}
+          W.warn.push('non trovo la settimana da copiare');return;}
+        const G=fpGruppi(r).map(fpGruppo);const conR=G.filter(o=>o.rec);if(G.length>1&&conR.length===1&&conR[0]===G[G.length-1]&&!G.some(o=>o.nulla)){G.forEach(o=>{o.serie.forEach(s=>{s.rec=conR[0].rec;});o.rec=conR[0].rec;});const x='Il recupero scritto a fine riga vale per tutte le serie di quella settimana';if(info.indexOf(x)<0)info.push(x);}
+        G.forEach(o=>{o.warn.forEach(x=>W.warn.push(x));o.info.forEach(x=>{if(info.indexOf(x)<0)info.push(x);});if(o.nulla){if(o.note)nota.push(o.note);return;}if(o.note)nota.push(o.note);
+          if(o.delta){const pr=weeks[i-2];const base=W.serie.length;if(o.schemaVuoto&&pr){W.warn=W.warn.filter(x=>x!=='mancano serie e ripetizioni');o.serie=pr.serie.map(s=>Object.assign(clone(s),{id:uid()}));}
+            fpAumenta(W,o.serie,pr?pr.serie.slice(base):[],o.delta.v,o.delta.mode);}
+          if(!o.rec&&!(o.schemaVuoto&&o.delta))senzaRec=true;o.serie.forEach(s=>W.serie.push(s));});});
+      if(!W.serie.length){W.serie=[makeSerie()];W.warn.push('settimana senza serie: da compilare');}
+      if(nota.length)note.push('W'+i+': '+nota.join(', '));}
+    if(senzaRec)info.push('Dove il recupero non è scritto l’app mette 90s');
+    return {nome:p.nome,desc:p.desc,note:note.join('\n'),tipo:p.tipo,weeks,avvisi,info};}).filter(p=>p.weeks.length);
+  // una riga di titolo sopra tutto («5/3/1 Wendler») non è una progressione: diventa il nome se ce n'è una sola
+  if(prog.length===1&&!prog[0].nome){const t=P.find(p=>p.nome);if(t)prog[0].nome=t.nome;}
+  return {prog,ambiguo};}
+function fpAumenta(W,serie,prima,v,mode){let ok=0;serie.forEach((s,i)=>{const b=prima[Math.min(i,prima.length-1)];if(!b)return;const m=serieMode(b),x=num(b[m]);if(isNaN(x)||m!==mode)return;s.caricoMode=m;s.usePct=m==='pct';s[m]=String(Math.round((x+v)*100)/100);ok++;});
+  if(!ok)W.warn.push('aumento di '+v+(mode==='kg'?' kg':'%')+' non calcolato: la settimana di partenza non ha un carico in '+(mode==='kg'?'kg':'%'));}
+// riassunto di una settimana: serie uguali di fila raccolte in 4x8
+function fpRiassunto(serie){const f=(s)=>JSON.stringify(Object.assign({},s,{id:''}));const o=[];serie.forEach(s=>{const k=f(s),u=o[o.length-1];if(u&&u.k===k)u.n++;else o.push({k,n:1,s});});
+  return o.map(({n,s})=>({txt:(s.tipo==='emom'||s.tipo==='test'?(n>1?n+'x ':''):n+'x')+(ripStr(s)||'?'),car:caricoStr(s),x:[s.rpe?'RPE '+s.rpe:'','rec '+s.rec,s.tut?'TUT '+s.tut:''].filter(Boolean).join(' · ')}));}
+// ==== FP-FINE ====
 const PROG_RUOLI={fondamentale:{label:'Fondamentale',col:'#1e3a5f',bg:'#1e3a5f',fg:'#f2c14e'},complementare:{label:'Complementare',col:'#b8860b',bg:'#f2c14e',fg:'#1e3a5f'},finisher:{label:'Finisher',col:'#2a3342',bg:'#2a3342',fg:'#ffffff'}};const PROG_TIPI={volume:{label:'Volume',col:'#27ae60'},densita:{label:'Densità',col:'#2980b9'},intensita:{label:'Intensificazione',col:'#c0392b'},mista:{label:'Mista',col:'#8e44ad'},cardio:{label:'Cardio',col:CARDIO_COL}};
 const ATT_TIPI=['Corsa','Bicicletta','Vogatore','Ellittica','Nuoto','Camminata','Salto corda','Altro'];
 const CHECK_SLOTS=[{slot:'front',label:'FRONTALE',icon:'📷',video:false},{slot:'back',label:'POSTERIORE',icon:'📷',video:false},{slot:'latdx',label:'LATERALE DESTRO',icon:'📷',video:false},{slot:'latsx',label:'LATERALE SINISTRO',icon:'📷',video:false},{slot:'video',label:'VIDEO POSING',icon:'🎥',video:true}];
@@ -3926,7 +4107,7 @@ const syTipo=(disp)=>/Android|iPhone|iPad/.test(disp||'')?'telefono':'computer';
 const JPT_TOCCO=/[?&]palestra/.test(location.search)||(/^https?:$/.test(location.protocol)&&window.matchMedia&&matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<=820);
 function jptVista(){if(!JPT_TOCCO)return 'pc';let v='';try{v=localStorage.getItem('jpt_vista')||'';}catch(e){}return v==='pc'?'pc':'tel';}
 const SY_QR='M0 0.5h7m2 0h1m1 0h1m1 0h1m2 0h1m1 0h3m2 0h1m2 0h7m-33 1h1m5 0h1m2 0h3m1 0h4m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m1 0h6m1 0h2m3 0h4m2 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h2m2 0h1m1 0h6m2 0h2m2 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h2m2 0h1m2 0h1m3 0h2m1 0h3m1 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h2m2 0h1m2 0h2m4 0h1m4 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h2m1 0h2m1 0h2m2 0h2m1 0h3m-24 1h1m1 0h5m6 0h3m1 0h1m4 0h3m1 0h5m-31 1h3m5 0h1m3 0h1m3 0h4m1 0h1m1 0h1m2 0h2m1 0h4m-33 1h1m1 0h6m4 0h1m2 0h1m5 0h1m3 0h2m1 0h1m1 0h2m-32 1h3m1 0h1m2 0h1m1 0h1m4 0h2m5 0h1m2 0h1m3 0h3m1 0h1m-33 1h1m2 0h1m1 0h2m1 0h1m2 0h2m2 0h1m1 0h2m1 0h1m1 0h3m2 0h3m1 0h2m-32 1h1m2 0h1m2 0h5m1 0h4m2 0h2m2 0h2m1 0h1m2 0h4m-33 1h2m1 0h4m1 0h1m4 0h1m8 0h1m1 0h3m4 0h1m-32 1h2m1 0h2m3 0h2m4 0h1m1 0h1m3 0h2m2 0h3m2 0h2m-31 1h3m2 0h6m3 0h1m1 0h2m2 0h1m1 0h1m1 0h2m1 0h2m3 0h1m-33 1h6m3 0h2m1 0h2m2 0h1m1 0h4m1 0h1m1 0h3m1 0h2m1 0h1m-33 1h1m1 0h2m2 0h1m1 0h1m2 0h1m2 0h3m1 0h1m2 0h1m3 0h4m1 0h1m-31 1h1m1 0h1m1 0h1m4 0h3m2 0h3m4 0h2m1 0h1m1 0h5m-31 1h9m2 0h1m4 0h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h3m2 0h1m-33 1h1m1 0h1m5 0h2m2 0h2m1 0h1m1 0h5m1 0h1m2 0h1m2 0h2m1 0h1m-33 1h1m1 0h8m1 0h1m2 0h3m3 0h1m1 0h1m1 0h2m2 0h4m-32 1h1m3 0h2m1 0h2m1 0h2m1 0h3m2 0h2m1 0h2m1 0h1m2 0h1m1 0h4m-33 1h1m1 0h1m1 0h3m2 0h1m1 0h1m1 0h3m1 0h1m2 0h1m3 0h6m1 0h1m-24 1h3m8 0h2m3 0h1m3 0h1m1 0h1m1 0h1m-33 1h7m3 0h1m1 0h1m2 0h2m1 0h1m1 0h5m1 0h1m1 0h1m1 0h2m-32 1h1m5 0h1m1 0h2m1 0h5m2 0h1m2 0h1m1 0h2m3 0h5m-33 1h1m1 0h3m1 0h1m1 0h2m3 0h1m1 0h1m2 0h1m1 0h1m1 0h1m1 0h6m-30 1h1m1 0h3m1 0h1m1 0h1m2 0h1m1 0h1m1 0h2m1 0h3m4 0h1m2 0h1m1 0h3m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h2m2 0h1m5 0h3m1 0h4m-28 1h1m5 0h1m5 0h1m3 0h1m1 0h1m1 0h4m4 0h3m-31 1h7m1 0h1m1 0h1m2 0h1m3 0h1m4 0h4m1 0h1m3 0h1';
-const JPT_VERSIONE='versione 26 dic 2026';
+const JPT_VERSIONE='versione 26 dic 2026 (b)';
 
 // ---- report prima e dopo ----------------------------------------------------
 // rpDati raccoglie i valori di inizio e fine programma, rpHTML li impagina in A4.
@@ -4086,7 +4267,7 @@ function rpHTML(D,r){const e=rpEsc,o=D.o||{};const pagine=[];const per=(D.da?rpB
   return {body,pagine:n,titolo:'Report prima e dopo - '+D.nome};}
 
 // campi dello stato che non si salvano (vedi persist): se cambiano solo questi non c'è niente di nuovo
-const TRANSITORI=['cardioProgEditor','pdc','saveModal','progEditor','pd','panel','saveSel','saveClienteId','dbDraft','storageOK','picker','pickerPos','bulkText','splitModal','cliSearch','bulkSerie','gw','cf','progFilter','_pt','genLoading','genErr','genProgress','promptOpen','genPromptCopy','monitPaste','monitPrev','qd','ciPaste','ciPasteOpen','respPaste','vidPlay','tplOpen','tplDismissId','arriviOnline','onlineInfo','exQ','tplNome','saveMode','gs','as','bk','rp','gy','sy','vista'];
+const TRANSITORI=['cardioProgEditor','pdc','saveModal','progEditor','pd','panel','saveSel','saveClienteId','dbDraft','storageOK','picker','pickerPos','bulkText','splitModal','cliSearch','bulkSerie','gw','cf','progFilter','_pt','genLoading','genErr','genProgress','promptOpen','genPromptCopy','monitPaste','monitPrev','qd','ciPaste','ciPasteOpen','respPaste','vidPlay','tplOpen','tplDismissId','arriviOnline','onlineInfo','exQ','tplNome','saveMode','gs','as','bk','rp','gy','sy','fp','vista'];
 
 class Component extends DCLogic {
   state=(()=>{
@@ -4804,7 +4985,7 @@ class Component extends DCLogic {
     if(pd&&this._pdBase&&JSON.stringify(pd)!==this._pdBase){
       if(confirm('Hai modifiche non salvate.\n\nOK = SALVA la progressione e chiudi\nAnnulla = non salvare')){this.onSavePd();return;}
       if(!confirm('Chiudere SENZA salvare?\n\nLe modifiche andranno perse.\nAnnulla = torna all\'editor')){return;}}
-    this._pdCtx=null;this._pdBase=null;this.setState({progEditor:false,pd:null});};
+    this._pdCtx=null;this._pdFp=null;this._pdBase=null;this.setState({progEditor:false,pd:null});};
   onEditProg=(e)=>{const id=e.currentTarget.dataset.id;const p=this.state.cartella.find(x=>x.id===id);if(!p)return;
     const pd={editId:id,nome:p.nome||'',desc:p.desc||'',note:p.note||'',tipo:p.tipo||'mista',ruolo:p.ruolo||'',weeks:(p.settimane||[]).map(w=>({serie:(w.serie||[]).map(sr=>clone(sr))}))};this._pdBase=JSON.stringify(pd);this.setState({progEditor:true,pd});};
   onPdRuolo=(e)=>{const v=e.currentTarget.dataset.r;this.setState(st=>({pd:Object.assign({},st.pd,{ruolo:st.pd.ruolo===v?'':v})}));};
@@ -4829,7 +5010,72 @@ class Component extends DCLogic {
     const upd={cartella:pd.editId?st.cartella.map(p=>p.id===pd.editId?rec:p):st.cartella.concat([rec]),progEditor:false,pd:null};
     if(this._pdCtx&&st.gw){const g=this._pdCtx.g,i=this._pdCtx.i;this._pdCtx=null;const c=st.gw.groups[g];
       if(c)upd.gw=Object.assign({},st.gw,{groups:Object.assign({},st.gw.groups,{[g]:Object.assign({},c,{reps:c.reps.map((r,x)=>x===i?Object.assign({},r,{progId:nid}):r)})})});}
-    return upd;},()=>{if(!this.state.progEditor)this._toast('Progressione salvata');});};
+    if(this._pdFp&&st.fp)upd.fp=this._fpDopo(st.fp,[this._pdFp]);
+    return upd;},()=>{this._pdFp=null;if(!this.state.progEditor)this._toast('Progressione salvata');});};
+  // ---- 📷 progressione da foto o testo ----
+  _fpFirma(p){return JSON.stringify([p.nome,p.note,p.weeks.map(w=>w.serie.map(s=>Object.assign({},s,{id:''})))]);}
+  // segna come salvate; quando lo sono tutte la finestra si chiude e si svuota
+  _fpDopo(fp,firme){const fatte=Object.assign({},fp.fatte);firme.forEach(f=>{fatte[f]=true;});
+    if(fpLeggi(fp.testo,fp.modo).prog.every(p=>fatte[this._fpFirma(p)])){if(fp.foto)setTimeout(()=>{try{URL.revokeObjectURL(fp.foto);}catch(e){}},0);return null;}
+    return Object.assign({},fp,{fatte});}
+  _fpPd(p,i){const n=((this.state.fp.nomi||{})[i]||p.nome||'').trim();return {nome:n,desc:p.desc||'',note:p.note||'',tipo:p.tipo||'mista',ruolo:'',weeks:p.weeks.map(w=>({serie:w.serie.map(s=>clone(s))}))};}
+  _fpFoto(f){if(!f||!/^image\//.test(f.type||''))return false;const url=URL.createObjectURL(f);this.setState(st=>{if(!st.fp)return null;if(st.fp.foto)URL.revokeObjectURL(st.fp.foto);return {fp:Object.assign({},st.fp,{foto:url})};});return true;}
+  onFpPaste=(e)=>{const f=Array.from((e.clipboardData&&e.clipboardData.files)||[]).find(x=>/^image\//.test(x.type));if(f&&this._fpFoto(f))e.preventDefault();};
+  onFpDrop=(e)=>{e.preventDefault();this._fpFoto(Array.from((e.dataTransfer&&e.dataTransfer.files)||[]).find(x=>/^image\//.test(x.type)));};
+  onFpFile=(e)=>{this._fpFoto((e.target.files||[])[0]);e.target.value='';};
+  onFpTesto=(e)=>{const v=e.target.value;this.setState(st=>({fp:Object.assign({},st.fp,{testo:v})}));};
+  onFpNome=(e)=>{const i=e.currentTarget.dataset.i,v=e.target.value;this.setState(st=>({fp:Object.assign({},st.fp,{nomi:Object.assign({},st.fp.nomi,{[i]:v})})}));};
+  onFp=(e)=>{const d=e.currentTarget.dataset,a=d.a;const met=(o)=>this.setState(st=>({fp:Object.assign({},st.fp||{testo:'',modo:'sett',nomi:{},fatte:{}},o)}));
+    if(a==='apri'){met({aperta:true});return;}
+    if(a==='chiudi'){met({aperta:false});return;}
+    if(a==='svuota'){const fp=this.state.fp;if(fp.foto)URL.revokeObjectURL(fp.foto);this.setState({fp:{aperta:true,testo:'',modo:'sett',nomi:{},fatte:{}}});return;}
+    if(a==='modo'){met({modo:d.v});return;}
+    if(a==='esempio'){met({testo:'Nome: Esempio 5/3/1\nW1: 1x5 65% + 1x5 75% + 1x5+ 85% rec 3min\nW2: 1x3 70% + 1x3 80% + 1x3+ 90% rec 3min\nW3: 1x5 75% + 1x3 85% + 1x1+ 95% rec 3min\nW4: 3x5 40/50/60% rec 2min',nomi:{},fatte:{}});return;}
+    if(a==='istruzioni'){const no=()=>met({istr:true});try{navigator.clipboard.writeText(FP_PROMPT).then(()=>this._toast('✓ Istruzioni copiate: ora incollale in Claude con la foto'),no);}catch(x){no();}return;}
+    const fp=this.state.fp;if(!fp)return;const L=fpLeggi(fp.testo,fp.modo).prog;
+    if(a==='editor'){const p=L[+d.i];if(!p)return;this._pdCtx=null;this._pdFp=this._fpFirma(p);this._pdBase='da foto';this.setState({progEditor:true,pd:this._fpPd(p,+d.i)});return;}
+    if(a==='salva'){const nuove=[],firme=[];L.forEach((p,i)=>{const f=this._fpFirma(p);if((fp.fatte||{})[f])return;const pd=this._fpPd(p,i);firme.push(f);
+        nuove.push({id:uid(),nome:pd.nome||'Progressione '+new Date().toLocaleDateString('it-IT'),desc:pd.desc,note:pd.note,tipo:pd.tipo,ruolo:'',nW:pd.weeks.length,settimane:pd.weeks});});
+      if(!nuove.length)return;const nid=nuove.map(x=>x.id);
+      this.setState(st=>({cartella:st.cartella.concat(nuove),progFilter:'',fp:this._fpDopo(st.fp,firme)}),()=>{try{this.persist();}catch(x){}});
+      this._toast(nuove.length===1?'✓ Progressione salvata':'✓ '+nuove.length+' progressioni salvate',()=>this.setState(st=>({cartella:st.cartella.filter(p=>nid.indexOf(p.id)<0)})));}
+  };
+  _fpModal(){const fp=this.state.fp;if(!fp||!fp.aperta)return null;const R=React.createElement;const {prog,ambiguo}=fpLeggi(fp.testo,fp.modo);
+    const nAvv=prog.reduce((a,p)=>a+p.avvisi.length+p.weeks.reduce((b,w)=>b+w.warn.length,0),0),daFare=prog.filter(p=>!(fp.fatte||{})[this._fpFirma(p)]).length;
+    const passo=(n,t)=>R('div',{style:{display:'flex',gap:8,alignItems:'center',fontSize:13,fontWeight:800,color:'#1c2127',margin:'0 0 7px'}},R('span',{style:{width:21,height:21,flex:'none',borderRadius:11,background:'#1e3a5f',color:'#fff',fontSize:12,display:'flex',alignItems:'center',justifyContent:'center'}},n),t);
+    const bt=(x)=>Object.assign({background:'#fff',border:'1px solid #d9dde3',color:'#1e3a5f',borderRadius:9,padding:'9px 12px',fontWeight:700,fontSize:12.5,cursor:'pointer',textDecoration:'none'},x);
+    const sett=(w,i)=>R('div',{key:i,'data-fpw':i+1,style:{flex:'1 1 128px',maxWidth:210,minWidth:128,background:w.warn.length?'#fff7ea':'#f4f5f7',border:'1px solid '+(w.warn.length?'#e8b45a':'#e6e9ee'),borderRadius:8,padding:'7px 9px'}},
+      R('div',{style:{fontFamily:"'Barlow Condensed'",fontWeight:800,fontSize:14,color:'#1e3a5f'}},'W'+(i+1)),
+      fpRiassunto(w.serie).map((g,k)=>R('div',{key:k,style:{marginTop:k?5:1}},R('div',{style:{fontSize:13.5,fontWeight:800,color:'#1c2127'}},g.txt+(g.car?' · '+g.car:'')),R('div',{style:{fontSize:10.5,color:'#6a7280'}},g.x))),
+      w.warn.map((x,k)=>R('div',{key:'a'+k,style:{fontSize:11,lineHeight:1.35,color:'#9a5b00',fontWeight:700,marginTop:5}},'⚠ '+x)));
+    const carta=(p,i)=>{const ok=(fp.fatte||{})[this._fpFirma(p)];return R('div',{key:i,'data-fpp':i,style:{border:'1px solid #e0e3e8',borderRadius:10,padding:11,marginBottom:10,opacity:ok?.55:1}},
+      R('div',{style:{display:'flex',gap:8,alignItems:'center',marginBottom:8}},R('input',{value:(fp.nomi||{})[i]!=null?fp.nomi[i]:p.nome,onChange:this.onFpNome,'data-i':i,placeholder:'Dai un nome alla progressione','aria-label':'Nome della progressione',style:{flex:1,minWidth:0,border:'1px solid #d9dde3',borderRadius:8,padding:'8px 10px',fontSize:13.5,fontWeight:700}}),
+        ok?R('b',{style:{color:'#1e7a48',fontSize:12.5}},'✓ Salvata'):R('button',{onClick:this.onFp,'data-a':'editor','data-i':i,style:bt({flex:'none'})},'✎ Apri nell’editor')),
+      R('div',{style:{display:'flex',flexWrap:'wrap',gap:6}},p.weeks.map(sett)),
+      p.avvisi.map((x,k)=>R('div',{key:'v'+k,style:{fontSize:12,color:'#9a5b00',fontWeight:700,marginTop:7}},'⚠ '+x)),
+      p.note?R('div',{style:{fontSize:12,color:'#3a414c',marginTop:8,whiteSpace:'pre-wrap',lineHeight:1.45}},R('b',null,'Note: '),p.note):null,
+      p.info.map((x,k)=>R('div',{key:'i'+k,style:{fontSize:11.5,color:'#6a7280',marginTop:5}},x+'.')));};
+    return R('div',{style:{position:'fixed',inset:0,zIndex:120,background:'rgba(20,30,45,.5)',display:'flex',alignItems:'center',justifyContent:'center',padding:12}},
+      R('div',{'data-fp':'1',role:'dialog','aria-label':'Progressione da foto o testo',onPaste:this.onFpPaste,onDragOver:(e)=>e.preventDefault(),onDrop:this.onFpDrop,style:{width:'100%',maxWidth:1180,maxHeight:'94vh',overflowY:'auto',background:'#fff',borderRadius:14,padding:18,boxShadow:'0 20px 50px rgba(0,0,0,.3)'}},
+        R('div',{style:{display:'flex',alignItems:'flex-start',gap:10,marginBottom:14}},R('div',{style:{flex:1}},R('div',{style:{fontFamily:"'Barlow Condensed'",fontWeight:800,fontSize:23,color:'#1e3a5f',lineHeight:1.1}},'📷 DA FOTO O TESTO A PROGRESSIONE'),R('div',{style:{fontSize:12.5,color:'#6a7280',marginTop:3}},'Niente viene salvato finché non lo confermi. Quello che l’app non capisce è in arancione.')),
+          R('button',{onClick:this.onFp,'data-a':'chiudi','aria-label':'Chiudi',title:'Chiudi (il testo resta qui finché l’app è aperta)',style:bt({padding:'6px 11px',color:'#6a7280'})},'✕')),
+        R('div',{style:{display:'flex',flexWrap:'wrap',gap:20,alignItems:'flex-start'}},
+          R('div',{style:{flex:'1 1 360px',minWidth:0}},
+            passo(1,'Fai leggere la foto a Claude'),
+            R('div',{style:{fontSize:12.5,lineHeight:1.5,color:'#3a414c',marginBottom:8}},'Copia le istruzioni, apri Claude, allega la foto e incolla. Poi copia la sua risposta. Se hai già il testo salta al punto 2.'),
+            R('div',{style:{display:'flex',flexWrap:'wrap',gap:8,marginBottom:8}},R('button',{onClick:this.onFp,'data-a':'istruzioni',style:bt({background:'#1e3a5f',borderColor:'#1e3a5f',color:'#fff'})},'📋 Copia le istruzioni'),R('a',{href:'https://claude.ai/new',target:'_blank',rel:'noopener noreferrer',style:bt()},'Apri Claude ↗')),
+            fp.istr?R('textarea',{readOnly:true,value:FP_PROMPT,rows:5,onFocus:(e)=>e.target.select(),'aria-label':'Istruzioni da copiare',style:{width:'100%',boxSizing:'border-box',border:'1px solid #d9dde3',borderRadius:8,padding:9,fontSize:11.5,marginBottom:8}}):null,
+            R('div',{style:{height:8}}),passo(2,'Incolla o scrivi qui la stringa'),
+            R('textarea',{value:fp.testo,onChange:this.onFpTesto,'data-fpt':'1',spellCheck:false,rows:9,'aria-label':'Stringa di programmazione',placeholder:'W1: 4x8 70% RPE 7 rec 2min\nW2: 4x8 72,5% RPE 7,5\nW3: 5x6 77,5% RPE 8\nW4: 2x8 60%',style:{width:'100%',boxSizing:'border-box',border:'1px solid #b9c1cb',borderRadius:9,padding:11,fontSize:14,lineHeight:1.55,fontFamily:'ui-monospace,Consolas,Menlo,monospace',resize:'vertical'}}),
+            R('div',{style:{display:'flex',gap:8,margin:'7px 0 14px'}},R('button',{onClick:this.onFp,'data-a':'esempio',style:bt({padding:'6px 10px',fontSize:11.5})},'Mostra un esempio'),fp.testo||fp.foto?R('button',{onClick:this.onFp,'data-a':'svuota',style:bt({padding:'6px 10px',fontSize:11.5,color:'#6a7280'})},'Svuota'):null),
+            fp.foto?R('img',{src:fp.foto,alt:'Foto della stringa','data-fpi':'1',style:{display:'block',width:'100%',maxHeight:420,objectFit:'contain',background:'#f4f5f7',borderRadius:9,border:'1px solid #e0e3e8'}}):
+              R('label',{style:{display:'block',border:'1px dashed #c7ccd3',borderRadius:9,padding:'11px 12px',fontSize:12,lineHeight:1.45,color:'#6a7280',cursor:'pointer'}},'Vuoi la foto accanto per controllare? Trascinala qui, incollala con Ctrl+V o tocca per sceglierla. Serve solo a te: non viene salvata.',R('input',{type:'file',accept:'image/*',onChange:this.onFpFile,style:{display:'none'}}))),
+          R('div',{style:{flex:'1.5 1 440px',minWidth:0}},passo(3,'Controlla e salva'),
+            ambiguo?R('div',{style:{background:'#eef4fa',borderRadius:9,padding:'9px 11px',marginBottom:10,fontSize:12.5,color:'#1c2127'}},'Hai scritto tutto su una riga. Ogni gruppo è:',R('div',{style:{display:'flex',gap:7,marginTop:7}},[['sett','una settimana diversa'],['serie','la stessa settimana']].map(([v,t])=>{const on=(fp.modo==='serie')===(v==='serie');return R('button',{key:v,onClick:this.onFp,'data-a':'modo','data-v':v,style:bt({padding:'7px 11px',background:on?'#1e3a5f':'#fff',color:on?'#fff':'#1e3a5f'})},t);}))):null,
+            prog.length?null:R('div',{style:{border:'1px dashed #c7ccd3',borderRadius:10,padding:'30px 16px',textAlign:'center',color:'#6a7280',fontSize:13}},(fp.testo||'').trim()?'Non trovo serie e ripetizioni in questo testo. Prova con una riga per settimana, per esempio «W1: 4x8 70%».':'Qui vedi la progressione mentre incolli o scrivi.'),
+            prog.map(carta),
+            prog.length?R('div',null,nAvv?R('div',{style:{fontSize:12.5,fontWeight:700,color:'#9a5b00',marginBottom:8}},nAvv===1?'C’è 1 punto da controllare.':'Ci sono '+nAvv+' punti da controllare.'):null,
+              R('button',{onClick:this.onFp,'data-a':'salva',disabled:!daFare,style:{width:'100%',background:'#1e3a5f',color:'#fff',border:'none',borderRadius:10,padding:13,fontWeight:800,fontSize:14,cursor:'pointer'}},daFare>1?'Salva '+daFare+' progressioni':'Salva in Progressioni')):null))));}
   onProgFilter=(e)=>{const t=e.currentTarget.dataset.t;this.setState(st=>({progFilter:st.progFilter===t?'':t}));};
   onDelProg=(e)=>{const id=e.currentTarget.dataset.id;const p=this.state.cartella.find(x=>x.id===id);if(!p)return;if(!confirm('Eliminare la progressione "'+(p.nome||'senza nome')+'"?\n\nL\'operazione non si può annullare.'))return;this._toast('Progressione eliminata');this.setState(st=>({cartella:st.cartella.filter(p=>p.id!==id)}));};
   onProgDragStart=(e)=>{this._dragProg=e.currentTarget.dataset.id;try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',this._dragProg);}catch(_){}this.setState({_dragProgId:this._dragProg});};
@@ -6431,7 +6677,7 @@ table{width:100%;border-collapse:collapse;font-size:9px}th{background:#1e3a5f;co
       isDashboard:tab==='dashboard',isSchede:tab==='schede',isDiario:tab==='diario',isVolume:tab==='volume',isAlimentazione:tab==='alimentazione',isCostruttore:tab==='costruttore',isAtleta:tab==='atleta',isClienti:tab==='clienti',isTest:tab==='test',
       showSalvate:st.panel==='salvate',showProg:st.panel==='prog',showDB:st.panel==='db',
       salvateBadge:st.schedeSalvate.length?'('+st.schedeSalvate.length+')':'',progBadge:st.cartella.length?'('+st.cartella.length+')':'',
-      onStop:this.onStop,vistaTel:false,vistaPc:true,telEl:null,syEl:this._syModal(),telTorna:JPT_TOCCO,onGy:this.onGy
+      onStop:this.onStop,vistaTel:false,vistaPc:true,telEl:null,syEl:this._syModal(),fpEl:this._fpModal(),onFp:this.onFp,telTorna:JPT_TOCCO,onGy:this.onGy
     };
 
     // superset labels map
