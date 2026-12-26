@@ -1,7 +1,7 @@
 {
   "framework": null,
   "installCommand": "echo nessuna dipendenza",
-  "buildCommand": "mkdir -p public && cp JacopsPT.html public/index.html && cp JacopsPT.html test-stress.html public/",
+  "buildCommand": "mkdir -p public && cp JacopsPT.html public/index.html && cp JacopsPT.html test-stress.html pwa/* public/",
   "outputDirectory": "public",
   "rewrites": [
     {

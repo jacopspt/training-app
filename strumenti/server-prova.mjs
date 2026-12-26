@@ -2,6 +2,7 @@
 // con un finto archivio Upstash in memoria. Nessun account necessario.
 // Uso: import { avvia } from "./server-prova.mjs"; const s = await avvia(); s.url ...
 import http from "http";
+import fs from "fs";
 import { createRequire } from "module";
 const require = createRequire(import.meta.url);
 
@@ -39,6 +40,9 @@ export async function avvia() {
     const m = u.pathname.match(/^\/c\/([^/]+)$/);
     if (m) { nome = "pagina"; query.t = decodeURIComponent(m[1]); }
     else { const k = u.pathname.match(/^\/api\/([a-z]+)$/); if (k && fn[k[1]]) nome = k[1]; }
+    // il sito vero serve anche l'app (/) e i file per l'icona sul telefono (pwa/)
+    if (!nome && req.method === "GET") { const RAD = new URL("../", import.meta.url); const f = u.pathname === "/" ? "JacopsPT.html" : "pwa/" + u.pathname.slice(1);
+      if (/^[\w./-]+$/.test(f) && !f.includes("..") && fs.existsSync(new URL(f, RAD))) { res.setHeader("Content-Type", { html: "text/html; charset=utf-8", js: "text/javascript", png: "image/png", webmanifest: "application/manifest+json" }[f.split(".").pop()] || "text/plain"); return res.end(fs.readFileSync(new URL(f, RAD))); } }
     if (!nome) { res.statusCode = 404; return res.end("404"); }
     let b = ""; req.on("data", (c) => (b += c)); req.on("end", () => {
       req.query = query;
