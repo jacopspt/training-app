@@ -154,3 +154,7 @@ PROGRESSIONE DA FOTO O TESTO (versione 26 dic 2026 b)
 - A destra vedi la progressione. In arancione quello che l'app non ha capito: correggi
   il testo, oppure "Apri nell'editor". Non si salva niente finche' non premi Salva.
 - Piu' esercizi nella stessa foto diventano piu' progressioni.
+- Foto senza settimane, come una tabella di esercizi (versione 27 dic 2026): ogni esercizio
+  diventa una progressione e scegli per quante settimane ripetere le stesse serie.
+- Se c'e' una lettera (4 x N, con N = 50% del test) scrivi le ripetizioni fatte nel test
+  e l'app calcola N. Se lasci vuoto resta scritto N e la riusi con ogni cliente.

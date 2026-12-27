@@ -37,6 +37,8 @@ const casi = [
   ["calo −10%: segnalato, non preso per 10%", "W1: 3x5 -10%", "3x5 ⚠1"],
   ["settimana saltata: segnalata", "W1: 3x5\nW3: 3x3", "3x5 | 1x? ⚠1 | 3x3"],
   ["foto che parte da W5", "W5: 3x5\nW6: 3x3", "3x5 | 3x3"],
+  ["esercizi senza settimane, N, serie e tempi a intervallo", "Nome: A1 Push up\nNote: N = 50% delle rep del test\n4xN + 1xMAX tecnico rec 2min\nNome: A2 Push up inclinati\n3/4x5/6 rec 1'30\"\nNome: B4 ROM ridotto\n1xMAX in 20/25sec rec 3min + 4/6xMAX in 12/15sec rec 1'30\"", "A1 Push up 4xN rec 2min + 1xmax rec 2min || A2 Push up inclinati 3x5-6 ⚠1 || B4 ROM ridotto 1x20-25sec rec 3min + 4x12-15sec ⚠1"],
+  ["tabella di un libro con giorni ed esercizi", "| All | N. | Esercizio | Schema | Rec |\n|---|---|---|---|---|\n| A | 1 | Push up | 4 × N ; 1 × Max tecnico | 2' |\n| B | 3 | Push up con 2\" iso | 6 × 2 | 1' |\n| | 4 | ROM ridotto | 1 × Max in 20/25\" 3' rec; 4 × Max in 12/15\" | 1,30\" |", "A1 Push up 4xN rec 2min + 1xmax rec 2min || B3 Push up con 2\" iso 6x2 rec 60s || B4 ROM ridotto 1x20-25sec rec 3min + 4x12-15sec"],
   ["testo qualsiasi: niente", "Ciao, ecco la trascrizione", ""],
 ];
 casi.forEach(([n, t, atteso]) => { const v = leggi(t); esito(n, v === atteso, v); });
@@ -85,6 +87,16 @@ esito("salvate tutte e due, col nome cambiato", c.length === prima + 2 && c.some
 // Ripristina
 await p.locator("[data-annulla] button").last().click(); await p.waitForTimeout(1500);
 esito("↩ Ripristina le toglie", (await stato()).length === prima);
+// foto senza settimane: si ripete, N dal test
+await p.click("button:has-text('Da foto o testo')");
+await F.locator("[data-fpt]").fill("Nome: Push up 10-20\nNote: N = 50% delle rep del test\n4xN + 1xMAX rec 2min");
+await F.locator("[data-fpn]").fill("13");
+esito("N calcolata dal test", (await F.innerText()).includes("N = 6"));
+const nw = () => F.locator("[data-fpnw]").innerText(); const w0 = parseInt(await nw());
+await F.locator("button[data-v='-1']").click(); esito("settimane da ripetere", parseInt(await nw()) === w0 - 1, await nw());
+await F.locator("button:has-text('Salva in Progressioni')").click(); await p.waitForTimeout(1500);
+s = (await stato()).find((x) => x.nome === "Push up 10-20");
+esito("salvata ripetuta, con N sostituita", !!s && s.nW === w0 - 1 && s.settimane.every((w) => w.serie.length === 5 && w.serie[0].rip === "6"), JSON.stringify(s && s.nW));
 // applicata a un esercizio
 const carta = p.locator("div[draggable='true']", { hasText: "Squat 5/3/1" }).first(); const sel = carta.locator("select");
 const opz = await sel.locator("option").evaluateAll((o) => o.map((x) => x.value).filter(Boolean));
