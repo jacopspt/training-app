@@ -142,10 +142,10 @@ APP DAL TELEFONO IN PALESTRA (versione 26 dic 2026)
   "Quale tieni?". Tutto il resto si unisce da solo.
 - I dati restano anche nel telefono: tienilo con il blocco schermo. Se lo cambi o
   lo dai via: i tre puntini in alto > "Esci da questo telefono".
-- Hai trovato una stringa interessante (versione 27 dic 2026 b): nell'elenco clienti tocca
-  "Progressioni" > "Da foto o testo". "Copia le istruzioni", "Apri Claude", allega la foto,
-  incolla e invia. Copia la risposta, torna nell'app, "Incolla la risposta", controlla e
-  salva. La ritrovi sul computer in Schede > Progressioni; per correggerla usa il computer.
+- Hai trovato una stringa interessante (versione 27 dic 2026 c): nell'elenco clienti tocca
+  "Progressioni" > "Da foto o testo". Scatta la foto, "Manda foto e istruzioni a Claude",
+  scegli Claude e invia. La foto la legge Claude, non l'app: copia la sua risposta, torna
+  nell'app, "Incolla la risposta di Claude", controlla e salva. La ritrovi sul computer in Schede > Progressioni; per correggerla usa il computer.
 - Schede e piani si creano sempre dal computer. Bot Telegram e carichi online dei
   clienti li raccoglie il computer: dal telefono li vedi dopo che li hai applicati li'.
 
