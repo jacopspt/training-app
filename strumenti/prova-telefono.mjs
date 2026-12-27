@@ -91,6 +91,23 @@ await a.click("button:has-text('Atleta')"); await a.waitForTimeout(500); await a
 await a.waitForTimeout(1500); await pcOra(a); await telOra(p); await p.waitForTimeout(2500); ok("la foto del computer si vede sul telefono", (await p.locator("[data-foto='c1|0|back'] img").count()) === 1 && (await fotoK(p)).includes("c1|0|back"), await fotoK(p));
 await a.locator("button[data-ck='0'][data-slot='back']").first().click(); await pcOra(a); await telOra(p); ok("tolta dal computer: sparisce dal telefono, le altre restano", !(await fotoK(p)).includes("c1|0|back") && (await fotoK(p)).includes("c1|0|front"), await fotoK(p));
 
+// --- progressione da foto o testo sul telefono, mentre il computer ne aggiunge un'altra
+await T.grantPermissions(["clipboard-read", "clipboard-write"], { origin: srv.url }); await premi(p, "indietro"); await premi(p, "prog-lista"); const nP = (await inDb(p)).cartella.length;
+await premi(p, "apri"); const fp = p.locator("[data-fp]"); ok("telefono: si apre la finestra da foto o testo", await fp.isVisible()); await shot(p, "9-foto-vuota");
+await premi(p, "istruzioni"); ok("telefono: istruzioni copiate", /stringa di programmazione/.test(await p.evaluate(() => navigator.clipboard.readText())));
+await premi(p, "incolla"); ok("incollare le istruzioni per sbaglio non le mette nel riquadro", (await fp.locator("[data-fpt]").inputValue()) === "");
+await p.reload(); await p.waitForSelector("[data-fp]"); ok("se il telefono chiude l'app mentre sei in Claude, la finestra si ritrova", true);
+await p.evaluate(() => navigator.clipboard.writeText("Nome: A1 Push up\nNote: N = 50% delle rep del test\n4xN + 1xMAX rec 2min\nNome: A2 Push up inclinati\n3/4x5/6 rec 1'30\"")); await premi(p, "incolla");
+await fp.locator("[data-fpn]").fill("13"); ok("telefono: anteprima, niente editor", (await fp.locator("[data-fpp]").count()) === 2 && !(await fp.locator("[data-a='editor']").count()) && /N = 6/.test(await fp.innerText()));
+ok("niente esce di lato dallo schermo", await fp.evaluate((e) => e.scrollWidth <= e.clientWidth && document.documentElement.scrollWidth <= innerWidth)); await fp.locator("[data-fpp]").first().scrollIntoViewIfNeeded(); await shot(p, "10-foto-anteprima");
+await p.reload(); await p.waitForSelector("[data-fpp]"); ok("anche il testo incollato si ritrova", (await fp.locator("[data-fpn]").inputValue()) === "13");
+await premi(p, "salva"); ok("salvate: finestra chiusa e progressioni in elenco", !(await fp.count()) && (await p.locator("[data-prog]").count()) === nP + 2 && !(await p.evaluate(() => localStorage.getItem("jpt_fp"))));
+await p.locator("[data-prog] button", { hasText: "A1 Push up" }).click(); ok("si rilegge sul telefono", /4x6/.test(await p.innerText("main")), await p.innerText("main")); await shot(p, "11-progressioni");
+await a.click("button:has-text('Schede')"); await a.waitForTimeout(500); await a.click("button[data-p='prog']"); await a.waitForTimeout(400); await a.click("button:has-text('Da foto o testo')"); await a.locator("[data-fp] [data-fpt]").fill("Nome: Dal computer\nW1: 5x5 70%\nW2: 5x4 75%"); await a.locator("[data-fp] [data-a='salva']").click();
+await telOra(p); await pcOra(a); await telOra(p); sa = await inDb(a); sp = await inDb(p); const nomi = (s) => s.cartella.map((x) => x.nome).sort().join();
+const a1 = sa.cartella.find((x) => x.nome === "A1 Push up"); ok("arrivano in Progressioni sul computer, insieme a quella fatta lì", !!a1 && a1.settimane[0].serie.length === 5 && a1.settimane[0].serie[0].rip === "6" && sa.cartella.length === nP + 3 && nomi(sa) === nomi(sp) && !(await a.locator("[data-sy]").count()), [nomi(sa), nomi(sp)]);
+ok("il computer le mostra", (await a.locator("div[draggable='true']", { hasText: "A1 Push up" }).count()) > 0); await shot(a, "pc-progressioni"); await premi(p, "indietro");
+
 // --- senza internet: si apre, si lavora, poi si allinea
 await p.waitForTimeout(500); await p.goto(srv.url + "/?palestra=1"); await p.waitForTimeout(2500); await T.setOffline(true); await p.close(); p = await T.newPage(); occhio(p); await p.goto(srv.url + "/?palestra=1"); await p.waitForSelector("[data-a='cli']");
 await premi(p, "cli", "c1"); await p.locator("nav [data-v='scheda']").click(); ok("senza internet l'app si apre e mostra i carichi", (await serie(p, "e1", 0, "kg").inputValue()) === "61");
