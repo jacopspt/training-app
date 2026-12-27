@@ -440,7 +440,7 @@ html.jpt-dark img,html.jpt-dark video,html.jpt-dark iframe,html.jpt-dark canvas{
       <div>
         <div style="font-family:'Barlow Condensed';font-weight:800;font-size:23px;letter-spacing:.01em;line-height:.95"><span style="color:#1e3a5f">JACOPS</span><span style="color:#d4a017">PT</span></div>
         <div style="font-size:9.5px;font-weight:800;letter-spacing:.2em;color:#6a8a7a;margin-top:2px">OVER 40 FITNESS</div>
-        <div title="Versione dell'app: se non vedi questa data stai usando una copia vecchia" style="font-size:9px;font-weight:700;color:#9aa0a8;margin-top:2px">versione 26 dic 2026 (b)</div>
+        <div title="Versione dell'app: se non vedi questa data stai usando una copia vecchia" style="font-size:9px;font-weight:700;color:#9aa0a8;margin-top:2px">versione 27 dic 2026</div>
       </div>
     </div>
     <div style="flex:1"></div>
@@ -3661,12 +3661,15 @@ const FP_PROMPT=`Nella foto c'è una stringa di programmazione (serie, ripetizio
 Regole:
 - Trascrivi solo quello che si vede. Non aggiungere, non completare e non correggere niente.
 - Se un numero non si legge, scrivi ? al suo posto.
-- Una riga per settimana, che inizia con W1:, W2:, W3: e così via, senza saltarne.
+- Una riga per settimana, che inizia con W1:, W2:, W3: e così via, senza saltarne. Se la foto NON divide per settimane (per esempio una tabella di esercizi), non scrivere W1: metti solo una riga con le serie sotto a Nome e Note.
 - Ogni gruppo di serie si scrive: serie x ripetizioni, poi carico, RPE, recupero, TUT, solo se ci sono. Esempio: 4x8 70% RPE 7 rec 2min TUT 3-1-1-0
 - Carico: 70% oppure 80kg oppure 8RM. Se è un RIR o buffer scrivi RIR 2.
 - Più gruppi nella stessa settimana si separano con " + ". Esempio: 1x5 75% + 1x3 85% + 1x1+ 95%
-- Range: 4x8-10. Serie al massimo: 1xMAX oppure 1x5+. A tempo: 3x30sec. EMOM di 10 minuti da 3 ripetizioni: EMOM 10min x3. Test: test 1RM.
-- Se ci sono più esercizi o più giorni diversi, fai un blocco per ognuno, ciascuno con la sua riga Nome:.
+- Range: 4x8-10. Serie da 3 a 4: 3/4x8. Serie al massimo: 1xMAX oppure 1x5+. Massimo in un tempo: 1xMAX in 20/25sec. A tempo: 3x30sec.
+- Se le ripetizioni sono una lettera (per esempio 4 x N) lasciala: 4xN, e scrivi nelle Note cosa vuol dire, per esempio N = 50% delle rep del test.
+- Le regole scritte nel testo su come aumentare vanno nelle Note dell'esercizio a cui si riferiscono.
+- EMOM di 10 minuti da 3 ripetizioni: EMOM 10min x3. Test: test 1RM.
+- Se ci sono più esercizi o più giorni diversi, fai un blocco per ognuno, ciascuno con la sua riga Nome:. Se c'è il giorno mettilo davanti: Nome: A1 Push up. I nomi lunghi accorciali e metti il resto nelle Note.
 - Rispondi solo con il testo in questo formato, senza commenti:
 
 Nome: (nome scritto nella foto, o una descrizione breve)
@@ -3674,13 +3677,13 @@ Note: (indicazioni scritte nella foto, se ci sono)
 W1: ...
 W2: ...`;
 function fpNum(v){return String(v).replace(',','.').replace(/^0+(?=\d)/,'');}
-function fpPulisci(t){return String(t||'').replace(/\r/g,'').replace(/```\w*/g,'').replace(/\*\*|__/g,'').replace(/[×✕✖х]/g,'x').replace(/(\d)\s*\*\s*(?=\d)/g,'$1x').replace(/[‐‑‒–—−]/g,'-').replace(/[“”″]/g,'"').replace(/[‘’′´`]/g,"'").replace(/[\u00a0\u2009\u202f]/g,' ').replace(/[≈~]/g,'').replace(/[→➜⇒]/g,' ; ');}
+function fpPulisci(t){return String(t||'').replace(/\r/g,'').replace(/```\w*/g,'').replace(/\*\*|__/g,'').replace(/[×✕✖х]/g,'x').replace(/(\d)\s*\*\s*(?=\d)/g,'$1x').replace(/[‐‑‒–—−]/g,'-').replace(/[“”″]/g,'"').replace(/[‘’′´`]/g,"'").replace(/[\u00a0\u2009\u202f]/g,' ').replace(/[≈~]/g,'').replace(/[→➜⇒]/g,' - ');}
 function fpSec(m,s){return (+m||0)*60+(+s||0);}
 // recupero: l'app ha tempi fissi, si prende il più vicino e lo si dice
 function fpRec(sec,o){let b=null;Object.keys(RECSEC).forEach(k=>{if(!b||Math.abs(RECSEC[k]-sec)<Math.abs(RECSEC[b]-sec))b=k;});o.rec=b;if(RECSEC[b]!==sec)o.warn.push('recupero di '+(sec>=60?Math.floor(sec/60)+' min'+(sec%60?' '+sec%60+' s':''):sec+' s')+' non previsto dall’app: messo '+b);}
 // frase di testo (titolo o indicazione), non una riga di serie
-function fpFrase(s){return !/\d\s*x\s*(\d|max|amrap)|\d\s*(?:serie|sets?)\b|emom|amrap/i.test(s)&&(s.toLowerCase().replace(/\b(rpe|rir|rec\w*|rest|riposo|pausa|buffer|test|massimale|tut|tempo|serie|sets?|rip|ripetizion[ei]|reps?|max|cedimento|come|settimana|week|minuti|secondi|poi)\b/g,'').match(/[a-zàèéìòù]{4,}/g)||[]).length>=(/%|\dkg|\d kg/i.test(s)?3:1);}
-function fpHaSchema(s){return /\d\s*x\s*(\d|max|amrap|\?)|\?\s*x\s*\d|emom|amrap|\bmax\b|cedimento|\btest\b|\d\+(?!\s*\d)|\d+\s*(rip|rep)/i.test(s)||/(?:%|kg|rm)\s*x\s*\d/i.test(s)||/(^|\s)\d+(\/\d+)+(?!\s*(?:\/|%|kg|\d))/i.test(s)||/(^|\s)\d+(-\d+){2,}/.test(s);}
+function fpFrase(s){return !/\d\s*x\s*(\d|max|amrap|n\b)|\d\s*(?:serie|sets?)\b|emom|amrap/i.test(s)&&(s.toLowerCase().replace(/\b(rpe|rir|rec\w*|rest|riposo|pausa|buffer|test|massimale|tut|tempo|serie|sets?|rip|ripetizion[ei]|reps?|max|cedimento|come|settimana|week|minuti|secondi|poi)\b/g,'').match(/[a-zàèéìòù]{4,}/g)||[]).length>=(/%|\dkg|\d kg/i.test(s)?3:1);}
+function fpHaSchema(s){return /\d\s*x\s*(\d|max|amrap|\?|n\b)|\?\s*x\s*\d|emom|amrap|\bmax\b|cedimento|\btest\b|\d\+(?!\s*\d)|\d+\s*(rip|rep)/i.test(s)||/(?:%|kg|rm)\s*x\s*\d/i.test(s)||/(^|\s)\d+(\/\d+)+(?!\s*(?:\/|%|kg|\d))/i.test(s)||/(^|\s)\d+(-\d+){2,}/.test(s);}
 // divide una riga nei gruppi di serie; i pezzi senza schema (70%, RPE 7, rec…) restano attaccati al gruppo prima
 function fpGruppi(t){const p=t.split(/\s*[;|]\s*|,(?=\s)\s*|,(?=\D)|\s\/\s|\s-\s|\s\+\s*(?=(?:\d+(?:[.,]\d+)?(?!\d*(?:[.,]\d+)?\s*(?:kg|%)(?!\s*x)))|max|amrap|emom|test|top|back)|\s(?:poi|then)\s/i).map(x=>(x||'').trim()).filter(Boolean);
   const o=[];let testa='';p.forEach(x=>{if(fpHaSchema(x)){o.push((testa+' '+x).trim());testa='';}else if(o.length)o[o.length-1]+=' '+x;else testa=(testa+' '+x).trim();});if(testa)o.push(testa);return o;}
@@ -3690,7 +3693,9 @@ function fpGruppo(src){
   const via=(re,f)=>{let ok=false;t=t.replace(re,(...m)=>{if(ok)return m[0];const r=f(...m);if(r===false)return m[0];ok=true;return ' '+(typeof r==='string'?r:'')+' ';});return ok;};
   if(t.includes('?')){o.warn.push('c’è un punto di domanda: un valore non si leggeva');t=t.replace(/@?\s*\?\s*(%|kg|rm\b)/g,' ').replace(/\b(rpe|rir|rec\w*|tut)\s*\?/g,' ');}
   // parole → forma NxM
-  t=t.replace(/(\d+)\s*(?:rip\w*|reps?)\.?\s*x\s*(\d+)\s*(?:serie|sets?)\b/g,'$2x$1').replace(/(\d+)\s*(?:serie|sets?)\s*(?:da|di|of|x|per)?\s*(?=\d|max|amrap)/g,'$1x').replace(/\b(?:ripetizioni|ripetizione|reps?|rip)\b\.?/g,' ').replace(/(\d|%|kg|rm|\?)\s*x\s*(?=\d|max|amrap|cedimento|\?)/g,'$1x');
+  t=t.replace(/(\d+)\s*(?:rip\w*|reps?)\.?\s*x\s*(\d+)\s*(?:serie|sets?)\b/g,'$2x$1').replace(/(\d+)\s*(?:serie|sets?)\s*(?:da|di|of|x|per)?\s*(?=\d|max|amrap)/g,'$1x').replace(/\b(?:ripetizioni|ripetizione|reps?|rip)\b\.?/g,' ').replace(/(\d|%|kg|rm|\?)\s*x\s*(?=\d|max|amrap|cedimento|\?|n\b)/g,'$1x');
+  // serie da 3 a 4: 3/4x8
+  t=t.replace(/(?<![\d\/.,-])(\d)\s*[\/-]\s*(\d)x(?=\d|max|amrap|n\b)/,(m,a,b)=>{if(+a>=+b)return m;o.warn.push('da '+a+' a '+b+' serie: messe '+a);o.da='da '+a+' a '+b+' serie';return a+'x';});
   t=t.replace(/(%|kg)?\s*(?:del|di|of)?\s*(?:l')?\b1\s*rm\b/g,(m,u)=>u?u:/test/.test(t)?' ':m).replace(/%\s*(?:del|di)\s*massimale/g,'%');
   // TUT
   via(/\b(?:tut|tempo)\s*:?\s*(\d{1,2})[-\/\s]?([\dx])[-\/\s]?([\dx])[-\/\s]?([\dx])(?![\dx])/,(m,a,b,c,d)=>{o.tut=[a,b,c,d].join('-').toUpperCase();});
@@ -3698,14 +3703,19 @@ function fpGruppo(src){
   // EMOM
   let schema=null;
   via(/emom\s*:?\s*(\d+)\s*(?:'|minuti|min)?\s*(?:x|da|di)?\s*(\d+)?(?![\d%.,]|\s*(?:kg|%|'|min))/,(m,a,b)=>{schema={tipo:'emom',min:a,rip:b||''};})||via(/(\d+)\s*(?:'|minuti|min)\s*emom\s*(?:x|da|di)?\s*(\d+)?(?![\d%.,]|\s*(?:kg|%))/,(m,a,b)=>{schema={tipo:'emom',min:a,rip:b||''};})||via(/emom\s*(?:x|da)?\s*(\d+)?/,(m,b)=>{schema={tipo:'emom',min:'',rip:b||''};o.warn.push('EMOM senza minuti');});
+  // massime ripetizioni in un tempo: 1xMax in 20/25"
+  if(!schema)via(/(\d+)x(?:max|amrap)\s*(?:in|per)\s*(\d+)(?:\s*[\/-]\s*(\d+))?\s*(secondi|sec|s\b|"|''|minuti|min|')/,(m,n,a,b,u)=>{const k=/^(min|'(?!'))/.test(u)?60:1;const v=+a*k+(b?'-'+(+b*k):'');schema={tipo:'tempo',n:+n,sec:v};o.fisse='più ripetizioni possibili in '+v+' sec';});
+  if(!schema)via(/(\d+)xn\b/,(m,n)=>{schema={tipo:'fisso',n:+n,rip:['N']};});
   // recupero con la parola
   const R='(?:recupero|recuperi|recup|rec|rest|riposo|pausa|r)\\.?\\s*:?\\s*';
   const D=(re,f)=>via(new RegExp('(^|[\\s(])'+R+re),(m,_,...x)=>f(x));
   D("(\\d+)\\s*-\\s*(\\d+)\\s*('(?!')|min|m\\b|\"|''|s)\\w*",x=>{const k=/^(''|"|s)/.test(x[2])?1:60;fpRec(+x[0]*k,o);o.warn.push('recupero '+x[0]+'-'+x[1]+(k===60?' min':' s')+': preso il minore');})||
-  D("(\\d+)[:](\\d{2})",x=>fpRec(fpSec(x[0],x[1]),o))||
+  D("(\\d+)[:.,](\\d{2})(?!\\d)(?:\\s*(?:\"|''|s\\w*))?",x=>fpRec(fpSec(x[0],x[1]),o))||
   D("(\\d+)[.,]5\\s*(?:'|min\\w*)",x=>fpRec(fpSec(x[0],30),o))||
   D("(\\d+)\\s*(?:'(?!')|minuti|minuto|min|m\\b)\\s*(?:(\\d{2})(?!\\d|\\s*[x%k])\\s*(?:\"|''|sec\\w*|s\\b)?)?",x=>fpRec(fpSec(x[0],x[1]),o))||
   D("(\\d+)\\s*(?:\"|''|secondi|sec|s\\b)?",x=>fpRec(+x[0]>=15?+x[0]:+x[0]*60,o));
+  // «3' rec»: il tempo prima della parola
+  if(!o.rec)via(/(?:^|\s)(\d+)\s*(?:'(?!')|minuti|minuto|min)\s*(?:(\d{2})\s*(?:"|''|sec\w*|s\b)?)?\s*(?:di\s*)?(?:rec\w*|rest|riposo|pausa)\b/,(m,a,b)=>fpRec(fpSec(a,b),o))||via(/(?:^|\s)(\d+)\s*(?:"|''|secondi|sec|s)\s*(?:di\s*)?(?:rec\w*|rest|riposo|pausa)\b/,(m,a)=>fpRec(+a,o));
   // RPE, RIR, buffer
   const N=FP_N,due=(a,b)=>{if(b)o.warn.push('RPE '+a+'-'+b+': preso il minore');return fpNum(a);};
   via(new RegExp('@?\\s*\\brpe\\s*:?\\s*@?\\s*('+N+')(?:\\s*[-/]\\s*('+N+'))?'),(m,a,b)=>{o.rpe=due(a,b);})||via(new RegExp('@\\s*('+N+')(?:\\s*-\\s*('+N+'))?\\s*rpe'),(m,a,b)=>{o.rpe=due(a,b);});
@@ -3744,7 +3754,8 @@ function fpGruppo(src){
   if(!schema&&(o.mode||o.rpe))via(/(?:^|\s)(\d{1,2})(?=\s)/,(m,r)=>{schema={tipo:'fisso',n:1,rip:[r]};});
   const resto=t.replace(/[()\[\]:;,.@"'|=+\-\/?]+(?=\s|$)|(?:^|\s)[()\[\]:;,.@|=\-\/?]+/g,' ').replace(/\s+/g,' ').trim();
   const FILL=/(?:^|\s)(?:con|il|lo|la|al|a|at|di|da|del|with|the|of|per|poi|e|and|on|su)(?=\s|$)/g,vero=resto.replace(FILL,' ').replace(FILL,' ').trim();
-  if(vero){if(/\d/.test(resto)||!/[a-zàèéìòù]{2}/.test(resto))o.warn.push('non ho capito «'+resto+'»');else o.note=resto;}
+  if(vero){if(/\d/.test(resto)||!/[a-zàèéìòù]{2}/.test(resto))o.warn.push('non ho capito «'+resto+'»');else o.note=resto==='tecnico'?'max tecnico':resto;}
+  if(o.fisse||o.da)o.note=[o.da,o.fisse,o.note].filter(Boolean).join(', ');
   if(!schema){if(src.includes('?')||o.mode||o.rpe||o.delta){o.warn.push('mancano serie e ripetizioni');schema={tipo:'fisso',n:1,rip:[''],vuoto:true};}else return Object.assign(o,{serie:[],nulla:true});}
   let n=schema.n||1;if(n>20){o.warn.push(n+' serie sono troppe: messe 20');n=20;}if(n<1)n=1;
   if(o.loads.length>1&&o.loads.length!==n){if(n===1&&(schema.rip||[]).length===1)n=o.loads.length;else o.warn.push(n+' serie ma '+o.loads.length+' carichi');}
@@ -3757,7 +3768,8 @@ function fpGruppo(src){
 // tabelle incollate (Excel, risposta con le barre): diventano righe normali
 function fpTabelle(righe){const out=[];const celle=(r)=>r.replace(/^\s*\|/,'').replace(/\|\s*$/,'').split(/\t|\|/).map(x=>x.trim());
   const isT=(r)=>/\t/.test(r.trim())||(r.match(/\|/g)||[]).length>=2;const wk=(c)=>{const m=c.match(FP_WK);return m&&m[0].trim().length===c.replace(/[:.]$/,'').trim().length?+(m[1]||m[2]):0;};
-  const tipoCol=(c)=>{c=c.toLowerCase();if(/(serie|set)s?\s*(x|e|\/|per)\s*r/.test(c)||/schema/.test(c))return 'schema';if(/^(n\.?\s*)?(serie|sets?)$/.test(c))return 'serie';if(/^(rip|rep|colpi)/.test(c))return 'rip';if(/^rpe/.test(c))return 'rpe';if(/^(rir|buffer)/.test(c))return 'rir';if(/^(rec|rest|riposo|pausa)/.test(c))return 'rec';if(/^(tut|tempo)/.test(c))return 'tut';if(/%|percent|intensit/.test(c))return 'pct';if(/kg|peso/.test(c))return 'kg';if(/^carico|^load/.test(c))return 'carico';return '';};
+  const tipoCol=(c)=>{c=c.toLowerCase();if(/^(eserciz|exercise|movimento)/.test(c))return 'nome';if(/^(all|allen\w*|giorno|day|seduta)\.?$/.test(c))return 'gg';if(/^(n|nr|n°|#)\.?$/.test(c))return 'num';if(/(serie|set)s?\s*(x|e|\/|per)\s*r/.test(c)||/schema/.test(c))return 'schema';if(/^(n\.?\s*)?(serie|sets?)$/.test(c))return 'serie';if(/^(rip|rep|colpi)/.test(c))return 'rip';if(/^rpe/.test(c))return 'rpe';if(/^(rir|buffer)/.test(c))return 'rir';if(/^(rec|rest|riposo|pausa)/.test(c))return 'rec';if(/^(tut|tempo)/.test(c))return 'tut';if(/%|percent|intensit/.test(c))return 'pct';if(/kg|peso/.test(c))return 'kg';if(/^carico|^load/.test(c))return 'carico';return '';};
+  const W0=(r)=>{const x=r.find(c=>wk(c));return x?wk(x):0;};
   const comp=(o)=>{const v=(k)=>o[k]&&o[k]!=='-'?o[k]:'';let s=v('schema')||(v('serie')&&v('rip')?v('serie')+'x'+v('rip'):v('rip')?'1x'+v('rip'):'');const sola=(x)=>/^[\d.,\/\s-]+$/.test(x);if(v('pct'))s+=' '+v('pct')+(sola(v('pct'))?'%':'');if(v('kg'))s+=' '+v('kg')+(sola(v('kg'))?'kg':'');if(v('carico'))s+=' '+(sola(v('carico'))?'@':'')+v('carico');if(v('rpe'))s+=' rpe '+v('rpe').replace(/rpe/i,'');if(v('rir'))s+=' rir '+v('rir').replace(/rir/i,'');if(v('rec'))s+=' rec '+v('rec').replace(/rec\w*/i,'');if(v('tut'))s+=' tut '+v('tut').replace(/tut/i,'');return s.trim();};
   for(let i=0;i<righe.length;i++){if(!isT(righe[i])){out.push(righe[i]);continue;}
     const T=[];while(i<righe.length&&(isT(righe[i])||/^[\s|:\-]+$/.test(righe[i])&&righe[i].trim())){if(!/^[\s|:\-]+$/.test(righe[i]))T.push(celle(righe[i]));i++;}i--;
@@ -3766,7 +3778,7 @@ function fpTabelle(righe){const out=[];const celle=(r)=>r.replace(/^\s*\|/,'').r
       if(L===0&&righeCol.filter(Boolean).length>=2){W.forEach((w,c)=>{if(w){const o={};corpo.forEach((r,k)=>{if(righeCol[k])o[righeCol[k]]=r[c]||'';});out.push('W'+w+': '+comp(o));}});corpo.forEach((r,k)=>{if(!righeCol[k]&&r.join('').trim())out.push('Note: '+r.filter(Boolean).join(' '));});}
       else if(L<0||corpo.every(r=>!r[0]||/^(s|serie|set)?\s*\d*[.):]?$/i.test(r[0])))W.forEach((w,c)=>{if(w)out.push('W'+w+': '+corpo.map(r=>r[c]||'').filter(x=>x&&x!=='-').join(' ; '));});
       else corpo.forEach(r=>{out.push('Nome: '+(r[0]||'Progressione'));W.forEach((w,c)=>{if(w)out.push('W'+w+': '+(r[c]||''));});});
-    }else if(C.filter(Boolean).length>=2&&T.length>1){let ult=0;T.slice(1).forEach(r=>{const o={};let et='',nt='';r.forEach((x,c)=>{if(C[c])o[C[c]]=x;else if(!et&&c===0)et=x;else if(x)nt+=' '+x;});const w=wk(et)||(/^\d+$/.test(et)?+et:0);
+    }else if(C.filter(Boolean).length>=2&&T.length>1){let ult=0,gg='';const conNome=C.indexOf('nome')>=0;T.slice(1).forEach(r=>{const o={};if(conNome){r.forEach((x,c)=>{if(C[c])o[C[c]]=x;});if(o.gg)gg=o.gg;const w=W0(r),s=comp(o);if(o.nome)out.push('Nome: '+(gg+(o.num||'')+' '+o.nome).trim());if(s)out.push((w?'W'+w+': ':'')+s);return;}let et='',nt='';r.forEach((x,c)=>{if(C[c])o[C[c]]=x;else if(!et&&c===0)et=x;else if(x)nt+=' '+x;});const w=wk(et)||(/^\d+$/.test(et)?+et:0);
         if(!et||w)ult=w||ult||1;out.push((w||!et?'W'+ult+': ':et+': ')+comp(o)+nt);});}
     else T.forEach(r=>{const w=wk(r[0]);out.push(w?'W'+w+': '+r.slice(1).join(' '):r.filter(Boolean).join(' ; '));});}
   return out;}
@@ -3797,9 +3809,9 @@ function fpLeggi(testo,modo){
       if(!cur)nuovo();if(wk)metti(wk,r);else cur.libere.push(r);return;}
     versa();attesa=r;});
   if(attesa){if(!cur){nuovo(attesa);attesa='';}else versa();}
-  let ambiguo=false;
+  let ambiguo=false,auto='';
   const prog=P.map(p=>{const righeW={};Object.keys(p.w).forEach(k=>righeW[k]=p.w[k]);const avvisi=[],info=[];
-    if(p.libere.length){let L=p.libere;if(L.length===1){const g=fpGruppi(L[0]);if(g.length>1){ambiguo=true;if(modo!=='serie')L=g;}}
+    if(p.libere.length){let L=p.libere;if(L.length===1){const g=fpGruppi(L[0]);if(g.length>1){const piu=/\s\+\s/.test(L[0])&&!/\s-\s|;|\|/.test(L[0]);if(!piu)ambiguo=true;const m=piu?'serie':modo||(/;/.test(L[0])?'serie':'sett');auto=auto||m;if(m!=='serie')L=g;}}
       if(Object.keys(righeW).length){avvisi.push('righe senza settimana prima di W1: '+L.join(' / '));}else L.forEach((r,i)=>{righeW[i+1]={righe:[r],nota:[]};});}
     // la foto parte da W5? qui diventa W1
     const ks=Object.keys(righeW).map(Number),da0=ks.length?Math.min(...ks)-1:0;if(da0>0){info.push('La foto parte dalla settimana '+(da0+1)+': qui è diventata W1');ks.sort((a,b)=>a-b).forEach(k=>{righeW[k-da0]=righeW[k];delete righeW[k];});}
@@ -3825,7 +3837,8 @@ function fpLeggi(testo,modo){
     return {nome:p.nome,desc:p.desc,note:note.join('\n'),tipo:p.tipo,weeks,avvisi,info};}).filter(p=>p.weeks.length);
   // una riga di titolo sopra tutto («5/3/1 Wendler») non è una progressione: diventa il nome se ce n'è una sola
   if(prog.length===1&&!prog[0].nome){const t=P.find(p=>p.nome);if(t)prog[0].nome=t.nome;}
-  return {prog,ambiguo};}
+  const e=String(testo||'').match(/\bN\s*=\s*(?:il\s*|al\s*)?(\d{1,3})\s*%/i);
+  return {prog,ambiguo,modo:modo||auto,enne:prog.some(p=>p.weeks.some(w=>w.serie.some(s=>s.rip==='N'))),ennePct:e?+e[1]:0};}
 function fpAumenta(W,serie,prima,v,mode){let ok=0;serie.forEach((s,i)=>{const b=prima[Math.min(i,prima.length-1)];if(!b)return;const m=serieMode(b),x=num(b[m]);if(isNaN(x)||m!==mode)return;s.caricoMode=m;s.usePct=m==='pct';s[m]=String(Math.round((x+v)*100)/100);ok++;});
   if(!ok)W.warn.push('aumento di '+v+(mode==='kg'?' kg':'%')+' non calcolato: la settimana di partenza non ha un carico in '+(mode==='kg'?'kg':'%'));}
 // riassunto di una settimana: serie uguali di fila raccolte in 4x8
@@ -4107,7 +4120,7 @@ const syTipo=(disp)=>/Android|iPhone|iPad/.test(disp||'')?'telefono':'computer';
 const JPT_TOCCO=/[?&]palestra/.test(location.search)||(/^https?:$/.test(location.protocol)&&window.matchMedia&&matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<=820);
 function jptVista(){if(!JPT_TOCCO)return 'pc';let v='';try{v=localStorage.getItem('jpt_vista')||'';}catch(e){}return v==='pc'?'pc':'tel';}
 const SY_QR='M0 0.5h7m2 0h1m1 0h1m1 0h1m2 0h1m1 0h3m2 0h1m2 0h7m-33 1h1m5 0h1m2 0h3m1 0h4m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m1 0h6m1 0h2m3 0h4m2 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h2m2 0h1m1 0h6m2 0h2m2 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h2m2 0h1m2 0h1m3 0h2m1 0h3m1 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h2m2 0h1m2 0h2m4 0h1m4 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h2m1 0h2m1 0h2m2 0h2m1 0h3m-24 1h1m1 0h5m6 0h3m1 0h1m4 0h3m1 0h5m-31 1h3m5 0h1m3 0h1m3 0h4m1 0h1m1 0h1m2 0h2m1 0h4m-33 1h1m1 0h6m4 0h1m2 0h1m5 0h1m3 0h2m1 0h1m1 0h2m-32 1h3m1 0h1m2 0h1m1 0h1m4 0h2m5 0h1m2 0h1m3 0h3m1 0h1m-33 1h1m2 0h1m1 0h2m1 0h1m2 0h2m2 0h1m1 0h2m1 0h1m1 0h3m2 0h3m1 0h2m-32 1h1m2 0h1m2 0h5m1 0h4m2 0h2m2 0h2m1 0h1m2 0h4m-33 1h2m1 0h4m1 0h1m4 0h1m8 0h1m1 0h3m4 0h1m-32 1h2m1 0h2m3 0h2m4 0h1m1 0h1m3 0h2m2 0h3m2 0h2m-31 1h3m2 0h6m3 0h1m1 0h2m2 0h1m1 0h1m1 0h2m1 0h2m3 0h1m-33 1h6m3 0h2m1 0h2m2 0h1m1 0h4m1 0h1m1 0h3m1 0h2m1 0h1m-33 1h1m1 0h2m2 0h1m1 0h1m2 0h1m2 0h3m1 0h1m2 0h1m3 0h4m1 0h1m-31 1h1m1 0h1m1 0h1m4 0h3m2 0h3m4 0h2m1 0h1m1 0h5m-31 1h9m2 0h1m4 0h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h3m2 0h1m-33 1h1m1 0h1m5 0h2m2 0h2m1 0h1m1 0h5m1 0h1m2 0h1m2 0h2m1 0h1m-33 1h1m1 0h8m1 0h1m2 0h3m3 0h1m1 0h1m1 0h2m2 0h4m-32 1h1m3 0h2m1 0h2m1 0h2m1 0h3m2 0h2m1 0h2m1 0h1m2 0h1m1 0h4m-33 1h1m1 0h1m1 0h3m2 0h1m1 0h1m1 0h3m1 0h1m2 0h1m3 0h6m1 0h1m-24 1h3m8 0h2m3 0h1m3 0h1m1 0h1m1 0h1m-33 1h7m3 0h1m1 0h1m2 0h2m1 0h1m1 0h5m1 0h1m1 0h1m1 0h2m-32 1h1m5 0h1m1 0h2m1 0h5m2 0h1m2 0h1m1 0h2m3 0h5m-33 1h1m1 0h3m1 0h1m1 0h2m3 0h1m1 0h1m2 0h1m1 0h1m1 0h1m1 0h6m-30 1h1m1 0h3m1 0h1m1 0h1m2 0h1m1 0h1m1 0h2m1 0h3m4 0h1m2 0h1m1 0h3m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h2m2 0h1m5 0h3m1 0h4m-28 1h1m5 0h1m5 0h1m3 0h1m1 0h1m1 0h4m4 0h3m-31 1h7m1 0h1m1 0h1m2 0h1m3 0h1m4 0h4m1 0h1m3 0h1';
-const JPT_VERSIONE='versione 26 dic 2026 (b)';
+const JPT_VERSIONE='versione 27 dic 2026';
 
 // ---- report prima e dopo ----------------------------------------------------
 // rpDati raccoglie i valori di inizio e fine programma, rpHTML li impagina in A4.
@@ -5015,8 +5028,13 @@ class Component extends DCLogic {
   // ---- 📷 progressione da foto o testo ----
   _fpFirma(p){return JSON.stringify([p.nome,p.note,p.weeks.map(w=>w.serie.map(s=>Object.assign({},s,{id:''})))]);}
   // segna come salvate; quando lo sono tutte la finestra si chiude e si svuota
+  // quello che si vede e si salva: N sostituita e settimana unica ripetuta
+  _fpLeggi(fp){const r=fpLeggi(fp.testo,fp.modo);const v=Math.floor(num(fp.test));r.n=v>0?(r.ennePct?Math.max(1,Math.floor(v*r.ennePct/100)):v):0;r.nW=Math.min(52,Math.max(1,fp.nW||this.active().nW||1));r.unica=false;
+    r.prog.forEach(p=>{if(r.n)p.weeks.forEach(w=>w.serie.forEach(s=>{if(s.rip==='N')s.rip=String(r.n);}));
+      if(p.weeks.length===1){r.unica=p.unica=true;const w=p.weeks[0];p.note=p.note.replace(/^W1: /gm,'');for(let i=1;i<r.nW;i++)p.weeks.push({serie:w.serie.map(s=>Object.assign(clone(s),{id:uid()})),warn:[],src:w.src});}});
+    return r;}
   _fpDopo(fp,firme){const fatte=Object.assign({},fp.fatte);firme.forEach(f=>{fatte[f]=true;});
-    if(fpLeggi(fp.testo,fp.modo).prog.every(p=>fatte[this._fpFirma(p)])){if(fp.foto)setTimeout(()=>{try{URL.revokeObjectURL(fp.foto);}catch(e){}},0);return null;}
+    if(this._fpLeggi(fp).prog.every(p=>fatte[this._fpFirma(p)])){if(fp.foto)setTimeout(()=>{try{URL.revokeObjectURL(fp.foto);}catch(e){}},0);return null;}
     return Object.assign({},fp,{fatte});}
   _fpPd(p,i){const n=((this.state.fp.nomi||{})[i]||p.nome||'').trim();return {nome:n,desc:p.desc||'',note:p.note||'',tipo:p.tipo||'mista',ruolo:'',weeks:p.weeks.map(w=>({serie:w.serie.map(s=>clone(s))}))};}
   _fpFoto(f){if(!f||!/^image\//.test(f.type||''))return false;const url=URL.createObjectURL(f);this.setState(st=>{if(!st.fp)return null;if(st.fp.foto)URL.revokeObjectURL(st.fp.foto);return {fp:Object.assign({},st.fp,{foto:url})};});return true;}
@@ -5024,15 +5042,17 @@ class Component extends DCLogic {
   onFpDrop=(e)=>{e.preventDefault();this._fpFoto(Array.from((e.dataTransfer&&e.dataTransfer.files)||[]).find(x=>/^image\//.test(x.type)));};
   onFpFile=(e)=>{this._fpFoto((e.target.files||[])[0]);e.target.value='';};
   onFpTesto=(e)=>{const v=e.target.value;this.setState(st=>({fp:Object.assign({},st.fp,{testo:v})}));};
+  onFpTest=(e)=>{const v=e.target.value.replace(/\D/g,'').slice(0,3);this.setState(st=>({fp:Object.assign({},st.fp,{test:v})}));};
   onFpNome=(e)=>{const i=e.currentTarget.dataset.i,v=e.target.value;this.setState(st=>({fp:Object.assign({},st.fp,{nomi:Object.assign({},st.fp.nomi,{[i]:v})})}));};
-  onFp=(e)=>{const d=e.currentTarget.dataset,a=d.a;const met=(o)=>this.setState(st=>({fp:Object.assign({},st.fp||{testo:'',modo:'sett',nomi:{},fatte:{}},o)}));
+  onFp=(e)=>{const d=e.currentTarget.dataset,a=d.a;const met=(o)=>this.setState(st=>({fp:Object.assign({},st.fp||{testo:'',modo:'',nomi:{},fatte:{}},o)}));
     if(a==='apri'){met({aperta:true});return;}
     if(a==='chiudi'){met({aperta:false});return;}
-    if(a==='svuota'){const fp=this.state.fp;if(fp.foto)URL.revokeObjectURL(fp.foto);this.setState({fp:{aperta:true,testo:'',modo:'sett',nomi:{},fatte:{}}});return;}
+    if(a==='svuota'){const fp=this.state.fp;if(fp.foto)URL.revokeObjectURL(fp.foto);this.setState({fp:{aperta:true,testo:'',modo:'',nomi:{},fatte:{}}});return;}
     if(a==='modo'){met({modo:d.v});return;}
-    if(a==='esempio'){met({testo:'Nome: Esempio 5/3/1\nW1: 1x5 65% + 1x5 75% + 1x5+ 85% rec 3min\nW2: 1x3 70% + 1x3 80% + 1x3+ 90% rec 3min\nW3: 1x5 75% + 1x3 85% + 1x1+ 95% rec 3min\nW4: 3x5 40/50/60% rec 2min',nomi:{},fatte:{}});return;}
+    if(a==='nw'){met({nW:Math.min(52,Math.max(1,this._fpLeggi(this.state.fp).nW+(+d.v)))});return;}
+    if(a==='esempio'){met({testo:'Nome: Esempio 5/3/1\nW1: 1x5 65% + 1x5 75% + 1x5+ 85% rec 3min\nW2: 1x3 70% + 1x3 80% + 1x3+ 90% rec 3min\nW3: 1x5 75% + 1x3 85% + 1x1+ 95% rec 3min\nW4: 3x5 40/50/60% rec 2min',nomi:{},fatte:{},test:'',modo:''});return;}
     if(a==='istruzioni'){const no=()=>met({istr:true});try{navigator.clipboard.writeText(FP_PROMPT).then(()=>this._toast('✓ Istruzioni copiate: ora incollale in Claude con la foto'),no);}catch(x){no();}return;}
-    const fp=this.state.fp;if(!fp)return;const L=fpLeggi(fp.testo,fp.modo).prog;
+    const fp=this.state.fp;if(!fp)return;const L=this._fpLeggi(fp).prog;
     if(a==='editor'){const p=L[+d.i];if(!p)return;this._pdCtx=null;this._pdFp=this._fpFirma(p);this._pdBase='da foto';this.setState({progEditor:true,pd:this._fpPd(p,+d.i)});return;}
     if(a==='salva'){const nuove=[],firme=[];L.forEach((p,i)=>{const f=this._fpFirma(p);if((fp.fatte||{})[f])return;const pd=this._fpPd(p,i);firme.push(f);
         nuove.push({id:uid(),nome:pd.nome||'Progressione '+new Date().toLocaleDateString('it-IT'),desc:pd.desc,note:pd.note,tipo:pd.tipo,ruolo:'',nW:pd.weeks.length,settimane:pd.weeks});});
@@ -5040,18 +5060,18 @@ class Component extends DCLogic {
       this.setState(st=>({cartella:st.cartella.concat(nuove),progFilter:'',fp:this._fpDopo(st.fp,firme)}),()=>{try{this.persist();}catch(x){}});
       this._toast(nuove.length===1?'✓ Progressione salvata':'✓ '+nuove.length+' progressioni salvate',()=>this.setState(st=>({cartella:st.cartella.filter(p=>nid.indexOf(p.id)<0)})));}
   };
-  _fpModal(){const fp=this.state.fp;if(!fp||!fp.aperta)return null;const R=React.createElement;const {prog,ambiguo}=fpLeggi(fp.testo,fp.modo);
+  _fpModal(){const fp=this.state.fp;if(!fp||!fp.aperta)return null;const R=React.createElement;const {prog,ambiguo,modo,enne,ennePct,n,nW,unica}=this._fpLeggi(fp);
     const nAvv=prog.reduce((a,p)=>a+p.avvisi.length+p.weeks.reduce((b,w)=>b+w.warn.length,0),0),daFare=prog.filter(p=>!(fp.fatte||{})[this._fpFirma(p)]).length;
     const passo=(n,t)=>R('div',{style:{display:'flex',gap:8,alignItems:'center',fontSize:13,fontWeight:800,color:'#1c2127',margin:'0 0 7px'}},R('span',{style:{width:21,height:21,flex:'none',borderRadius:11,background:'#1e3a5f',color:'#fff',fontSize:12,display:'flex',alignItems:'center',justifyContent:'center'}},n),t);
     const bt=(x)=>Object.assign({background:'#fff',border:'1px solid #d9dde3',color:'#1e3a5f',borderRadius:9,padding:'9px 12px',fontWeight:700,fontSize:12.5,cursor:'pointer',textDecoration:'none'},x);
-    const sett=(w,i)=>R('div',{key:i,'data-fpw':i+1,style:{flex:'1 1 128px',maxWidth:210,minWidth:128,background:w.warn.length?'#fff7ea':'#f4f5f7',border:'1px solid '+(w.warn.length?'#e8b45a':'#e6e9ee'),borderRadius:8,padding:'7px 9px'}},
-      R('div',{style:{fontFamily:"'Barlow Condensed'",fontWeight:800,fontSize:14,color:'#1e3a5f'}},'W'+(i+1)),
+    const sett=(w,i,eti)=>R('div',{key:i,'data-fpw':i+1,style:{flex:'1 1 128px',maxWidth:eti?340:210,minWidth:128,background:w.warn.length?'#fff7ea':'#f4f5f7',border:'1px solid '+(w.warn.length?'#e8b45a':'#e6e9ee'),borderRadius:8,padding:'7px 9px'}},
+      R('div',{style:{fontFamily:"'Barlow Condensed'",fontWeight:800,fontSize:14,color:'#1e3a5f'}},eti||'W'+(i+1)),
       fpRiassunto(w.serie).map((g,k)=>R('div',{key:k,style:{marginTop:k?5:1}},R('div',{style:{fontSize:13.5,fontWeight:800,color:'#1c2127'}},g.txt+(g.car?' · '+g.car:'')),R('div',{style:{fontSize:10.5,color:'#6a7280'}},g.x))),
       w.warn.map((x,k)=>R('div',{key:'a'+k,style:{fontSize:11,lineHeight:1.35,color:'#9a5b00',fontWeight:700,marginTop:5}},'⚠ '+x)));
     const carta=(p,i)=>{const ok=(fp.fatte||{})[this._fpFirma(p)];return R('div',{key:i,'data-fpp':i,style:{border:'1px solid #e0e3e8',borderRadius:10,padding:11,marginBottom:10,opacity:ok?.55:1}},
       R('div',{style:{display:'flex',gap:8,alignItems:'center',marginBottom:8}},R('input',{value:(fp.nomi||{})[i]!=null?fp.nomi[i]:p.nome,onChange:this.onFpNome,'data-i':i,placeholder:'Dai un nome alla progressione','aria-label':'Nome della progressione',style:{flex:1,minWidth:0,border:'1px solid #d9dde3',borderRadius:8,padding:'8px 10px',fontSize:13.5,fontWeight:700}}),
         ok?R('b',{style:{color:'#1e7a48',fontSize:12.5}},'✓ Salvata'):R('button',{onClick:this.onFp,'data-a':'editor','data-i':i,style:bt({flex:'none'})},'✎ Apri nell’editor')),
-      R('div',{style:{display:'flex',flexWrap:'wrap',gap:6}},p.weeks.map(sett)),
+      R('div',{style:{display:'flex',flexWrap:'wrap',gap:6}},p.unica?sett(p.weeks[0],0,p.weeks.length>1?'W1 – W'+p.weeks.length+' uguali':''):p.weeks.map((w,k)=>sett(w,k))),
       p.avvisi.map((x,k)=>R('div',{key:'v'+k,style:{fontSize:12,color:'#9a5b00',fontWeight:700,marginTop:7}},'⚠ '+x)),
       p.note?R('div',{style:{fontSize:12,color:'#3a414c',marginTop:8,whiteSpace:'pre-wrap',lineHeight:1.45}},R('b',null,'Note: '),p.note):null,
       p.info.map((x,k)=>R('div',{key:'i'+k,style:{fontSize:11.5,color:'#6a7280',marginTop:5}},x+'.')));};
@@ -5071,7 +5091,9 @@ class Component extends DCLogic {
             fp.foto?R('img',{src:fp.foto,alt:'Foto della stringa','data-fpi':'1',style:{display:'block',width:'100%',maxHeight:420,objectFit:'contain',background:'#f4f5f7',borderRadius:9,border:'1px solid #e0e3e8'}}):
               R('label',{style:{display:'block',border:'1px dashed #c7ccd3',borderRadius:9,padding:'11px 12px',fontSize:12,lineHeight:1.45,color:'#6a7280',cursor:'pointer'}},'Vuoi la foto accanto per controllare? Trascinala qui, incollala con Ctrl+V o tocca per sceglierla. Serve solo a te: non viene salvata.',R('input',{type:'file',accept:'image/*',onChange:this.onFpFile,style:{display:'none'}}))),
           R('div',{style:{flex:'1.5 1 440px',minWidth:0}},passo(3,'Controlla e salva'),
-            ambiguo?R('div',{style:{background:'#eef4fa',borderRadius:9,padding:'9px 11px',marginBottom:10,fontSize:12.5,color:'#1c2127'}},'Hai scritto tutto su una riga. Ogni gruppo è:',R('div',{style:{display:'flex',gap:7,marginTop:7}},[['sett','una settimana diversa'],['serie','la stessa settimana']].map(([v,t])=>{const on=(fp.modo==='serie')===(v==='serie');return R('button',{key:v,onClick:this.onFp,'data-a':'modo','data-v':v,style:bt({padding:'7px 11px',background:on?'#1e3a5f':'#fff',color:on?'#fff':'#1e3a5f'})},t);}))):null,
+            ambiguo?R('div',{style:{background:'#eef4fa',borderRadius:9,padding:'9px 11px',marginBottom:10,fontSize:12.5,color:'#1c2127'}},'Hai scritto tutto su una riga. Ogni gruppo è:',R('div',{style:{display:'flex',gap:7,marginTop:7}},[['sett','una settimana diversa'],['serie','la stessa settimana']].map(([v,t])=>{const on=modo===v;return R('button',{key:v,onClick:this.onFp,'data-a':'modo','data-v':v,style:bt({padding:'7px 11px',background:on?'#1e3a5f':'#fff',color:on?'#fff':'#1e3a5f'})},t);}))):null,
+            unica?R('div',{style:{background:'#eef4fa',borderRadius:9,padding:'9px 11px',marginBottom:10,fontSize:12.5,color:'#1c2127',display:'flex',alignItems:'center',gap:8,flexWrap:'wrap'}},R('span',{style:{flex:'1 1 200px'}},'Qui non ci sono settimane diverse: ripeto le stesse serie per'),R('span',{style:{display:'flex',alignItems:'center',gap:8}},R('button',{onClick:this.onFp,'data-a':'nw','data-v':'-1','aria-label':'Una settimana in meno',style:bt({padding:'5px 11px'})},'−'),R('b',{'data-fpnw':'1'},nW+(nW===1?' settimana':' settimane')),R('button',{onClick:this.onFp,'data-a':'nw','data-v':'1','aria-label':'Una settimana in più',style:bt({padding:'5px 11px'})},'+'))):null,
+            enne?R('div',{style:{background:'#eef4fa',borderRadius:9,padding:'9px 11px',marginBottom:10,fontSize:12.5,lineHeight:1.5,color:'#1c2127'}},R('label',{style:{display:'flex',alignItems:'center',gap:8,flexWrap:'wrap'}},ennePct?'N = '+ennePct+'% del test. Ripetizioni fatte nel test:':'Quanto vale N?',R('input',{value:fp.test||'',onChange:this.onFpTest,'data-fpn':'1',inputMode:'numeric',placeholder:'—',style:{width:58,border:'1px solid #b9c1cb',borderRadius:7,padding:'6px 8px',fontSize:13.5,fontWeight:700,textAlign:'center'}}),n&&ennePct?R('b',null,'→ N = '+n):null),n?null:R('div',{style:{color:'#6a7280'}},'Se lo lasci vuoto resta scritto N, così la riusi con ogni cliente.')):null,
             prog.length?null:R('div',{style:{border:'1px dashed #c7ccd3',borderRadius:10,padding:'30px 16px',textAlign:'center',color:'#6a7280',fontSize:13}},(fp.testo||'').trim()?'Non trovo serie e ripetizioni in questo testo. Prova con una riga per settimana, per esempio «W1: 4x8 70%».':'Qui vedi la progressione mentre incolli o scrivi.'),
             prog.map(carta),
             prog.length?R('div',null,nAvv?R('div',{style:{fontSize:12.5,fontWeight:700,color:'#9a5b00',marginBottom:8}},nAvv===1?'C’è 1 punto da controllare.':'Ci sono '+nAvv+' punti da controllare.'):null,
