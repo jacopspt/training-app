@@ -94,10 +94,14 @@ await a.locator("button[data-ck='0'][data-slot='back']").first().click(); await 
 // --- progressione da foto o testo sul telefono, mentre il computer ne aggiunge un'altra
 await T.grantPermissions(["clipboard-read", "clipboard-write"], { origin: srv.url }); await premi(p, "indietro"); await premi(p, "prog-lista"); const nP = (await inDb(p)).cartella.length;
 await premi(p, "apri"); const fp = p.locator("[data-fp]"); ok("telefono: si apre la finestra da foto o testo", await fp.isVisible()); await shot(p, "9-foto-vuota");
+ok("sul telefono niente esempio e niente anteprima finché non c'è un testo", !(await fp.locator("[data-a='esempio']").count()) && !(await fp.locator("[data-a='salva']").count()));
 await premi(p, "istruzioni"); ok("telefono: istruzioni copiate", /stringa di programmazione/.test(await p.evaluate(() => navigator.clipboard.readText())));
 await premi(p, "incolla"); ok("incollare le istruzioni per sbaglio non le mette nel riquadro", (await fp.locator("[data-fpt]").inputValue()) === "");
 await p.reload(); await p.waitForSelector("[data-fp]"); ok("se il telefono chiude l'app mentre sei in Claude, la finestra si ritrova", true);
-await p.evaluate(() => navigator.clipboard.writeText("Nome: A1 Push up\nNote: N = 50% delle rep del test\n4xN + 1xMAX rec 2min\nNome: A2 Push up inclinati\n3/4x5/6 rec 1'30\"")); await premi(p, "incolla");
+await p.evaluate(() => { navigator.canShare = () => true; navigator.share = async (x) => { window.mandato = { f: x.files[0].type, t: x.text.length }; }; });
+await fp.locator("input[type=file]").setInputFiles("/home/user/training-app/app-src/assets/jacopspt-icon.png"); await p.waitForTimeout(300); await shot(p, "9b-foto-scelta"); await premi(p, "manda");
+ok("foto e istruzioni partono insieme verso Claude", await p.evaluate(() => window.mandato && window.mandato.f === "image/png" && window.mandato.t > 500));
+await fp.locator("[data-fpt]").fill("Nome: Esempio 5/3/1\nW1: 1x5 65%"); await p.evaluate(() => navigator.clipboard.writeText("Nome: A1 Push up\nNote: N = 50% delle rep del test\n4xN + 1xMAX rec 2min\nNome: A2 Push up inclinati\n3/4x5/6 rec 1'30\"")); await premi(p, "incolla"); ok("incollare sostituisce quello che c'era", !/Esempio/.test(await fp.locator("[data-fpt]").inputValue()));
 await fp.locator("[data-fpn]").fill("13"); ok("telefono: anteprima, niente editor", (await fp.locator("[data-fpp]").count()) === 2 && !(await fp.locator("[data-a='editor']").count()) && /N = 6/.test(await fp.innerText()));
 ok("niente esce di lato dallo schermo", await fp.evaluate((e) => e.scrollWidth <= e.clientWidth && document.documentElement.scrollWidth <= innerWidth)); await fp.locator("[data-fpp]").first().scrollIntoViewIfNeeded(); await shot(p, "10-foto-anteprima");
 await p.reload(); await p.waitForSelector("[data-fpp]"); ok("anche il testo incollato si ritrova", (await fp.locator("[data-fpn]").inputValue()) === "13");

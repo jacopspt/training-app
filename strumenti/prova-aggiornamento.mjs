@@ -30,7 +30,7 @@ await p.close();
 fs.copyFileSync(NEW, F);
 p = await apri();
 const body0 = await p.innerText("body");
-ok("etichetta 27 dic b", body0.includes("versione 27 dic 2026 (b)"));
+ok("etichetta 27 dic c", body0.includes("versione 27 dic 2026 (c)"));
 await p.click("button:has-text('Clienti')").catch(()=>{}); await p.waitForTimeout(1500);
 const b1 = await p.innerText("body");
 ok("16 dic vede Rossi e Bianchi", b1.includes("Rossi") && b1.includes("Bianchi"));

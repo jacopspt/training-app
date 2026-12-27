@@ -39,6 +39,10 @@ const casi = [
   ["foto che parte da W5", "W5: 3x5\nW6: 3x3", "3x5 | 3x3"],
   ["esercizi senza settimane, N, serie e tempi a intervallo", "Nome: A1 Push up\nNote: N = 50% delle rep del test\n4xN + 1xMAX tecnico rec 2min\nNome: A2 Push up inclinati\n3/4x5/6 rec 1'30\"\nNome: B4 ROM ridotto\n1xMAX in 20/25sec rec 3min + 4/6xMAX in 12/15sec rec 1'30\"", "A1 Push up 4xN rec 2min + 1xmax rec 2min || A2 Push up inclinati 3x5-6 ⚠1 || B4 ROM ridotto 1x20-25sec rec 3min + 4x12-15sec ⚠1"],
   ["tabella di un libro con giorni ed esercizi", "| All | N. | Esercizio | Schema | Rec |\n|---|---|---|---|---|\n| A | 1 | Push up | 4 × N ; 1 × Max tecnico | 2' |\n| B | 3 | Push up con 2\" iso | 6 × 2 | 1' |\n| | 4 | ROM ridotto | 1 × Max in 20/25\" 3' rec; 4 × Max in 12/15\" | 1,30\" |", "A1 Push up 4xN rec 2min + 1xmax rec 2min || B3 Push up con 2\" iso 6x2 rec 60s || B4 ROM ridotto 1x20-25sec rec 3min + 4x12-15sec"],
+  ["copiata dal telefono senza gli a capo", "Nome: A1 Push up Note: N = 50% del test, se fai 3/4 rep in più aggiungine una 4xN + 1xMAX rec 2min Nome: B3 Con iso Serie: 6x2 rec 1min Nome: Squat W1: 4x8 70% rec 2min W2: 4x6 75% rec 2min", "A1 Push up 4xN rec 2min + 1xmax rec 2min || B3 Con iso 6x2 rec 60s || Squat 4x8 70% rec 2min | 4x6 75% rec 2min"],
+  ["note su più righe: restano note", "Nome: A1 Push up\nNote: N = 50% delle rep del test.\nProgressione sul massimale finale: se fai almeno 3/4 rep in più aggiungi una rep.\nSe ne fai 6/7 aggiungine due.\nSerie: 4xN + 1xMAX rec 2min", "A1 Push up 4xN rec 2min + 1xmax rec 2min"],
+  ["note a elenco dopo le serie", "Nome: Squat\nW1: 4x8 70%\nW2: 4x6 75%\nNote:\n- N = 50% del test\n- Se fai 3/4 rep in più aggiungi 1 rep\n\nNome: Panca\nW1: 3x5 80%", "Squat 4x8 70% | 4x6 75% || Panca 3x5 80%"],
+  ["titolo dopo una nota: è un altro esercizio", "Panca\nNote: gomiti stretti\nW1: 4x8 60kg\n\nTrazioni alla sbarra\nW1: 3x5", "Panca 4x8 60kg || Trazioni alla sbarra 3x5"],
   ["testo qualsiasi: niente", "Ciao, ecco la trascrizione", ""],
 ];
 casi.forEach(([n, t, atteso]) => { const v = leggi(t); esito(n, v === atteso, v); });

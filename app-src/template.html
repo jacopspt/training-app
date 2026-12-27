@@ -440,7 +440,7 @@ html.jpt-dark img,html.jpt-dark video,html.jpt-dark iframe,html.jpt-dark canvas{
       <div>
         <div style="font-family:'Barlow Condensed';font-weight:800;font-size:23px;letter-spacing:.01em;line-height:.95"><span style="color:#1e3a5f">JACOPS</span><span style="color:#d4a017">PT</span></div>
         <div style="font-size:9.5px;font-weight:800;letter-spacing:.2em;color:#6a8a7a;margin-top:2px">OVER 40 FITNESS</div>
-        <div title="Versione dell'app: se non vedi questa data stai usando una copia vecchia" style="font-size:9px;font-weight:700;color:#9aa0a8;margin-top:2px">versione 27 dic 2026 (b)</div>
+        <div title="Versione dell'app: se non vedi questa data stai usando una copia vecchia" style="font-size:9px;font-weight:700;color:#9aa0a8;margin-top:2px">versione 27 dic 2026 (c)</div>
       </div>
     </div>
     <div style="flex:1"></div>
@@ -3661,7 +3661,7 @@ const FP_PROMPT=`Nella foto c'è una stringa di programmazione (serie, ripetizio
 Regole:
 - Trascrivi solo quello che si vede. Non aggiungere, non completare e non correggere niente.
 - Se un numero non si legge, scrivi ? al suo posto.
-- Una riga per settimana, che inizia con W1:, W2:, W3: e così via, senza saltarne. Se la foto NON divide per settimane (per esempio una tabella di esercizi), non scrivere W1: metti solo una riga con le serie sotto a Nome e Note.
+- Una riga per settimana, che inizia con W1:, W2:, W3: e così via, senza saltarne. Se la foto NON divide per settimane (per esempio una tabella di esercizi), non scrivere W1: metti una sola riga che inizia con Serie: e contiene le serie. Esempio: Serie: 4x8 + 1xMAX rec 2min
 - Ogni gruppo di serie si scrive: serie x ripetizioni, poi carico, RPE, recupero, TUT, solo se ci sono. Esempio: 4x8 70% RPE 7 rec 2min TUT 3-1-1-0
 - Carico: 70% oppure 80kg oppure 8RM. Se è un RIR o buffer scrivi RIR 2.
 - Più gruppi nella stessa settimana si separano con " + ". Esempio: 1x5 75% + 1x3 85% + 1x1+ 95%
@@ -3670,7 +3670,8 @@ Regole:
 - Le regole scritte nel testo su come aumentare vanno nelle Note dell'esercizio a cui si riferiscono.
 - EMOM di 10 minuti da 3 ripetizioni: EMOM 10min x3. Test: test 1RM.
 - Se ci sono più esercizi o più giorni diversi, fai un blocco per ognuno, ciascuno con la sua riga Nome:. Se c'è il giorno mettilo davanti: Nome: A1 Push up. I nomi lunghi accorciali e metti il resto nelle Note.
-- Rispondi solo con il testo in questo formato, senza commenti:
+- Ogni voce (Nome:, Note:, W1:, Serie:) sta su una riga sola e va a capo prima della successiva. Le Note vanno tutte su una riga.
+- Rispondi solo con il testo in questo formato, dentro un unico blocco di codice, senza commenti prima o dopo:
 
 Nome: (nome scritto nella foto, o una descrizione breve)
 Note: (indicazioni scritte nella foto, se ci sono)
@@ -3782,13 +3783,29 @@ function fpTabelle(righe){const out=[];const celle=(r)=>r.replace(/^\s*\|/,'').r
         if(!et||w)ult=w||ult||1;out.push((w||!et?'W'+ult+': ':et+': ')+comp(o)+nt);});}
     else T.forEach(r=>{const w=wk(r[0]);out.push(w?'W'+w+': '+r.slice(1).join(' '):r.filter(Boolean).join(' ; '));});}
   return out;}
+// copiando dal telefono gli a capo possono sparire: si rimettono davanti a Nome:, Note:, Serie: e W1:
+const FP_INIZIO=/^(?:\d{1,2}[.)]\s+)?(?:(?:\d+(?:\s*[\/-]\s*\d+)?|\?)\s*x\s*(?:\d|max|amrap|n\b|\?)|\d+\s*(?:serie|sets?)\b|emom\b|amrap\b|max\b|test\b)/i;
+function fpACapo(t){
+  t=t.replace(/(?<=\S)[ \t]*(?=(?:Nome|Note|Serie)\s*:)/g,'\n').replace(/(?<=:[^\n|\t]*[^\n|\t\-\/&, ])[ \t]*(?=W\d{1,2}\s*:)/g,'\n');
+  // note scritte su più righe: restano note, non diventano serie o un'altra progressione
+  const o=[];let nota=false,pieno=false;t.split('\n').forEach(r=>{const x=r.trim(),puro=x.replace(/^(?:[•●▪]|[-*]\s)\s*/,'');
+    if(!x){o.push(r);return;}
+    if(/^#|^(?:nome|titolo|progressione|esercizio|name)\s*:/i.test(puro)){nota=pieno=false;o.push(r);return;}
+    if(/^(?:note?|n\.b\.|nb)\s*:/i.test(puro)){nota=true;o.push(r);return;}
+    if(/[|\t]/.test(x)||FP_WK.test(puro)||FP_INIZIO.test(puro)||/^(?:serie|schema)\s*:/i.test(puro)||/^[^:\d]{1,40}:\s*(?:\d+\s*x|emom)/i.test(puro)){nota=false;pieno=true;o.push(r);return;}
+    if(nota&&(!pieno||puro!==x||/^[a-zàèéìòù]/.test(puro))){let k=o.length-1;while(k>0&&!o[k].trim())k--;o[k]+=' '+puro;return;}
+    nota=false;o.push(r);});
+  // «Note: … 4xN + 1xMAX rec 2min» tutto attaccato, senza altre serie in quel blocco: le serie sono in fondo
+  return o.join('\n').split(/\n(?=\s*Nome\s*:)/).map(b=>{const L=b.split('\n').filter(x=>x.trim());if(!L.length||!/^\s*Nome\s*:/.test(L[0])||L.slice(1).some(x=>!/^\s*Note\s*:/.test(x)))return b;
+    const k=L.length-1,m=L[k].match(/^(.*?\S)\s+((?:\d+(?:\/\d+)?|\?)\s*x\s*(?:\d|max|amrap|n\b|\?).*)$/i);if(m){L[k]=m[1];L.push(m[2]);}return L.join('\n');}).join('\n');}
 function fpLeggi(testo,modo){
-  const righe=fpTabelle(fpPulisci(testo).split('\n')).map(r=>r.replace(/^\s*(?:[•●▪]|[-*]\s)\s*/,'').trim()).filter(Boolean);
+  const righe=fpTabelle(fpACapo(fpPulisci(testo)).split('\n')).map(r=>r.replace(/^\s*(?:[•●▪]|[-*]\s)\s*/,'').trim()).filter(Boolean);
   const P=[];let cur=null,wk=0,attesa='';
   const nuovo=(nome)=>{cur={nome:nome||'',desc:'',note:[],tipo:'mista',w:{},libere:[]};P.push(cur);wk=0;return cur;};
   const pieno=(p)=>p&&(Object.keys(p.w).length||p.libere.length);const versa=()=>{if(attesa&&cur){cur.note.push(attesa);}attesa='';};
   const metti=(n,t,nota)=>{const x=cur.w[n]=cur.w[n]||{righe:[],nota:[]};if(t)x.righe.push(t);if(nota)x.nota.push(nota);};
   righe.forEach(r=>{let m;
+    r=r.replace(/^(?:serie|schema)\s*:\s*(?=\S)/i,'');
     if((m=r.match(/^#+\s*(.+)$/))||(m=r.match(/^(?:nome|titolo|progressione|esercizio|name)\s*:\s*(.*)$/i))){const n=m[1].replace(/^\(|\)$/g,'').trim();versa();if(!cur||pieno(cur)||cur.nome)nuovo(n);else cur.nome=n;return;}
     if((m=r.match(/^(?:note?|n\.b\.|nb)\s*:\s*(.*)$/i))){if(!cur)nuovo();if(m[1]&&!/^(-|nessuna\.?|\(.*se ci sono\))$/i.test(m[1]))cur.note.push(m[1]);return;}
     if((m=r.match(/^(?:descrizione|desc)\s*:\s*(.*)$/i))){if(!cur)nuovo();cur.desc=m[1];return;}
@@ -4120,7 +4137,7 @@ const syTipo=(disp)=>/Android|iPhone|iPad/.test(disp||'')?'telefono':'computer';
 const JPT_TOCCO=/[?&]palestra/.test(location.search)||(/^https?:$/.test(location.protocol)&&window.matchMedia&&matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<=820);
 function jptVista(){if(!JPT_TOCCO)return 'pc';let v='';try{v=localStorage.getItem('jpt_vista')||'';}catch(e){}return v==='pc'?'pc':'tel';}
 const SY_QR='M0 0.5h7m2 0h1m1 0h1m1 0h1m2 0h1m1 0h3m2 0h1m2 0h7m-33 1h1m5 0h1m2 0h3m1 0h4m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m1 0h6m1 0h2m3 0h4m2 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h2m2 0h1m1 0h6m2 0h2m2 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h2m2 0h1m2 0h1m3 0h2m1 0h3m1 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h2m2 0h1m2 0h2m4 0h1m4 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h2m1 0h2m1 0h2m2 0h2m1 0h3m-24 1h1m1 0h5m6 0h3m1 0h1m4 0h3m1 0h5m-31 1h3m5 0h1m3 0h1m3 0h4m1 0h1m1 0h1m2 0h2m1 0h4m-33 1h1m1 0h6m4 0h1m2 0h1m5 0h1m3 0h2m1 0h1m1 0h2m-32 1h3m1 0h1m2 0h1m1 0h1m4 0h2m5 0h1m2 0h1m3 0h3m1 0h1m-33 1h1m2 0h1m1 0h2m1 0h1m2 0h2m2 0h1m1 0h2m1 0h1m1 0h3m2 0h3m1 0h2m-32 1h1m2 0h1m2 0h5m1 0h4m2 0h2m2 0h2m1 0h1m2 0h4m-33 1h2m1 0h4m1 0h1m4 0h1m8 0h1m1 0h3m4 0h1m-32 1h2m1 0h2m3 0h2m4 0h1m1 0h1m3 0h2m2 0h3m2 0h2m-31 1h3m2 0h6m3 0h1m1 0h2m2 0h1m1 0h1m1 0h2m1 0h2m3 0h1m-33 1h6m3 0h2m1 0h2m2 0h1m1 0h4m1 0h1m1 0h3m1 0h2m1 0h1m-33 1h1m1 0h2m2 0h1m1 0h1m2 0h1m2 0h3m1 0h1m2 0h1m3 0h4m1 0h1m-31 1h1m1 0h1m1 0h1m4 0h3m2 0h3m4 0h2m1 0h1m1 0h5m-31 1h9m2 0h1m4 0h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h3m2 0h1m-33 1h1m1 0h1m5 0h2m2 0h2m1 0h1m1 0h5m1 0h1m2 0h1m2 0h2m1 0h1m-33 1h1m1 0h8m1 0h1m2 0h3m3 0h1m1 0h1m1 0h2m2 0h4m-32 1h1m3 0h2m1 0h2m1 0h2m1 0h3m2 0h2m1 0h2m1 0h1m2 0h1m1 0h4m-33 1h1m1 0h1m1 0h3m2 0h1m1 0h1m1 0h3m1 0h1m2 0h1m3 0h6m1 0h1m-24 1h3m8 0h2m3 0h1m3 0h1m1 0h1m1 0h1m-33 1h7m3 0h1m1 0h1m2 0h2m1 0h1m1 0h5m1 0h1m1 0h1m1 0h2m-32 1h1m5 0h1m1 0h2m1 0h5m2 0h1m2 0h1m1 0h2m3 0h5m-33 1h1m1 0h3m1 0h1m1 0h2m3 0h1m1 0h1m2 0h1m1 0h1m1 0h1m1 0h6m-30 1h1m1 0h3m1 0h1m1 0h1m2 0h1m1 0h1m1 0h2m1 0h3m4 0h1m2 0h1m1 0h3m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h2m2 0h1m5 0h3m1 0h4m-28 1h1m5 0h1m5 0h1m3 0h1m1 0h1m1 0h4m4 0h3m-31 1h7m1 0h1m1 0h1m2 0h1m3 0h1m4 0h4m1 0h1m3 0h1';
-const JPT_VERSIONE='versione 27 dic 2026 (b)';
+const JPT_VERSIONE='versione 27 dic 2026 (c)';
 
 // ---- report prima e dopo ----------------------------------------------------
 // rpDati raccoglie i valori di inizio e fine programma, rpHTML li impagina in A4.
@@ -5031,6 +5048,7 @@ class Component extends DCLogic {
   _fpTieni(){const fp=this.state.fp;if(this.state.vista!=='tel'||fp===this._fpVisto)return;this._fpVisto=fp;
     try{if(fp&&(fp.aperta||(fp.testo||'').trim()))localStorage.setItem('jpt_fp',JSON.stringify({t:Date.now(),fp:Object.assign({},fp,{foto:''})}));else localStorage.removeItem('jpt_fp');}catch(e){}}
   _fpRitrova(){if(this.state.vista!=='tel'||this.state.fp)return;try{const x=JSON.parse(localStorage.getItem('jpt_fp')||'null');if(!x||!x.fp||Date.now()-x.t>72e5){localStorage.removeItem('jpt_fp');return;}
+      if(/^Nome: Esempio 5\/3\/1/.test(x.fp.testo||''))x.fp.testo='';
       this.setState(st=>({fp:x.fp,gy:Object.assign({},st.gy,x.fp.aperta?{v:'prog'}:{})}));}catch(e){}}
   _fpFirma(p){return JSON.stringify([p.nome,p.note,p.weeks.map(w=>w.serie.map(s=>Object.assign({},s,{id:''})))]);}
   // segna come salvate; quando lo sono tutte la finestra si chiude e si svuota
@@ -5043,7 +5061,7 @@ class Component extends DCLogic {
     if(this._fpLeggi(fp).prog.every(p=>fatte[this._fpFirma(p)])){if(fp.foto)setTimeout(()=>{try{URL.revokeObjectURL(fp.foto);}catch(e){}},0);return null;}
     return Object.assign({},fp,{fatte});}
   _fpPd(p,i){const n=((this.state.fp.nomi||{})[i]||p.nome||'').trim();return {nome:n,desc:p.desc||'',note:p.note||'',tipo:p.tipo||'mista',ruolo:'',weeks:p.weeks.map(w=>({serie:w.serie.map(s=>clone(s))}))};}
-  _fpFoto(f){if(!f||!/^image\//.test(f.type||''))return false;const url=URL.createObjectURL(f);this.setState(st=>{if(!st.fp)return null;if(st.fp.foto)URL.revokeObjectURL(st.fp.foto);return {fp:Object.assign({},st.fp,{foto:url})};});return true;}
+  _fpFoto(f){if(!f||!/^image\//.test(f.type||''))return false;const url=URL.createObjectURL(f);this._fpFile=f;this.setState(st=>{if(!st.fp)return null;if(st.fp.foto)URL.revokeObjectURL(st.fp.foto);return {fp:Object.assign({},st.fp,{foto:url})};});return true;}
   onFpPaste=(e)=>{const f=Array.from((e.clipboardData&&e.clipboardData.files)||[]).find(x=>/^image\//.test(x.type));if(f&&this._fpFoto(f))e.preventDefault();};
   onFpDrop=(e)=>{e.preventDefault();this._fpFoto(Array.from((e.dataTransfer&&e.dataTransfer.files)||[]).find(x=>/^image\//.test(x.type)));};
   onFpFile=(e)=>{this._fpFoto((e.target.files||[])[0]);e.target.value='';};
@@ -5058,6 +5076,9 @@ class Component extends DCLogic {
     if(a==='nw'){met({nW:Math.min(52,Math.max(1,this._fpLeggi(this.state.fp).nW+(+d.v)))});return;}
     if(a==='esempio'){met({testo:'Nome: Esempio 5/3/1\nW1: 1x5 65% + 1x5 75% + 1x5+ 85% rec 3min\nW2: 1x3 70% + 1x3 80% + 1x3+ 90% rec 3min\nW3: 1x5 75% + 1x3 85% + 1x1+ 95% rec 3min\nW4: 3x5 40/50/60% rec 2min',nomi:{},fatte:{},test:'',modo:''});return;}
     if(a==='istruzioni'){const no=()=>met({istr:true});try{navigator.clipboard.writeText(FP_PROMPT).then(()=>this._toast('✓ Istruzioni copiate: ora incollale in Claude con la foto'),no);}catch(x){no();}return;}
+    // foto e istruzioni insieme all'app di Claude; le istruzioni vanno anche negli appunti, se Claude prende solo la foto
+    if(a==='manda'){const f=this._fpFile;if(!f)return;const x={files:[f],text:FP_PROMPT};try{navigator.clipboard.writeText(FP_PROMPT).catch(()=>{});}catch(e){}
+      try{navigator.share(x).then(()=>met({mandata:true}),e=>{if(!e||e.name!=='AbortError')met({noShare:true});});}catch(e){met({noShare:true});}return;}
     if(a==='incolla'){const no=()=>this._toast('Tieni premuto nel riquadro e scegli Incolla');try{navigator.clipboard.readText().then(t=>{if(!(t||'').trim()||t===FP_PROMPT){this._toast('Prima copia la risposta di Claude');return;}met({testo:t,nomi:{},fatte:{},modo:''});},no);}catch(x){no();}return;}
     const fp=this.state.fp;if(!fp)return;const L=this._fpLeggi(fp).prog;
     if(a==='editor'){const p=L[+d.i];if(!p)return;this._pdCtx=null;this._pdFp=this._fpFirma(p);this._pdBase='da foto';this.setState({progEditor:true,pd:this._fpPd(p,+d.i)});return;}
@@ -5067,6 +5088,23 @@ class Component extends DCLogic {
       this.setState(st=>({cartella:st.cartella.concat(nuove),progFilter:'',fp:this._fpDopo(st.fp,firme)}),()=>{try{this.persist();}catch(x){}});
       this._toast(nuove.length===1?'✓ Progressione salvata':'✓ '+nuove.length+' progressioni salvate',()=>this.setState(st=>({cartella:st.cartella.filter(p=>nid.indexOf(p.id)<0)})));}
   };
+  // telefono: un passo alla volta, foto → Claude → incolla
+  _fpTelPassi(fp,passo,bt){const R=React.createElement,f=fp.foto&&this._fpFile;let puo=false;try{puo=!!f&&!fp.noShare&&!!navigator.canShare&&navigator.canShare({files:[f]});}catch(e){}
+    const pieno={display:'flex',alignItems:'center',justifyContent:'center',width:'100%',boxSizing:'border-box',minHeight:50,padding:12},blu={background:'#1e3a5f',borderColor:'#1e3a5f',color:'#fff'};
+    const t=(x)=>R('div',{style:{fontSize:14,lineHeight:1.5,color:'#3a414c',margin:'0 0 9px'}},x),haTesto=(fp.testo||'').trim();
+    return R('div',{style:{flex:'1 1 100%',minWidth:0}},
+      passo(1,'Fai la foto della stringa'),
+      f?R('img',{src:fp.foto,alt:'Foto della stringa','data-fpi':'1',style:{display:'block',width:'100%',maxHeight:haTesto?420:170,objectFit:haTesto?'contain':'cover',background:'#f4f5f7',borderRadius:9,border:'1px solid #e0e3e8',marginBottom:8}}):null,
+      R('label',{style:bt(Object.assign({},pieno,{fontSize:15},f||haTesto?{}:blu))},f?'Cambia foto':'📷 Scatta o scegli la foto',R('input',{type:'file',accept:'image/*',onChange:this.onFpFile,style:{display:'none'}})),
+      R('div',{style:{height:20}}),passo(2,'Mandala a Claude'),
+      puo?R('div',null,t('Tocca il pulsante e scegli Claude. Se in Claude c’è solo la foto, tieni premuto dove si scrive e tocca Incolla: le istruzioni sono già copiate. Poi invia.'),R('button',{onClick:this.onFp,'data-a':'manda',style:bt(Object.assign({},pieno,haTesto?{}:blu))},'Manda foto e istruzioni a Claude'),R('div',{style:{fontSize:14,lineHeight:1.5,color:'#3a414c',marginTop:8}},'Claude non è nell’elenco? ',R('a',{href:'https://claude.ai/new',target:'_blank',rel:'noopener noreferrer',style:{color:'#1e3a5f',fontWeight:700}},'Aprilo da qui ↗'),' e allega la foto.')):
+        R('div',null,t('Copia le istruzioni, apri Claude, allega la stessa foto, incolla e invia.'),R('div',{style:{display:'flex',flexWrap:'wrap',gap:8}},R('button',{onClick:this.onFp,'data-a':'istruzioni',style:bt()},'📋 Copia le istruzioni'),R('a',{href:'https://claude.ai/new',target:'_blank',rel:'noopener noreferrer',style:bt()},'Apri Claude ↗')),
+          fp.istr?R('textarea',{readOnly:true,value:FP_PROMPT,rows:5,onFocus:(e)=>e.target.select(),'aria-label':'Istruzioni da copiare',style:{width:'100%',boxSizing:'border-box',marginTop:8}}):null),
+      R('div',{style:{height:20}}),passo(3,'Porta qui la risposta'),
+      t('In Claude copia la risposta, poi torna qui e tocca Incolla.'),
+      navigator.clipboard&&navigator.clipboard.readText?R('button',{onClick:this.onFp,'data-a':'incolla',style:bt(Object.assign({},pieno,haTesto?{}:blu))},haTesto?'📋 Incolla di nuovo (sostituisce il testo)':'📋 Incolla la risposta di Claude'):null,
+      R('textarea',{value:fp.testo,onChange:this.onFpTesto,'data-fpt':'1',spellCheck:false,rows:haTesto?7:3,'aria-label':'Risposta di Claude o stringa scritta a mano',placeholder:'Qui arriva la risposta di Claude. Puoi anche scrivere tu la stringa.',style:{width:'100%',boxSizing:'border-box',border:'1px solid #b9c1cb',borderRadius:9,padding:11,lineHeight:1.5,marginTop:8,resize:'vertical'}}),
+      haTesto||fp.foto?R('button',{onClick:this.onFp,'data-a':'svuota',style:bt({color:'#6a7280',marginTop:8})},'Ricomincia da capo'):null);}
   _fpModal(){const fp=this.state.fp,tel=this.state.vista==='tel';if(!fp||!fp.aperta)return null;const R=React.createElement;const {prog,ambiguo,modo,enne,ennePct,n,nW,unica}=this._fpLeggi(fp);
     const nAvv=prog.reduce((a,p)=>a+p.avvisi.length+p.weeks.reduce((b,w)=>b+w.warn.length,0),0),daFare=prog.filter(p=>!(fp.fatte||{})[this._fpFirma(p)]).length;
     const passo=(n,t)=>R('div',{style:{display:'flex',gap:8,alignItems:'center',fontSize:13,fontWeight:800,color:'#1c2127',margin:'0 0 7px'}},R('span',{style:{width:21,height:21,flex:'none',borderRadius:11,background:'#1e3a5f',color:'#fff',fontSize:12,display:'flex',alignItems:'center',justifyContent:'center'}},n),t);
@@ -5084,20 +5122,21 @@ class Component extends DCLogic {
       p.info.map((x,k)=>R('div',{key:'i'+k,style:{fontSize:11.5,color:'#6a7280',marginTop:5}},x+'.')));};
     return R('div',{style:{position:'fixed',inset:0,zIndex:120,background:'rgba(20,30,45,.5)',display:'flex',alignItems:'center',justifyContent:'center',padding:tel?0:12}},
       R('div',{'data-fp':'1',role:'dialog','aria-label':'Progressione da foto o testo',onPaste:this.onFpPaste,onDragOver:(e)=>e.preventDefault(),onDrop:this.onFpDrop,style:Object.assign({width:'100%',maxWidth:1180,maxHeight:'94vh',overflowY:'auto',background:'#fff',borderRadius:14,padding:18,boxShadow:'0 20px 50px rgba(0,0,0,.3)'},tel?{height:'100%',maxHeight:'100%',borderRadius:0,overscrollBehavior:'contain',padding:'calc(14px + env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom))'}:null)},
-        R('div',{style:{display:'flex',alignItems:'flex-start',gap:10,marginBottom:14}},R('div',{style:{flex:1}},R('div',{style:{fontFamily:"'Barlow Condensed'",fontWeight:800,fontSize:23,color:'#1e3a5f',lineHeight:1.1}},'📷 DA FOTO O TESTO A PROGRESSIONE'),R('div',{style:{fontSize:12.5,color:'#6a7280',marginTop:3}},'Niente viene salvato finché non lo confermi. Quello che l’app non capisce è in arancione.')),
+        R('div',{style:{display:'flex',alignItems:'flex-start',gap:10,marginBottom:14}},R('div',{style:{flex:1}},R('div',{style:{fontFamily:"'Barlow Condensed'",fontWeight:800,fontSize:23,color:'#1e3a5f',lineHeight:1.1}},'📷 DA FOTO O TESTO A PROGRESSIONE'),R('div',{style:{fontSize:12.5,color:'#6a7280',marginTop:3}},tel?'La foto la legge Claude, non l’app. Segui i passi in ordine.':'Niente viene salvato finché non lo confermi. Quello che l’app non capisce è in arancione.')),
           R('button',{onClick:this.onFp,'data-a':'chiudi','aria-label':'Chiudi',title:'Chiudi (il testo resta qui finché l’app è aperta)',style:bt({padding:'6px 11px',color:'#6a7280'})},'✕')),
         R('div',{style:{display:'flex',flexWrap:'wrap',gap:20,alignItems:'flex-start'}},
-          R('div',{style:{flex:tel?'1 1 100%':'1 1 360px',minWidth:0}},
+          tel?this._fpTelPassi(fp,passo,bt):
+          R('div',{style:{flex:'1 1 360px',minWidth:0}},
             passo(1,'Fai leggere la foto a Claude'),
             R('div',{style:{fontSize:12.5,lineHeight:1.5,color:'#3a414c',marginBottom:8}},'Copia le istruzioni, apri Claude, allega la foto e incolla. Poi copia la sua risposta. Se hai già il testo salta al punto 2.'),
             R('div',{style:{display:'flex',flexWrap:'wrap',gap:8,marginBottom:8}},R('button',{onClick:this.onFp,'data-a':'istruzioni',style:bt({background:'#1e3a5f',borderColor:'#1e3a5f',color:'#fff'})},'📋 Copia le istruzioni'),R('a',{href:'https://claude.ai/new',target:'_blank',rel:'noopener noreferrer',style:bt()},'Apri Claude ↗')),
             fp.istr?R('textarea',{readOnly:true,value:FP_PROMPT,rows:5,onFocus:(e)=>e.target.select(),'aria-label':'Istruzioni da copiare',style:{width:'100%',boxSizing:'border-box',border:'1px solid #d9dde3',borderRadius:8,padding:9,fontSize:11.5,marginBottom:8}}):null,
             R('div',{style:{height:8}}),passo(2,'Incolla o scrivi qui la stringa'),
-            R('textarea',{value:fp.testo,onChange:this.onFpTesto,'data-fpt':'1',spellCheck:false,rows:tel?6:9,'aria-label':'Stringa di programmazione',placeholder:'W1: 4x8 70% RPE 7 rec 2min\nW2: 4x8 72,5% RPE 7,5\nW3: 5x6 77,5% RPE 8\nW4: 2x8 60%',style:{width:'100%',boxSizing:'border-box',border:'1px solid #b9c1cb',borderRadius:9,padding:11,fontSize:14,lineHeight:1.55,fontFamily:'ui-monospace,Consolas,Menlo,monospace',resize:'vertical'}}),
-            R('div',{style:{display:'flex',flexWrap:'wrap',gap:8,margin:'7px 0 14px'}},tel&&navigator.clipboard&&navigator.clipboard.readText?R('button',{onClick:this.onFp,'data-a':'incolla',style:bt({background:'#1e3a5f',borderColor:'#1e3a5f',color:'#fff'})},'📋 Incolla la risposta'):null,R('button',{onClick:this.onFp,'data-a':'esempio',style:bt({padding:'6px 10px',fontSize:11.5})},'Mostra un esempio'),fp.testo||fp.foto?R('button',{onClick:this.onFp,'data-a':'svuota',style:bt({padding:'6px 10px',fontSize:11.5,color:'#6a7280'})},'Svuota'):null),
+            R('textarea',{value:fp.testo,onChange:this.onFpTesto,'data-fpt':'1',spellCheck:false,rows:9,'aria-label':'Stringa di programmazione',placeholder:'W1: 4x8 70% RPE 7 rec 2min\nW2: 4x8 72,5% RPE 7,5\nW3: 5x6 77,5% RPE 8\nW4: 2x8 60%',style:{width:'100%',boxSizing:'border-box',border:'1px solid #b9c1cb',borderRadius:9,padding:11,fontSize:14,lineHeight:1.55,fontFamily:'ui-monospace,Consolas,Menlo,monospace',resize:'vertical'}}),
+            R('div',{style:{display:'flex',flexWrap:'wrap',gap:8,margin:'7px 0 14px'}},R('button',{onClick:this.onFp,'data-a':'esempio',style:bt({padding:'6px 10px',fontSize:11.5})},'Mostra un esempio'),fp.testo||fp.foto?R('button',{onClick:this.onFp,'data-a':'svuota',style:bt({padding:'6px 10px',fontSize:11.5,color:'#6a7280'})},'Svuota'):null),
             fp.foto?R('img',{src:fp.foto,alt:'Foto della stringa','data-fpi':'1',style:{display:'block',width:'100%',maxHeight:420,objectFit:'contain',background:'#f4f5f7',borderRadius:9,border:'1px solid #e0e3e8'}}):
-              R('label',{style:{display:'block',border:'1px dashed #c7ccd3',borderRadius:9,padding:'11px 12px',fontSize:12,lineHeight:1.45,color:'#6a7280',cursor:'pointer'}},tel?'Vuoi rivedere la foto qui sotto per controllare? Tocca per sceglierla. Serve solo a te: non viene salvata.':'Vuoi la foto accanto per controllare? Trascinala qui, incollala con Ctrl+V o tocca per sceglierla. Serve solo a te: non viene salvata.',R('input',{type:'file',accept:'image/*',onChange:this.onFpFile,style:{display:'none'}}))),
-          R('div',{style:{flex:tel?'1 1 100%':'1.5 1 440px',minWidth:0}},passo(3,'Controlla e salva'),
+              R('label',{style:{display:'block',border:'1px dashed #c7ccd3',borderRadius:9,padding:'11px 12px',fontSize:12,lineHeight:1.45,color:'#6a7280',cursor:'pointer'}},'Vuoi la foto accanto per controllare? Trascinala qui, incollala con Ctrl+V o tocca per sceglierla. Serve solo a te: non viene salvata.',R('input',{type:'file',accept:'image/*',onChange:this.onFpFile,style:{display:'none'}}))),
+          tel&&!(fp.testo||'').trim()?null:R('div',{style:{flex:tel?'1 1 100%':'1.5 1 440px',minWidth:0}},passo(tel?4:3,'Controlla e salva'),
             ambiguo?R('div',{style:{background:'#eef4fa',borderRadius:9,padding:'9px 11px',marginBottom:10,fontSize:12.5,color:'#1c2127'}},'Hai scritto tutto su una riga. Ogni gruppo è:',R('div',{style:{display:'flex',gap:7,marginTop:7}},[['sett','una settimana diversa'],['serie','la stessa settimana']].map(([v,t])=>{const on=modo===v;return R('button',{key:v,onClick:this.onFp,'data-a':'modo','data-v':v,style:bt({padding:'7px 11px',background:on?'#1e3a5f':'#fff',color:on?'#fff':'#1e3a5f'})},t);}))):null,
             unica?R('div',{style:{background:'#eef4fa',borderRadius:9,padding:'9px 11px',marginBottom:10,fontSize:12.5,color:'#1c2127',display:'flex',alignItems:'center',gap:8,flexWrap:'wrap'}},R('span',{style:{flex:'1 1 200px'}},'Qui non ci sono settimane diverse: ripeto le stesse serie per'),R('span',{style:{display:'flex',alignItems:'center',gap:8}},R('button',{onClick:this.onFp,'data-a':'nw','data-v':'-1','aria-label':'Una settimana in meno',style:bt({padding:'5px 11px'})},'−'),R('b',{'data-fpnw':'1'},nW+(nW===1?' settimana':' settimane')),R('button',{onClick:this.onFp,'data-a':'nw','data-v':'1','aria-label':'Una settimana in più',style:bt({padding:'5px 11px'})},'+'))):null,
             enne?R('div',{style:{background:'#eef4fa',borderRadius:9,padding:'9px 11px',marginBottom:10,fontSize:12.5,lineHeight:1.5,color:'#1c2127'}},R('label',{style:{display:'flex',alignItems:'center',gap:8,flexWrap:'wrap'}},ennePct?'N = '+ennePct+'% del test. Ripetizioni fatte nel test:':'Quanto vale N?',R('input',{value:fp.test||'',onChange:this.onFpTest,'data-fpn':'1',inputMode:'numeric',placeholder:'—',style:{width:58,border:'1px solid #b9c1cb',borderRadius:7,padding:'6px 8px',fontSize:13.5,fontWeight:700,textAlign:'center'}}),n&&ennePct?R('b',null,'→ N = '+n):null),n?null:R('div',{style:{color:'#6a7280'}},'Se lo lasci vuoto resta scritto N, così la riusi con ogni cliente.')):null,
