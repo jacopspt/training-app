@@ -135,7 +135,13 @@ APP DAL TELEFONO IN PALESTRA (versione 26 dic 2026)
 - Tocca un cliente: trovi la seduta da fare. Scrivi kg, ripetizioni e RPE, oppure
   tocca la spunta se la serie e' andata come da scheda. In basso: Misure
   (check-in, pliche, circonferenze), Foto, Info.
-- Il programma deve essere salvato e assegnato al cliente (Schede > Salva).
+- Il telefono mostra i programmi assegnati al cliente (Schede > "Assegna"; "Salva" da solo
+  non li assegna a nessuno). Si apre sempre l'ultimo assegnato (versione 30 dic 2026).
+  Se ne arriva uno nuovo mentre segni i carichi del vecchio, un avviso ti fa passare al nuovo.
+  Vedi anche il programma ancora aperto in Schede e, in fondo alla scheda,
+  "Salvate senza cliente", che puoi assegnare dal telefono.
+- Dopo aver assegnato una scheda lascia aperta l'app del computer finche' in alto
+  torna la spunta: se la chiudi subito, la scheda parte quando la riapri.
 - Quello che segni arriva sul computer in un minuto circa, se l'app e' aperta, e viceversa.
   Senza internet lavori lo stesso: i dati partono da soli appena torna la linea.
 - Se cambi la stessa cosa sul telefono e sul computer in due modi, l'app ti chiede

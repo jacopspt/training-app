@@ -440,7 +440,7 @@ html.jpt-dark img,html.jpt-dark video,html.jpt-dark iframe,html.jpt-dark canvas{
       <div>
         <div style="font-family:'Barlow Condensed';font-weight:800;font-size:23px;letter-spacing:.01em;line-height:.95"><span style="color:#1e3a5f">JACOPS</span><span style="color:#d4a017">PT</span></div>
         <div style="font-size:9.5px;font-weight:800;letter-spacing:.2em;color:#6a8a7a;margin-top:2px">OVER 40 FITNESS</div>
-        <div title="Versione dell'app: se non vedi questa data stai usando una copia vecchia" style="font-size:9px;font-weight:700;color:#9aa0a8;margin-top:2px">versione 27 dic 2026 (c)</div>
+        <div title="Versione dell'app: se non vedi questa data stai usando una copia vecchia" style="font-size:9px;font-weight:700;color:#9aa0a8;margin-top:2px">versione 30 dic 2026</div>
       </div>
     </div>
     <div style="flex:1"></div>
@@ -3945,6 +3945,9 @@ function schedaNuova(s){const c=clone(s);c.id=uid();(c.esercizi||[]).forEach(e=>
 function schedeUguali(a,b){const t=(L)=>JSON.stringify((L||[]).map(s=>Object.assign({},s,{id:0,esercizi:(s.esercizi||[]).map(e=>Object.assign({},e,{collapsed:0})),cardio:(s.cardio||[]).map(e=>Object.assign({},e,{collapsed:0}))})));return t(a)===t(b);}
 // il diario di un programma, staccato dai numeri delle schede: 0 = prima scheda, 1 = seconda…
 const DIARIO_K=['logs','cardioLogs','segnal'];
+// i programmi di un cliente, dall'ultimo assegnato al più vecchio
+function progDi(salvate,cid){return (salvate||[]).map((s,i)=>({s,i})).filter(x=>x.s&&x.s.clienteId===cid&&(x.s.schede||[]).length).sort((a,b)=>(b.s.assegnato||0)-(a.s.assegnato||0)||b.i-a.i).map(x=>x.s);}
+const progPieno=(L)=>(L||[]).some(s=>s&&((s.esercizi||[]).some(e=>e&&e.nome)||(s.cardio||[]).length>0));
 function diarioDi(st,schede){const d={clienteId:st.clienteId,note:{},logs:{},cardioLogs:{},segnal:{}};let n=0;
   schede.forEach((s,i)=>DIARIO_K.forEach(k=>{const v=(st[k]||{})[s.id];if(v&&Object.keys(v).length){d[k][i]=clone(v);n++;}}));
   Object.keys(st.noteSessione||{}).forEach(w=>{const t=st.noteSessione[w];if(t&&String(t).trim()){d.note[w]=t;n++;}});
@@ -3979,6 +3982,7 @@ function jptApplica(p,def){
       if(p.progInviato&&typeof p.progInviato==='object')m.progInviato=p.progInviato;
       m.progInArchivio=!!p.progInArchivio;
       if(typeof p.progDaId==='string')m.progDaId=p.progDaId;
+      if(typeof p.progCli==='string'&&p.progCli)m.progCli=p.progCli;
       if(num(p.ciGg)>0)m.ciGg=num(p.ciGg);
       if(num(p.inattivoGg)>0)m.inattivoGg=num(p.inattivoGg);
       if(p.volHide&&typeof p.volHide==='object')m.volHide=p.volHide;
@@ -4045,7 +4049,7 @@ function bkErr(e){if(!e)return '';if(BK_ERR[e.message])return BK_ERR[e.message];
 // è cambiato da una parte sola si unisce da solo, la stessa voce cambiata in due modi la sceglie il coach.
 const SY_BASE='jpt_sync_base',SY_PRIMA='jpt_prima_unione';
 const SY_CHIEDI=['clienti','schedeSalvate','cartella','logs','cardioLogs','segnal','noteSessione','checks','maxTests','tests','monit','splitModels','nutriTpls','_aperto'];
-const SY_LAVORO=['schede','progDaId','progInArchivio','progInviato'];
+const SY_LAVORO=['schede','progDaId','progInArchivio','progInviato','progCli'];
 function syStab(v){if(v===undefined)return 'null';if(v===null||typeof v!=='object')return JSON.stringify(v);if(Array.isArray(v))return '['+v.map(syStab).join(',')+']';return '{'+Object.keys(v).sort().filter(k=>v[k]!==undefined).map(k=>JSON.stringify(k)+':'+syStab(v[k])).join(',')+'}';}
 function syUg(a,b){if(a===b)return true;if(!a||!b||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))return false;
   if(Array.isArray(a))return a.length===b.length&&a.every((x,i)=>syUg(x,b[i]));
@@ -4090,7 +4094,18 @@ function syFondi(base,mio,suo,scelte){
     // una voce che una versione dell'app non conosce non è una voce cancellata
     const x=C[1][k]===undefined?C[0][k]:C[1][k],y=C[2][k]===undefined?C[0][k]:C[2][k];
     const v=M(C[0][k],x,y,[k]);if(v!==undefined)out[k]=v;});
+  syRitrova(C,out,M);
   return {d:syScanon(out),conf:conf.map(c=>Object.assign({id:c.id},syDescrivi(c,C[1],C[2])))};}
+// Un programma non ancora salvato ha i carichi sotto il numero delle sue schede. Se da una parte lo si salva
+// (le schede tengono il numero) e dall'altra intanto si segna un carico, il carico va nel programma salvato.
+function syRitrova(C,out,M){DIARIO_K.forEach(k=>{Object.keys(out[k]||{}).forEach(id=>{
+    const chiuso=[1,2].filter(n=>!((C[n]._aperto.schede||[]).some(s=>s&&s.id===id))&&!((C[n][k]||{})[id]));if(chiuso.length!==1)return;const n=chiuso[0];
+    const di=(d)=>(d.schedeSalvate||[]).find(x=>x&&(x.schede||[]).some(s=>s&&s.id===id));const suo=di(C[n]);const sv=suo&&(out.schedeSalvate||[]).find(x=>x&&x.id===suo.id);
+    if(!sv||(out._aperto.schede||[]).some(s=>s&&s.id===id))return;
+    const j=sv.schede.findIndex(s=>s&&s.id===id);if(j<0)return;const gia=((sv.diario||{})[k]||{})[j],qui=out[k][id],b=(C[0][k]||{})[id];
+    const p=['schedeSalvate','#i'+sv.id,'diario',k,String(j)];const v=n===1?M(b,gia,qui,p):M(b,qui,gia,p);
+    const d=Object.assign({clienteId:sv.clienteId||'',note:{},logs:{},cardioLogs:{},segnal:{}},sv.diario);d[k]=Object.assign({},d[k],{[j]:v});
+    out.schedeSalvate=out.schedeSalvate.map(x=>x===sv?Object.assign({},sv,{diario:d}):x);out[k]=Object.assign({},out[k]);delete out[k][id];});});}
 // Il diario di un programma salvato sta in due posti: dentro il programma, oppure (se è aperto in
 // «Schede») nei carichi in corso. Per confrontarlo lo si riporta sempre dentro il programma.
 function syPosti(schede,sv){const presi={};return (schede||[]).map((s,i)=>{const ids=((s&&s.esercizi)||[]).map(e=>e.id);let j=sv.schede.findIndex(x=>(x.esercizi||[]).some(e=>ids.indexOf(e.id)>=0));if(j<0&&sv.schede[i]&&schedeUguali([sv.schede[i]],[s]))j=i;if(j<0||presi[j])return -1;presi[j]=1;return j;});}
@@ -4137,7 +4152,7 @@ const syTipo=(disp)=>/Android|iPhone|iPad/.test(disp||'')?'telefono':'computer';
 const JPT_TOCCO=/[?&]palestra/.test(location.search)||(/^https?:$/.test(location.protocol)&&window.matchMedia&&matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<=820);
 function jptVista(){if(!JPT_TOCCO)return 'pc';let v='';try{v=localStorage.getItem('jpt_vista')||'';}catch(e){}return v==='pc'?'pc':'tel';}
 const SY_QR='M0 0.5h7m2 0h1m1 0h1m1 0h1m2 0h1m1 0h3m2 0h1m2 0h7m-33 1h1m5 0h1m2 0h3m1 0h4m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m1 0h6m1 0h2m3 0h4m2 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h2m2 0h1m1 0h6m2 0h2m2 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h2m2 0h1m2 0h1m3 0h2m1 0h3m1 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h2m2 0h1m2 0h2m4 0h1m4 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h2m1 0h2m1 0h2m2 0h2m1 0h3m-24 1h1m1 0h5m6 0h3m1 0h1m4 0h3m1 0h5m-31 1h3m5 0h1m3 0h1m3 0h4m1 0h1m1 0h1m2 0h2m1 0h4m-33 1h1m1 0h6m4 0h1m2 0h1m5 0h1m3 0h2m1 0h1m1 0h2m-32 1h3m1 0h1m2 0h1m1 0h1m4 0h2m5 0h1m2 0h1m3 0h3m1 0h1m-33 1h1m2 0h1m1 0h2m1 0h1m2 0h2m2 0h1m1 0h2m1 0h1m1 0h3m2 0h3m1 0h2m-32 1h1m2 0h1m2 0h5m1 0h4m2 0h2m2 0h2m1 0h1m2 0h4m-33 1h2m1 0h4m1 0h1m4 0h1m8 0h1m1 0h3m4 0h1m-32 1h2m1 0h2m3 0h2m4 0h1m1 0h1m3 0h2m2 0h3m2 0h2m-31 1h3m2 0h6m3 0h1m1 0h2m2 0h1m1 0h1m1 0h2m1 0h2m3 0h1m-33 1h6m3 0h2m1 0h2m2 0h1m1 0h4m1 0h1m1 0h3m1 0h2m1 0h1m-33 1h1m1 0h2m2 0h1m1 0h1m2 0h1m2 0h3m1 0h1m2 0h1m3 0h4m1 0h1m-31 1h1m1 0h1m1 0h1m4 0h3m2 0h3m4 0h2m1 0h1m1 0h5m-31 1h9m2 0h1m4 0h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h3m2 0h1m-33 1h1m1 0h1m5 0h2m2 0h2m1 0h1m1 0h5m1 0h1m2 0h1m2 0h2m1 0h1m-33 1h1m1 0h8m1 0h1m2 0h3m3 0h1m1 0h1m1 0h2m2 0h4m-32 1h1m3 0h2m1 0h2m1 0h2m1 0h3m2 0h2m1 0h2m1 0h1m2 0h1m1 0h4m-33 1h1m1 0h1m1 0h3m2 0h1m1 0h1m1 0h3m1 0h1m2 0h1m3 0h6m1 0h1m-24 1h3m8 0h2m3 0h1m3 0h1m1 0h1m1 0h1m-33 1h7m3 0h1m1 0h1m2 0h2m1 0h1m1 0h5m1 0h1m1 0h1m1 0h2m-32 1h1m5 0h1m1 0h2m1 0h5m2 0h1m2 0h1m1 0h2m3 0h5m-33 1h1m1 0h3m1 0h1m1 0h2m3 0h1m1 0h1m2 0h1m1 0h1m1 0h1m1 0h6m-30 1h1m1 0h3m1 0h1m1 0h1m2 0h1m1 0h1m1 0h2m1 0h3m4 0h1m2 0h1m1 0h3m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h2m2 0h1m5 0h3m1 0h4m-28 1h1m5 0h1m5 0h1m3 0h1m1 0h1m1 0h4m4 0h3m-31 1h7m1 0h1m1 0h1m2 0h1m3 0h1m4 0h4m1 0h1m3 0h1';
-const JPT_VERSIONE='versione 27 dic 2026 (c)';
+const JPT_VERSIONE='versione 30 dic 2026';
 
 // ---- report prima e dopo ----------------------------------------------------
 // rpDati raccoglie i valori di inizio e fine programma, rpHTML li impagina in A4.
@@ -4420,7 +4435,18 @@ class Component extends DCLogic {
     else{el.textContent='⚠ Non salvato — usa ⬇ Export';el.style.color='#c0392b';}
     el.style.opacity='1';
   }
-  componentDidUpdate(){if(this._dbPronto===false)return;this._fpTieni();this._syncVid();this._rpAgg();if(!this._datiCambiati())return;this._dirty=true;this._toccato=true;clearTimeout(this._sv);const el=document.getElementById('__saveIndic');if(el){el.textContent='⟳ Salvataggio…';el.style.color='#9a6a08';el.style.opacity='1';}this._sv=setTimeout(()=>{const okSave=this.persist();const e2=document.getElementById('__saveIndic');if(e2){if(okSave){const t=new Date();e2.textContent='✓ Salvato '+('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2);e2.style.color='#1e8e5a';}else{e2.textContent=this._spazioPieno?('⚠ Memoria del browser piena ('+this._spazioPieno+' KB) — usa ⬇ Export'):'⚠ Non salvato — usa Export';e2.style.color='#c0392b';}e2.style.opacity='1';}},600);}
+  // Di chi è il programma aperto in «Schede» e non ancora salvato: del cliente scelto quando lo si è toccato.
+  // Serve al telefono, che lo mostra anche prima che venga assegnato.
+  _progDiChi(){const st=this.state,prima=this._schV,arrivato=this._daArchivio;this._schV=st.schede;
+    if(st.vista==='tel'){const g=st.gy||{};if(g.v!=='cli')return;const n=this._gyProg(g.cid)[0],id=n?n.id:'';
+      if(g.p==='_aperto'&&!this._gyAperto(st,g.cid)){this._gy({p:id,top:id});return;}
+      // arriva un programma nuovo e quello che si guarda è il vecchio: si passa al nuovo, ma non in mezzo a una seduta
+      if(id!==g.top){let m={};try{m=(JSON.parse(localStorage.getItem('jpt_gy')||'{}')||{})[g.cid]||{};}catch(e){}
+        if(id&&id!==g.p&&(!g.p||g.p===g.top)&&!(m.p===g.p&&Date.now()-(m.t||0)<144e5))this._gyApri(g.cid);else this._gy({top:id});}
+      return;}
+    if(st.progDaId||!progPieno(st.schede)||!st.clienti.some(c=>c.id===st.clienteId))return;
+    const toccato=prima&&prima!==st.schede&&!arrivato;if((toccato||(!st.progCli&&!JPT_TOCCO))&&st.progCli!==st.clienteId)this.setState({progCli:st.clienteId});}
+  componentDidUpdate(){if(this._dbPronto===false)return;this._progDiChi();this._fpTieni();this._syncVid();this._rpAgg();if(!this._datiCambiati())return;this._dirty=true;this._toccato=true;clearTimeout(this._sv);const el=document.getElementById('__saveIndic');if(el){el.textContent='⟳ Salvataggio…';el.style.color='#9a6a08';el.style.opacity='1';}this._sv=setTimeout(()=>{const okSave=this.persist();const e2=document.getElementById('__saveIndic');if(e2){if(okSave){const t=new Date();e2.textContent='✓ Salvato '+('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2);e2.style.color='#1e8e5a';}else{e2.textContent=this._spazioPieno?('⚠ Memoria del browser piena ('+this._spazioPieno+' KB) — usa ⬇ Export'):'⚠ Non salvato — usa Export';e2.style.color='#c0392b';}e2.style.opacity='1';}},600);}
 
   active(){return this.state.schede.find(s=>s.id===this.state.activeId)||this.state.schede[0];}
   mutA(fn){this.setState(st=>({schede:st.schede.map(s=>s.id!==st.activeId?fn(clone(s)):s).map(s=>s)}));}
@@ -4471,7 +4497,7 @@ class Component extends DCLogic {
     const vuote=senzaDiario(st,st.schede);const d=diarioDi(st,st.schede);
     if(!d)return vuote;
     const rip=this._riponiDiario(st);if(rip)return Object.assign(vuote,rip);
-    const cl=st.clienti.find(c=>c.id===st.clienteId);
+    const cl=st.clienti.find(c=>c.id===(st.progDaId?'':st.progCli))||st.clienti.find(c=>c.id===st.clienteId);if(cl)d.clienteId=cl.id;
     const item={id:uid(),nome:nome,data:new Date().toLocaleDateString('it-IT'),schede:clone(st.schede),sesso:'',livello:'',clienteId:cl?cl.id:'',atleta:cl?cliLabel(cl):'',diario:d};
     this._archiviato=item.nome;
     return Object.assign(vuote,{schedeSalvate:(st.schedeSalvate||[]).concat([item])});
@@ -4977,10 +5003,10 @@ class Component extends DCLogic {
   onCloseSaveModal=()=>this.setState({saveModal:false});
   onSaveName=(e)=>this.setState({saveName:e.target.value});
   onToggleSaveScheda=(e)=>{const id=e.currentTarget.dataset.id;this.setState(st=>({saveSel:Object.assign({},st.saveSel,{[id]:!st.saveSel[id]})}));};
-  onConfirmSave=()=>{if(this.state.saveMode==='assegna'&&!this.state.saveClienteId){this._toast('Scegli l\u2019atleta a cui assegnare il programma');return;}this.setState(st=>{const inc=st.schede.filter(s=>st.saveSel[s.id]);if(!inc.length)return {saveModal:false};const cid=st.saveClienteId||'';const cl=st.clienti.find(c=>c.id===cid);const item={id:uid(),nome:(st.saveName||'Schede').trim(),data:new Date().toLocaleDateString('it-IT'),schede:clone(inc),sesso:st.saveSesso||'',livello:st.saveLiv||'',clienteId:cid,atleta:cl?cliLabel(cl):''};const dia=diarioDi(st,inc);if(dia)item.diario=dia;const fuori=st.schede.filter(s=>!st.saveSel[s.id]&&s.esercizi.some(x=>x.nome));const fresh=makeScheda('Scheda A');return {schedeSalvate:st.schedeSalvate.concat([item]),saveModal:false,...senzaDiario(st,inc),schede:fuori.length?fuori:[fresh],activeId:fuori.length?fuori[0].id:fresh.id,progInviato:null,progInArchivio:false,progDaId:''};},()=>{const sv=this.state.schedeSalvate[this.state.schedeSalvate.length-1];if(this.state.schede.some(s=>s.esercizi.some(x=>x.nome))){this._toast('✓ Salvato'+(sv&&sv.atleta?' per '+sv.atleta:'')+' — le schede che non hai scelto sono rimaste qui');return;}this._toast(sv&&sv.atleta?('✓ Assegnato a '+sv.atleta+' — Schede svuotate, pronte per una nuova creazione'):'✓ Salvato in Schede salvate — pronte per una nuova creazione');});};
+  onConfirmSave=()=>{if(this.state.saveMode==='assegna'&&!this.state.saveClienteId){this._toast('Scegli l\u2019atleta a cui assegnare il programma');return;}this.setState(st=>{const inc=st.schede.filter(s=>st.saveSel[s.id]);if(!inc.length)return {saveModal:false};const cid=st.saveClienteId||'';const cl=st.clienti.find(c=>c.id===cid);const item={id:uid(),nome:(st.saveName||'Schede').trim(),data:new Date().toLocaleDateString('it-IT'),schede:clone(inc),sesso:st.saveSesso||'',livello:st.saveLiv||'',clienteId:cid,atleta:cl?cliLabel(cl):''};if(cid)item.assegnato=Date.now();const dia=diarioDi(st,inc);if(dia){if(cid&&st.progCli===cid)dia.clienteId=cid;item.diario=dia;}const fuori=st.schede.filter(s=>!st.saveSel[s.id]&&s.esercizi.some(x=>x.nome));const fresh=makeScheda('Scheda A');return {schedeSalvate:st.schedeSalvate.concat([item]),saveModal:false,...senzaDiario(st,inc),schede:fuori.length?fuori:[fresh],activeId:fuori.length?fuori[0].id:fresh.id,progInviato:null,progInArchivio:false,progDaId:''};},()=>{this._bkPresto();const sv=this.state.schedeSalvate[this.state.schedeSalvate.length-1];if(this.state.schede.some(s=>s.esercizi.some(x=>x.nome))){this._toast('✓ Salvato'+(sv&&sv.atleta?' per '+sv.atleta:'')+' — le schede che non hai scelto sono rimaste qui');return;}this._toast(sv&&sv.atleta?('✓ Assegnato a '+sv.atleta+' — Schede svuotate, pronte per una nuova creazione'):'✓ Salvato in Schede salvate — pronte per una nuova creazione');});};
   onUnassignSalvata=(e)=>{const id=e.currentTarget.dataset.id;const sv=this.state.schedeSalvate.find(x=>x.id===id);if(!sv)return;if(!confirm('Togliere "'+sv.nome+'" dalla cartella di questo atleta?\nIl programma resta tra le schede salvate (💾), non assegnato.'))return;
     this.setState(st=>({schedeSalvate:st.schedeSalvate.map(x=>x.id===id?Object.assign({},x,{clienteId:'',atleta:''}):x)}));this._toast('Programma tolto dalla cartella');};
-  onAssignSalvata=(e)=>{const id=e.currentTarget.dataset.id;const cid=e.target.value;this.setState(st=>{const cl=st.clienti.find(c=>c.id===cid);const schedeSalvate=st.schedeSalvate.map(sv=>sv.id===id?Object.assign({},sv,{clienteId:cid,atleta:cl?cliLabel(cl):''}):sv);return {schedeSalvate};});};
+  onAssignSalvata=(e)=>{const id=e.currentTarget.dataset.id;const cid=e.target.value;this.setState(st=>{const cl=st.clienti.find(c=>c.id===cid);const schedeSalvate=st.schedeSalvate.map(sv=>sv.id===id?Object.assign({},sv,{clienteId:cid,atleta:cl?cliLabel(cl):''},cid?{assegnato:Date.now()}:{}):sv);return {schedeSalvate};},()=>this._bkPresto());};
   onLoadSalvata=(e)=>{const id=e.currentTarget.dataset.id;const nuovo=e.nuovo===true;const s0=this.state;
     const hasWork=s0.schede.some(s=>s.esercizi.some(x=>x.nome));
     if(hasWork&&!this._inArchivio(s0)&&!confirm('Le schede di lavoro attuali verranno sostituite.\nSe non le hai salvate in 📁 Salvate andranno perse.\n\nContinuare?'))return;
@@ -5209,8 +5235,11 @@ class Component extends DCLogic {
   _bkUi(p){this.setState(st=>({bk:Object.assign({},st.bk,p)}));}
   _bkLeggiCfg(){return jptDbLeggi(BK_CFG);}
   async _bkPost(dati,url){
-    const r=await fetch((url||this._onUrl()||BK_SITO)+'/api/backup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(dati)});
-    let j={};try{j=await r.json();}catch(e){}
+    // una richiesta mai finita (telefono messo in tasca a metà) bloccherebbe tutti gli allineamenti dopo
+    const corpo=JSON.stringify(dati),st=new AbortController(),t=setTimeout(()=>st.abort(),corpo.length>200000?120000:40000);let r,j={};
+    try{r=await fetch((url||this._onUrl()||BK_SITO)+'/api/backup',{method:'POST',headers:{'Content-Type':'application/json'},body:corpo,signal:st.signal});
+      try{j=await r.json();}catch(e){if(st.signal.aborted)throw e;}}
+    catch(e){if(st.signal.aborted)throw new TypeError('tempo scaduto');throw e;}finally{clearTimeout(t);}
     if(!r.ok||!j.ok){const e=new Error(j.errore||('HTTP '+r.status));e.stato=r.status;e.dati=j;throw e;}
     return j;}
   // un giro alla volta, anche con più finestre aperte
@@ -5227,6 +5256,8 @@ class Component extends DCLogic {
   }
   // chiamata a ogni salvataggio: il backup parte dopo un po', non a ogni tasto
   _bkTocca(){if(this._bkT)return;const attesa=JPT_TOCCO?Math.max(4000,12000-(Date.now()-(this._bkUltimo||0))):Math.max(20000,60000-(Date.now()-(this._bkUltimo||0)));this._bkT=setTimeout(()=>this._bkGiro(),attesa);}
+  // programma appena assegnato: parte subito, così il telefono lo trova
+  _bkPresto(){clearTimeout(this._bkT);this._bkT=setTimeout(()=>this._bkGiro(),2500);}
   async _bkGiro(verifica,forza){
     clearTimeout(this._bkT);this._bkT=null;
     try{return await this._bkSolo(async()=>{
@@ -5398,6 +5429,7 @@ class Component extends DCLogic {
   _syStato(d){const st=this.state,n=jptApplica(d,jptStatoVuoto());
     TRANSITORI.concat(BK_INTERFACCIA).forEach(k=>{if(k!=='clienteId'&&k!=='activeId')delete n[k];});
     if(n.clienti.some(c=>c.id===st.clienteId))n.clienteId=st.clienteId;
+    if(!('progCli' in n))n.progCli=undefined;
     if(n.schede.some(c=>c.id===st.activeId))n.activeId=st.activeId;
     return n;}
   async _syLeggi(id,chiave,dek){const j=await this._bkPost({azione:'leggi',id,chiave});return JSON.parse(new TextDecoder().decode(await bkGzip(await bkApri(dek,j.dati,'stato|'+id),true)));}
@@ -5483,13 +5515,18 @@ class Component extends DCLogic {
       R('div',{style:{fontSize:12.5,color:'#6a7280',margin:'10px 0 12px',overflowWrap:'anywhere'}},'Indirizzo: ',R('b',null,sito)));}
   // ---- vista da palestra (telefono) ----
   _gy(p){this.setState(st=>({gy:Object.assign({},st.gy,p)}));}
-  _gyProg(cid){return (this.state.schedeSalvate||[]).filter(s=>s&&s.clienteId===cid&&(s.schede||[]).length).slice().reverse();}
+  // il programma aperto sul computer e non ancora assegnato a nessuno
+  _gyAperto(st,cid){if(!progPieno(st.schede))return null;const sv=st.progDaId&&(st.schedeSalvate||[]).find(x=>x&&x.id===st.progDaId);if(sv&&sv.clienteId)return null;
+    const c=st.progCli||'';if(cid!==undefined&&c!==cid)return null;return {id:'_aperto',aperto:true,nome:'Aperto sul computer, da assegnare',clienteId:c,schede:st.schede};}
+  _gyProg(cid){const a=this._gyAperto(this.state,cid);return progDi(this.state.schedeSalvate,cid).concat(a?[a]:[]);}
+  // salvati senza cliente: sul telefono si possono assegnare
+  _gyLiberi(){return (this.state.schedeSalvate||[]).filter(s=>s&&!s.clienteId&&progPieno(s.schede)&&s.id!==this.state.progDaId).slice().reverse();}
   // da dove si leggono schede e carichi: se il programma è aperto sul computer contano quelli in corso
-  _gyFonte(st,sv){const viva=st.progDaId===sv.id&&(st.schede||[]).some(s=>(s.esercizi||[]).some(e=>e.nome));
+  _gyFonte(st,sv){const viva=!!sv.aperto||st.progDaId===sv.id&&(st.schede||[]).some(s=>(s.esercizi||[]).some(e=>e.nome));
     const D=viva?null:(sv.diario&&sv.diario.clienteId===sv.clienteId?sv.diario:{});const schede=viva?st.schede:sv.schede;
     return {viva,schede,leggi:(k,i)=>(viva?(st[k]||{})[schede[i].id]:(D[k]||{})[i])||{}};}
   // scrive nel diario del programma (k = logs o segnal), nel posto giusto
-  _gyScrivi(svId,k,i,fn){this.setState(st=>{const sv=st.schedeSalvate.find(x=>x.id===svId);if(!sv)return {};const F=this._gyFonte(st,sv);if(!F.schede[i])return {};const nuovo=fn(clone(F.leggi(k,i)));
+  _gyScrivi(svId,k,i,fn){this.setState(st=>{const sv=svId==='_aperto'?this._gyAperto(st):st.schedeSalvate.find(x=>x.id===svId);if(!sv)return {};const F=this._gyFonte(st,sv);if(!F.schede[i])return {};const nuovo=fn(clone(F.leggi(k,i)));
     if(F.viva)return {[k]:Object.assign({},st[k],{[F.schede[i].id]:nuovo})};
     const suo=sv.diario&&sv.diario.clienteId===sv.clienteId;const d=suo?clone(sv.diario):{clienteId:sv.clienteId,note:{},logs:{},cardioLogs:{},segnal:{}};d[k]=Object.assign({},d[k],{[i]:nuovo});
     const x=Object.assign({},sv,{diario:d});if(sv.diario&&!suo)x.diariVecchi=(sv.diariVecchi||[]).concat([sv.diario]);
@@ -5504,7 +5541,7 @@ class Component extends DCLogic {
     const F=sv&&this._gyFonte(this.state,sv);
     // riaperto entro 4 ore: si torna alla seduta che si stava facendo
     const pos=sv?(m.p===sv.id&&Date.now()-(m.t||0)<144e5&&F.schede[m.s]?{w:m.w,s:m.s}:this._gyOggi(sv)):{w:0,s:0};
-    this.setState(st=>({clienteId:cid,gy:Object.assign({},st.gy,{v:'cli',cid,p:sv?sv.id:'',menu:false,note:{},col:''},pos)}));window.scrollTo(0,0);}
+    this.setState(st=>({clienteId:cid,gy:Object.assign({},st.gy,{v:'cli',cid,p:sv?sv.id:'',top:P[0]?P[0].id:'',menu:false,note:{},col:''},pos)}));window.scrollTo(0,0);}
   _gyRicorda(){const g=this.state.gy||{};if(!g.cid)return;try{const m=JSON.parse(localStorage.getItem('jpt_gy')||'{}')||{};m[g.cid]={p:g.p,w:g.w,s:g.s,t:Date.now()};localStorage.setItem('jpt_gy',JSON.stringify(m));}catch(e){}}
   _gySerie(es,si,patch){const g=this.state.gy;this._gyRicorda();this._gyScrivi(g.p,'logs',g.s,b=>{const arr=(b[g.w]||[]).slice();const i=arr.findIndex(l=>l.esId===es&&l.serieIdx===si);if(i>=0)arr[i]=Object.assign({},arr[i],patch);else arr.push(Object.assign({esId:es,serieIdx:si,kg:'',rip:'',rpe:''},patch));b[g.w]=arr;return b;});}
   onGy=(e)=>{const d=e.currentTarget.dataset,a=d.a,v=e.target.value;const g=this.state.gy||{};
@@ -5513,6 +5550,10 @@ class Component extends DCLogic {
     if(a==='q'){this._gy({q:v});return;}
     if(a==='prog-lista'){this._gy({v:'prog',menu:false,pg:''});window.scrollTo(0,0);return;}
     if(a==='prog-apri'){this._gy({pg:g.pg===d.id?'':d.id});return;}
+    if(a==='liberi'){this._gy({liberi:!g.liberi});return;}
+    if(a==='assegna'){const c=this.state.clienti.find(x=>x.id===g.cid),sv=this.state.schedeSalvate.find(x=>x.id===d.id);if(!c||!sv)return;
+      const met=(id,n)=>this.setState(st=>({schedeSalvate:st.schedeSalvate.map(x=>x.id===sv.id?Object.assign({},x,{clienteId:id,atleta:n},id?{assegnato:Date.now()}:{}):x)}),()=>this._gyApri(c.id,id?sv.id:undefined));
+      met(c.id,cliLabel(c));this._gy({liberi:false});this._toast('✓ Assegnato a '+cliLabel(c),()=>met('',''));return;}
     if(a==='sez'){this._gy({sez:d.v});window.scrollTo(0,0);return;}
     if(a==='prog'){this._gyApri(g.cid,v);return;}
     if(a==='sett'){this._gy({w:Math.max(0,Math.min(+d.max-1,g.w+ +d.v))});return;}
@@ -5548,7 +5589,7 @@ class Component extends DCLogic {
       const vp=document.querySelector('meta[name=viewport]');if(vp)vp.setAttribute('content','width=device-width, initial-scale=1, viewport-fit=cover');
       if(navigator.serviceWorker)navigator.serviceWorker.register('/palestra-sw.js').catch(()=>{});}catch(e){}}
   _gyVista(){const st=this.state,g=st.gy||{},R=React.createElement;const bk=st.bk||{};
-    const css=".gy{--b:#1e3a5f;--o:#d4a017;min-height:100vh;background:#eef0f3;color:#1c2127;padding-bottom:calc(84px + env(safe-area-inset-bottom));font-size:15px}.gy button{cursor:pointer}.gy .hd{position:sticky;top:0;z-index:20;background:var(--b);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;display:flex;align-items:center;gap:8px}.gy .hd h1{font-family:'Barlow Condensed';font-weight:800;font-size:23px;line-height:1.1;margin:0;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gy .ib{background:none;border:none;color:#fff;min-width:44px;min-height:44px;font-size:22px;border-radius:10px;padding:0}.gy .st{border:none;border-radius:20px;padding:7px 11px;font-size:12px;font-weight:700;white-space:nowrap}.gy main{max-width:640px;margin:0 auto;padding:12px}.gy .c{background:#fff;border-radius:12px;padding:13px;margin-bottom:10px}.gy .riga{display:flex;width:100%;align-items:center;gap:10px;text-align:left;background:#fff;border:none;border-radius:12px;padding:13px;margin-bottom:8px;min-height:64px;color:inherit}.gy .s{font-size:13px;color:#5d6673}.gy h2{font-family:'Barlow Condensed';font-weight:800;font-size:20px;color:var(--b);margin:0}.gy input,.gy textarea,.gy select{width:100%;min-width:0;border:1px solid #c7ccd3;border-radius:9px;background:#fff;font-size:17px;padding:10px 8px;min-height:46px;color:#1c2127}.gy .n{text-align:center;font-weight:700}.gy .chip{border:1px solid #c7ccd3;background:#fff;color:#3a414c;border-radius:10px;min-height:44px;padding:8px 14px;font-weight:700;font-size:14.5px;white-space:nowrap}.gy .on{background:var(--b);border-color:var(--b);color:#fff}.gy .sr{display:grid;grid-template-columns:22px 1fr 1fr 58px 46px;gap:6px;align-items:center;margin-top:7px}.gy .ok{min-height:46px;border-radius:9px;border:1px solid #c7ccd3;background:#fff;color:#8a929d;font-size:19px;font-weight:800;padding:0}.gy .ok.f{background:#1e8e5a;border-color:#1e8e5a;color:#fff}.gy nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1px solid #d9dde3;display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}.gy nav button{flex:1;border:none;background:none;min-height:50px;border-radius:10px;font-weight:700;font-size:14.5px;color:#5d6673}.gy nav button.on{background:#e8eef5;color:var(--b)}.gy .go{width:100%;background:var(--b);color:#fff;border:none;border-radius:11px;min-height:50px;font-weight:800;font-size:16px}.gy .mn{position:absolute;right:10px;top:100%;background:#fff;color:#1c2127;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.28);overflow:hidden;width:min(300px,86vw)}.gy .mn button{display:block;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid #eceef2;padding:14px;font-size:15px;font-weight:600;color:inherit;min-height:48px}.gy .mr{display:grid;grid-template-columns:1fr 74px 98px;gap:8px;align-items:center;padding:6px 0;border-top:1px solid #eceef2}.gy [data-fp] input,.gy [data-fp] textarea{font-size:16px!important}.gy [data-fp] button,.gy [data-fp] a{min-height:44px;font-size:14.5px!important}.gy [data-fp] a{display:inline-flex;align-items:center}.gy button:focus-visible{outline:3px solid var(--o);outline-offset:1px}";
+    const css=".gy{--b:#1e3a5f;--o:#d4a017;min-height:100vh;background:#eef0f3;color:#1c2127;padding-bottom:calc(84px + env(safe-area-inset-bottom));font-size:15px}.gy button{cursor:pointer}.gy .hd{position:sticky;top:0;z-index:20;background:var(--b);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;display:flex;align-items:center;gap:8px}.gy .hd h1{font-family:'Barlow Condensed';font-weight:800;font-size:23px;line-height:1.1;margin:0;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gy .ib{background:none;border:none;color:#fff;min-width:44px;min-height:44px;font-size:22px;border-radius:10px;padding:0}.gy .st{border:none;border-radius:20px;padding:7px 11px;font-size:12px;font-weight:700;white-space:nowrap}.gy main{max-width:640px;margin:0 auto;padding:12px}.gy .c{background:#fff;border-radius:12px;padding:13px;margin-bottom:10px}.gy .riga{display:flex;width:100%;align-items:center;gap:10px;text-align:left;background:#fff;border:none;border-radius:12px;padding:13px;margin-bottom:8px;min-height:64px;color:inherit}.gy .s{font-size:13px;color:#5d6673}.gy h2{font-family:'Barlow Condensed';font-weight:800;font-size:20px;color:var(--b);margin:0}.gy input,.gy textarea,.gy select{width:100%;min-width:0;border:1px solid #c7ccd3;border-radius:9px;background:#fff;font-size:17px;padding:10px 8px;min-height:46px;color:#1c2127}.gy select{appearance:none;-webkit-appearance:none;padding-right:34px;background:#fff url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%231e3a5f' stroke-width='2'/%3E%3C/svg%3E\") no-repeat right 12px center}.gy .n{text-align:center;font-weight:700}.gy .chip{border:1px solid #c7ccd3;background:#fff;color:#3a414c;border-radius:10px;min-height:44px;padding:8px 14px;font-weight:700;font-size:14.5px;white-space:nowrap}.gy .on{background:var(--b);border-color:var(--b);color:#fff}.gy .sr{display:grid;grid-template-columns:22px 1fr 1fr 58px 46px;gap:6px;align-items:center;margin-top:7px}.gy .ok{min-height:46px;border-radius:9px;border:1px solid #c7ccd3;background:#fff;color:#8a929d;font-size:19px;font-weight:800;padding:0}.gy .ok.f{background:#1e8e5a;border-color:#1e8e5a;color:#fff}.gy nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1px solid #d9dde3;display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}.gy nav button{flex:1;border:none;background:none;min-height:50px;border-radius:10px;font-weight:700;font-size:14.5px;color:#5d6673}.gy nav button.on{background:#e8eef5;color:var(--b)}.gy .go{width:100%;background:var(--b);color:#fff;border:none;border-radius:11px;min-height:50px;font-weight:800;font-size:16px}.gy .mn{position:absolute;right:10px;top:100%;background:#fff;color:#1c2127;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.28);overflow:hidden;width:min(300px,86vw)}.gy .mn button{display:block;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid #eceef2;padding:14px;font-size:15px;font-weight:600;color:inherit;min-height:48px}.gy .mr{display:grid;grid-template-columns:1fr 74px 98px;gap:8px;align-items:center;padding:6px 0;border-top:1px solid #eceef2}.gy [data-fp] input,.gy [data-fp] textarea{font-size:16px!important}.gy [data-fp] button,.gy [data-fp] a{min-height:44px;font-size:14.5px!important}.gy [data-fp] a{display:inline-flex;align-items:center}.gy button:focus-visible{outline:3px solid var(--o);outline-offset:1px}";
     const guscio=(...x)=>R('div',{className:'gy','data-palestra':'1'},R('style',null,css),...x,this._syModal());
     const B=(a,t,p,...k)=>R('button',Object.assign({onClick:this.onGy,'data-a':a},p),t,...k);
     if(this._dbPronto===false)return guscio(R('main',null,R('div',{className:'c'},'Carico i dati…')));
@@ -5574,7 +5615,8 @@ class Component extends DCLogic {
       const q=tgLow(g.q||'');const L=reali.filter(x=>!q||q.split(/\s+/).every(p=>tgLow(cliLabel(x)).includes(p))).sort((a,b)=>((rec[b.id]||{}).t||0)-((rec[a.id]||{}).t||0)||cliLabel(a).localeCompare(cliLabel(b),'it'));
       return guscio(R('header',{className:'hd'},R('h1',null,'Clienti'),stato,punti,menu),R('main',null,R('input',{type:'search',placeholder:'Cerca un cliente','aria-label':'Cerca un cliente',value:g.q||'',onChange:this.onGy,'data-a':'q',style:{marginBottom:12}}),
         B('prog-lista',R('span',{key:'a',style:{flex:1,minWidth:0}},R('span',{style:{display:'block',fontWeight:700,fontSize:17}},'📷 Progressioni'),R('span',{className:'s'},'Aggiungine una da una foto o da un testo')),{className:'riga',style:{border:'1px solid #c9d6e4'}},R('span',{key:'b','aria-hidden':true,style:{color:'#8a929d',fontSize:22}},'›')),
-        L.map(x=>{const sv=this._gyProg(x.id)[0];let sub='Nessun programma assegnato';if(sv){const o=this._gyOggi(sv),F=this._gyFonte(st,sv);sub=(sv.nome||'Programma')+', settimana '+(o.w+1)+', '+((F.schede[o.s]||{}).nome||'Scheda');}
+        (()=>{const o=this._gyAperto(st);if(!o||reali.some(x=>x.id===o.clienteId))return null;return R('div',{className:'c',style:{background:'#fff8e6',border:'1px solid #f0d58a',lineHeight:1.5}},R('b',null,'Sul computer c’è un programma senza cliente: '),o.schede.map(z=>z.nome||'Scheda').join(', ')+'. Premi lì «👤 Assegna» e scegli il cliente: dopo poco lo trovi qui.');})(),
+        L.map(x=>{const sv=this._gyProg(x.id)[0];let sub='Nessun programma assegnato';if(sv){const o=this._gyOggi(sv),F=this._gyFonte(st,sv);sub=(sv.aperto?'Da assegnare':sv.nome||'Programma')+', settimana '+(o.w+1)+', '+((F.schede[o.s]||{}).nome||'Scheda');}
           return B('cli',R('span',{key:'a',style:{flex:1,minWidth:0}},R('span',{style:{display:'block',fontWeight:700,fontSize:17}},cliLabel(x)),R('span',{className:'s'},sub)),{key:x.id,className:'riga','data-id':x.id},R('span',{key:'b','aria-hidden':true,style:{color:'#8a929d',fontSize:22}},'›'));}),
         L.length?null:R('div',{className:'c'},reali.length?'Nessun cliente con questo nome.':'Non c’è ancora nessun cliente: aggiungilo dal computer.')));}
     const sez=g.sez||'scheda';const corpo=sez==='misure'?this._gyMisure(c):sez==='foto'?this._gyFoto(c):sez==='info'?this._gyInfo(c):this._gyScheda(c);
@@ -5589,14 +5631,19 @@ class Component extends DCLogic {
         on?R('div',{style:{padding:'0 13px 13px'}},p.kind==='cardio'?R('div',{className:'s'},'Progressione cardio: la vedi per intero dal computer.'):W.map((w,i)=>R('div',{key:i,style:{display:'flex',gap:10,padding:'8px 0',borderTop:'1px solid #eceef2'}},R('b',{style:{width:34,color:'#1e3a5f'}},'W'+(i+1)),R('div',{style:{flex:1,minWidth:0}},fpRiassunto(w.serie||[]).map((x,k)=>R('div',{key:k},R('b',null,x.txt+(x.car?' · '+x.car:'')),x.x?R('span',{className:'s'},' '+x.x):null))))),
           p.note?R('div',{className:'s',style:{whiteSpace:'pre-wrap',lineHeight:1.5,marginTop:8}},p.note):null):null);}));}
   _gyScheda(c){const st=this.state,g=st.gy,R=React.createElement;const P=this._gyProg(c.id);const sv=P.find(x=>x.id===g.p);
-    if(!P.length)return R('div',{className:'c',style:{lineHeight:1.5}},R('b',null,'Nessun programma assegnato.'),' Sul computer, in Schede, premi «Salva» e scegli questo cliente: dopo poco lo trovi qui.');
+    const lib=this._gyLiberi();const liberi=lib.length?R('div',{className:'c',key:'lib'},R('button',{onClick:this.onGy,'data-a':'liberi','aria-expanded':!!g.liberi,style:{width:'100%',textAlign:'left',background:'none',border:'none',padding:0,minHeight:44,fontWeight:700,fontSize:15,color:'#1e3a5f'}},'Non trovi una scheda? Salvate senza cliente ('+lib.length+')'),
+      g.liberi?lib.slice(0,30).map(x=>R('div',{key:x.id,style:{display:'flex',alignItems:'center',gap:10,padding:'9px 0',borderTop:'1px solid #eceef2'}},R('div',{style:{flex:1,minWidth:0}},R('div',{style:{fontWeight:700}},x.nome||'Programma'),R('div',{className:'s'},[x.data,x.schede.map(z=>z.nome||'Scheda').join(', ')].filter(Boolean).join(' · '))),R('button',{className:'chip',onClick:this.onGy,'data-a':'assegna','data-id':x.id},'Assegna'))):null):null;
+    if(!P.length)return [R('div',{className:'c',key:'n',style:{lineHeight:1.5}},R('b',null,'Nessun programma assegnato.'),' Sul computer, in Schede, premi «👤 Assegna» e scegli questo cliente: dopo poco lo trovi qui.'),liberi];
     if(!sv)return R('button',{className:'go',onClick:()=>this._gyApri(c.id)},'Apri il programma');
     const F=this._gyFonte(st,sv);const s=F.schede[g.s]||F.schede[0];const si=F.schede.indexOf(s);const nW=Math.max(...F.schede.map(x=>this._gyNW(x)));const w=Math.min(g.w,nW-1);const L=F.leggi('logs',si),sg=F.leggi('segnal',si);
     const get1=(e)=>e.oneRMauto?get1RMfromLogs(F.viva?st.logs:{x:L},e.id):(num(e.oneRM)||null);
     const B=(a,t,p)=>R('button',Object.assign({onClick:this.onGy,'data-a':a},p),t);
+    const avviso=sv.aperto?R('div',{key:'av',className:'c',style:{background:'#fff8e6',border:'1px solid #f0d58a',lineHeight:1.5,fontSize:14}},R('b',null,'È ancora aperto sul computer. '),'Puoi già segnare i carichi. Quando è pronto, sul computer premi «👤 Assegna».'):null;
+    const top=P[0],bozza=P.find(x=>x.aperto);const altro=top!==sv&&!sv.aperto?[top,'C’è un programma più nuovo: ',top.nome||'Programma']:bozza&&!sv.aperto?[bozza,'Sul computer c’è un programma da assegnare: ',bozza.schede.map(z=>z.nome||'Scheda').join(', ')]:null;
+    const nuovo=altro?R('div',{key:'nu',className:'c','data-nuovo':altro[0].id,style:{display:'flex',gap:10,alignItems:'center',background:'#fff8e6',border:'1px solid #f0d58a',lineHeight:1.4,fontSize:14.5}},R('div',{style:{flex:1,minWidth:0}},altro[1],R('b',null,altro[2])),R('button',{className:'chip on',onClick:()=>this._gyApri(c.id,altro[0].id)},'Apri')):null;
     const testa=R('div',{className:'c',key:'t'},P.length>1?R('select',{value:sv.id,onChange:this.onGy,'data-a':'prog','aria-label':'Programma',style:{marginBottom:10,fontWeight:700}},P.map(x=>R('option',{key:x.id,value:x.id},(x.nome||'Programma')+(x.data?' ('+x.data+')':'')))):R('div',{style:{fontWeight:700,marginBottom:10}},sv.nome||'Programma'),
       R('div',{style:{display:'flex',alignItems:'center',gap:8,marginBottom:10}},B('sett','‹',{className:'chip','data-v':-1,'data-max':nW,disabled:w<=0,'aria-label':'Settimana prima',style:{fontSize:20,opacity:w<=0?.35:1}}),R('div',{style:{flex:1,textAlign:'center'}},R('h2',null,'Settimana '+(w+1)),R('div',{className:'s'},'di '+nW)),B('sett','›',{className:'chip','data-v':1,'data-max':nW,disabled:w>=nW-1,'aria-label':'Settimana dopo',style:{fontSize:20,opacity:w>=nW-1?.35:1}})),
-      R('div',{style:{display:'flex',gap:7,overflowX:'auto'}},F.schede.map((x,i)=>B('seduta',(this._gyFatte(F,i,w)?'✓ ':'')+(x.nome||'Scheda '+(i+1)),{key:x.id||i,'data-v':i,className:'chip'+(i===si?' on':''),'aria-pressed':i===si}))));
+      R('div',{style:{display:'flex',gap:7,flexWrap:'wrap'}},F.schede.map((x,i)=>B('seduta',(this._gyFatte(F,i,w)?'✓ ':'')+(x.nome||'Scheda '+(i+1)),{key:x.id||i,'data-v':i,className:'chip'+(i===si?' on':''),'aria-pressed':i===si}))));
     const es=(s.esercizi||[]).filter(e=>e.nome&&e.settimane&&e.settimane[w]);
     const card=es.map(e=>{const arr=L[w]||[];const rm=get1(e);let prima=null;for(let k=w-1;k>=0&&!prima;k--){const r=(L[k]||[]).filter(l=>l.esId===e.id&&(l.kg||l.rip)).sort((a,b)=>a.serieIdx-b.serieIdx);if(r.length)prima={k,r};}
       const serie=e.settimane[w].serie||[];const nota=asSegn({x:sg},'x',w,e.id).tips;const ap=(g.note||{})[e.id]||!!nota;const vg=(x)=>String(x).replace('.',',');const primo=serie[0]||{};
@@ -5611,7 +5658,7 @@ class Component extends DCLogic {
             R('button',{className:'ok'+(fatta?' f':''),onClick:this.onGy,'data-a':'fatta','data-e':e.id,'data-i':i,'data-kg':l.kg?'':kg,'data-rip':l.rip?'':ripV,'aria-label':fatta?'Serie '+(i+1)+' segnata':'Segna la serie '+(i+1)+' come da scheda'},'✓'));}),
         ap?R('textarea',{value:nota,onChange:this.onGy,'data-a':'tips','data-e':e.id,rows:2,placeholder:'Sensazioni, dolori, regolazioni della macchina…','aria-label':'Nota su '+e.nome,style:{marginTop:9,fontSize:16,resize:'vertical'}}):B('nota','+ Nota',{'data-e':e.id,style:{background:'none',border:'none',color:'#1e3a5f',fontWeight:700,fontSize:14.5,minHeight:44,padding:'4px 2px 0'}}));});
     const cardio=(s.cardio||[]).map(k=>({k,a:((k.settimane||[])[w]||{}).attivita||[]})).filter(x=>x.a.some(attPiena)).map(x=>R('section',{className:'c',key:x.k.id},R('h2',null,x.k.nome||'Cardio'),x.a.filter(attPiena).map(a=>R('div',{key:a.id,style:{marginTop:5,lineHeight:1.45}},R('b',null,a.tipoAtt),' ',[attModo(a)==='intervalli'?attIntStr(a):(a.tempo?a.tempo+' min':''),(a.fcMin||a.fcMax)?'FC '+[a.fcMin,a.fcMax].filter(Boolean).join('-'):'',a.rpe?'RPE '+a.rpe:'',a.note].filter(Boolean).join(', ')))));
-    return [testa,card.length||cardio.length?null:R('div',{className:'c',key:'v'},'In questa seduta non ci sono esercizi.'),card,cardio];}
+    return [nuovo,avviso,testa,card.length||cardio.length?null:R('div',{className:'c',key:'v'},'In questa seduta non ci sono esercizi.'),card,cardio,liberi];}
   _gyMisure(c){const st=this.state,g=st.gy,R=React.createElement;const d=this.ciDraftOf(c.id);const ult=checkinOf(c).slice(-1)[0];
     const B=(a,t,p)=>R('button',Object.assign({onClick:this.onGy,'data-a':a},p),t);
     const campo=(k,l,u)=>R('label',{key:k,style:{fontSize:13.5,fontWeight:700,color:'#3a414c'}},l+' ('+u+')',R('input',{className:'n',value:d[k],onChange:this.onCiField,'data-k':k,inputMode:'decimal',placeholder:ult&&ult[k]?String(ult[k]).replace('.',','):'–',style:{marginTop:4}}));
@@ -5701,7 +5748,7 @@ class Component extends DCLogic {
       const ci=checkinOf(c);if(ci.length)o.ultimoCi=ci[ci.length-1].data;o.pesi=ci.filter(r=>ciNum(r.peso)!=null).slice(-8).map(r=>({d:r.data,p:ciNum(r.peso)}));
       {const pp=tgPianoPasti(c);if(pp)o.dieta=pp;}{const u=ultimoInvio(c);if(u&&u.data)o.ultCar=String(u.data).slice(0,10);}
       if(c.id===st.clienteId){o.aperto=true;const sv=this._tgSett();if(sv)o.sett=sv;}
-      if(c.online&&c.online.t){o.t=c.online.t;if(c.id===st.clienteId){const og=this._tgOggi();if(og)o.oggi=og;o.schede=(st.schede||[]).filter(x=>(x.esercizi||[]).some(e=>e.nome)).slice(0,10).map(x=>this._tgOggi(x)).filter(Boolean);}else{const sv=(st.schedeSalvate||[]).filter(x=>x.clienteId===c.id).slice(-1)[0];if(sv)o.oggi={titolo:sv.nome||'Programma',righe:(sv.schede||[]).map(s=>'• '+(s.nome||'Scheda')+': '+(s.esercizi||[]).filter(e=>e.nome).length+' esercizi')};}}
+      if(c.online&&c.online.t){o.t=c.online.t;if(c.id===st.clienteId){const og=this._tgOggi();if(og)o.oggi=og;o.schede=(st.schede||[]).filter(x=>(x.esercizi||[]).some(e=>e.nome)).slice(0,10).map(x=>this._tgOggi(x)).filter(Boolean);}else{const sv=progDi(st.schedeSalvate,c.id)[0];if(sv)o.oggi={titolo:sv.nome||'Programma',righe:(sv.schede||[]).map(s=>'• '+(s.nome||'Scheda')+': '+(s.esercizi||[]).filter(e=>e.nome).length+' esercizi')};}}
       return o;}).filter(c=>c.nome||c.cognome);
     return {clienti:L,agg:Date.now(),v:'19c',soglie:{car:num(st.inattivoGg)||7,ci:num(st.ciGg)||7,peso:3}};}
   // settimana in corso del programma aperto: sedute fatte e volume (kg × ripetizioni)
@@ -6268,7 +6315,7 @@ body{font-family:'Inter',Arial,sans-serif;color:#1c2127;-webkit-print-color-adju
   onAddCli=()=>{const c=makeCliente();this.setState(st=>({clienti:st.clienti.concat([c]),clienteId:c.id}));};
   onDelCli=()=>{const cur=this.activeCli();if(!confirm('Eliminare l\'atleta "'+cliLabel(cur)+'" con tutti i suoi dati?'))return;const snap=clone(cur),ix=this.state.clienti.findIndex(c=>c.id===cur.id);this.setState(st=>{if(st.clienti.length<=1){const fresh=makeCliente();return {clienti:[fresh],clienteId:fresh.id};}const clienti=st.clienti.filter(c=>c.id!==st.clienteId);return {clienti,clienteId:clienti[0].id};});this._toast('Atleta eliminato',()=>this.setState(st=>({clienti:rimetti(st.clienti,ix,snap),clienteId:snap.id})));};
   onDupCli=(e)=>{const id=e.currentTarget.dataset.id;this.setState(st=>{const c=st.clienti.find(x=>x.id===id);if(!c)return{};const cl=clone(c);cl.id=uid();cl.anag=Object.assign({},cl.anag,{nome:((cl.anag.nome||'')+' (copia)').trim()});cl.storico=[];return {clienti:st.clienti.concat([cl])};});this._toast('Atleta duplicato');};
-  onDupSalvata=(e)=>{const id=e.currentTarget.dataset.id;this.setState(st=>{const sv=st.schedeSalvate.find(x=>x.id===id);if(!sv)return{};const cl=clone(sv);cl.id=uid();cl.nome=sv.nome+' (copia)';cl.data=new Date().toLocaleDateString('it-IT');cl.schede=cl.schede.map(schedaNuova);delete cl.diario;return {schedeSalvate:st.schedeSalvate.concat([cl])};});this._toast('Programma duplicato');};
+  onDupSalvata=(e)=>{const id=e.currentTarget.dataset.id;this.setState(st=>{const sv=st.schedeSalvate.find(x=>x.id===id);if(!sv)return{};const cl=clone(sv);cl.id=uid();cl.nome=sv.nome+' (copia)';cl.data=new Date().toLocaleDateString('it-IT');cl.schede=cl.schede.map(schedaNuova);delete cl.diario;if(cl.clienteId)cl.assegnato=Date.now();return {schedeSalvate:st.schedeSalvate.concat([cl])};});this._toast('Programma duplicato');};
   mutCli(path,val){this.setState(st=>{const i=st.clienti.findIndex(c=>c.id===st.clienteId);if(i<0)return{};const arr=st.clienti.slice();const c=clone(arr[i]);setPath(c,path,val);arr[i]=c;return {clienti:arr};});}
   onCli=(e)=>this.mutCli(e.currentTarget.dataset.k,e.target.value);
   onCliSet=(e)=>{const d=e.currentTarget.dataset;this.mutCli(d.k,d.v);};
@@ -6419,7 +6466,7 @@ body{font-family:'Inter',Arial,sans-serif;color:#1c2127;-webkit-print-color-adju
     {const i=body.lastIndexOf("<div class='ftr'>"),j=body.lastIndexOf("<div class='pg'>");const at=i>j?i:(body.endsWith('</div>')?body.length-6:body.length);body=body.slice(0,at)+this._firmaHtml()+body.slice(at);}
     return "<!DOCTYPE html><html lang='it' translate='no' class='notranslate'><head><meta name='google' content='notranslate'><meta charset='utf-8'><title>Piano Alimentare — "+esc(atleta)+"</title><link href='https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;600;700;800&display=swap' rel='stylesheet'><style>"+css+"</style></head><body>"+body+"</body></html>";}
   onCliSearch=(e)=>this.setState({cliSearch:e.target.value});
-  onSelCli=(e)=>this.setState({clienteId:e.target.value});
+  onSelCli=(e)=>{const v=e.target.value;this.setState(st=>st.tab==='schede'&&!st.progDaId&&progPieno(st.schede)?{clienteId:v,progCli:v}:{clienteId:v});};
   onSegnaRicevuti=(e)=>{const id=e.currentTarget.dataset.id;const prima=this.state.clienti;const cl=registraInvio(prima,{clienteId:id},0,true);if(!cl)return;
     this.setState({clienti:cl},()=>this._toast('✓ Carichi segnati come ricevuti oggi',()=>this.setState({clienti:prima})));};
   onInattivoGg=(e)=>this.setState({inattivoGg:+e.currentTarget.dataset.g});
